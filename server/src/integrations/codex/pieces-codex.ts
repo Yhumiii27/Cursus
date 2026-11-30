@@ -8,7 +8,7 @@
 //   sont reprises de la même façon (reprise du lot 16, docs/ARCHITECTURE.md) ;
 // - une pièce versée se relit et se détruit par l'API de Codex (server/src/integrations/codex/ged.ts) ;
 // - une pièce sans personne (dossier OPCO) est versée sans matricule, catégorie `opco` (réponse du propriétaire à la
-//   question CU-037-Q1 du 30/11/2026, décision D-34 de Codex) ; les pièces OPCO déjà gardées dans le dossier local quand
+//   question CU-037-Q1 du 30/11/2026, décision D-36 de Codex) ; les pièces OPCO déjà gardées dans le dossier local quand
 //   ce versement s'ouvre (`piecesOpcoCodex.depuis`, posé au premier passage) attendent la reprise lancée par l'exploitant
 //   (`npm run pieces:reprise-opco`, jamais sur des données réelles sans le propriétaire) ;
 // - le réglage n'est accepté que si Codex est raccordé (CODEX_URL et CODEX_CURSUS_TOKEN, ou Codex simulé) et si chaque

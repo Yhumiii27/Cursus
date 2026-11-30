@@ -108,7 +108,7 @@ test('lot 16 règles : catégorie de chaque objet, titre neutre, motif codé, ca
   assert.equal(R.categorieDePiece('declaration', { kind: 'visa' }), 'identity');
   assert.equal(R.categorieDePiece('declaration', { kind: 'vaccin' }), 'vaccination');
   assert.equal(R.categorieDePiece('declaration', {}), null, 'document déclaré inconnu');
-  assert.equal(R.categorieDePiece('dossierOpco'), 'opco', 'dossier OPCO versé sans personne (CU-037-Q1, D-34 de Codex)');
+  assert.equal(R.categorieDePiece('dossierOpco'), 'opco', 'dossier OPCO versé sans personne (CU-037-Q1, D-36 de Codex)');
   assert.ok(R.CATEGORIES_SANS_PERSONNE.has('opco') && !R.CATEGORIES_SANS_PERSONNE.has('training_certificate'));
   assert.equal(R.CATEGORIES_CODEX.vaccination.titre, R.CATEGORIES_CODEX.identity.titre, 'rien ne dit qu’une pièce est une vaccination');
   assert.equal(R.CATEGORIES_CODEX.expense_health.titre, R.CATEGORIES_CODEX.expense.titre, 'rien ne désigne la santé');
@@ -304,7 +304,7 @@ test('CU-037-Q1 pièces OPCO : versées sans personne ; celles d’avant l’ouv
   const deja = await V.repriseOpco(db, { appliquer: true, auteur: 'essai' });
   assert.ok(deja.dejaLancee && !deja.lancee);
   assert.match(V.bilanRepriseOpcoTexte(deja, true), /^Reprise des pièces OPCO déjà lancée le /);
-  // Un Codex qui exigerait encore un matricule (versions d'avant la décision D-34) : refus, pièce gardée en local.
+  // Un Codex qui exigerait encore un matricule (versions d'avant la décision D-36) : refus, pièce gardée en local.
   const refus = await db.insert<{ id: number }>('pieces', {
     jeton: null, empId: null, objet: 'dossierOpco', objetId: 8, nom: 'accord.pdf', type: 'application/pdf', taille: PDF.length,
     empreinte: pieces.empreinte(PDF), fichier: await pieces.depotLocal(db).ecrire(PDF), chiffree: false, deposeLe: new Date().toISOString(), deposePar: 'x',

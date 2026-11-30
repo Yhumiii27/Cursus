@@ -1,6 +1,6 @@
 // npm run pieces:reprise-opco [-- --appliquer] : reprise des pièces des dossiers OPCO gardées dans le dossier local avant
 // l'ouverture de leur versement dans Codex (réponse du propriétaire à la question CU-037-Q1 du 30/11/2026 : catégorie
-// `opco` sans personne, décision D-34 de Codex ; server/src/integrations/codex/pieces-codex.ts). Étape d'exploitation,
+// `opco` sans personne, décision D-36 de Codex ; server/src/integrations/codex/pieces-codex.ts). Étape d'exploitation,
 // jamais lancée sur des données réelles sans le propriétaire (docs/ARCHITECTURE.md, « Lot 16 »). Sans option : le compte
 // seulement, rien n'est écrit. --appliquer : la reprise est notée ; le passage horaire des pièces les verse ensuite,
 // 50 à la fois, avec les contrôles habituels. À lancer avec l'environnement de l'application.

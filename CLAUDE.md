@@ -140,7 +140,7 @@ Pièces justificatives dans Codex (lot 16, CU-037, contrat de Codex du 26 novemb
 (jeton `CODEX_CURSUS_TOKEN`, signature facultative `CODEX_CURSUS_SECRET`, type `DPE` et `category` de
 `shared/rules/pieces-codex.ts`, empreinte `X-Codex-SHA256` contrôlée à la lecture), Codex simulé `codex/codex-simule.ts`
 (`CODEX_SIMULATION=1`, jamais en production) pour la démonstration et les essais ; détail `docs/ARCHITECTURE.md`,
-« Lot 16 ». Pièces des dossiers OPCO (CU-037-Q1, réponse du propriétaire du 30 novembre 2026, décision D-34 de Codex) :
+« Lot 16 ». Pièces des dossiers OPCO (CU-037-Q1, réponse du propriétaire du 30 novembre 2026, décision D-36 de Codex) :
 catégorie `opco` **sans personne** (`CATEGORIES_SANS_PERSONNE`, aucun `subjectMatricule`, titre « … — dossier <n> — … ») ;
 celles déjà gardées en local à l'ouverture du versement (réglage interne `piecesOpcoCodex`) ne sont versées qu'après
 `npm run pieces:reprise-opco -- --appliquer`, étape d'exploitation jamais lancée sur des données réelles sans le

@@ -6041,7 +6041,7 @@ les points 1 à 4 le 26 novembre 2026 (Codex#38, décision D-32 de Codex, durée
   Elle se détruit au nettoyage d'une pièce retirée, avec le motif codé ; sous gel juridique, le nom stocké reste et le
   refus est signalé à chaque passage jusqu'à sa levée dans Codex.
 - **Dossier OPCO sans personne** (question CU-037-Q1 : réponse du propriétaire du 30 novembre 2026, alternative « Demander à
-  Codex d'accepter une catégorie « opco » sans personne » ; demande acceptée et faite par Codex, décision D-34 de Codex) :
+  Codex d'accepter une catégorie « opco » sans personne » ; demande acceptée et faite par Codex, décision D-36 de Codex) :
   un dossier OPCO finance une action de formation, pas un salarié. Ses pièces sont versées avec la catégorie `opco`
   (`CATEGORIES_SANS_PERSONNE`), **sans** `subjectMatricule` (Codex le refuse : `record_no_subject`), titre neutre
   « Pièce de dossier OPCO — dossier 12 — 2026-11 » (`sujetDossier` : numéro du dossier dans Cursus, jamais un nom) et
@@ -6051,7 +6051,7 @@ les points 1 à 4 le 26 novembre 2026 (Codex#38, décision D-32 de Codex, durée
   (réglage interne `piecesOpcoCodex.depuis`, `ouvertureOpco`) ; les pièces OPCO déposées avant restent dans le dossier
   local (ni versées, ni comptées « à verser », `OBJETS_REPRISE_MANUELLE`), celles déposées après sont versées d'office.
   Leur reprise est une étape d'exploitation (ci-dessous). Ordre de mise en service : Codex d'abord ; un Codex d'avant
-  D-34 refuse la pièce (matricule exigé), qui reste en local, signalée aux journaux, et repart au passage suivant.
+  D-36 refuse la pièce (matricule exigé), qui reste en local, signalée aux journaux, et repart au passage suivant.
 - **Choix refusé** (`refusCodex`, action `parametres.maj`) sans raccordement configuré, sans clé de chiffrement en
   production, sans lecture de `codex.pub_types_document` (lien de Matrix ; SQLite : jamais) ou quand une catégorie du type
   `DPE` manque au registre de Codex (publié après `npm run registry:apply` chez Codex).
@@ -6063,7 +6063,7 @@ les points 1 à 4 le 26 novembre 2026 (Codex#38, décision D-32 de Codex, durée
   pièce versée perd sa copie locale seulement après la réponse de Codex, et la `sourceRef` rend tout nouvel essai sans
   doublon ; 5. vérifier dans les journaux qu'il ne reste que les refus signalés (et les pièces OPCO d'avant, ci-dessous).
 - **Reprise des pièces OPCO d'avant l'ouverture** (étape d'exploitation, jamais lancée sur des données réelles sans le
-  propriétaire ; Codex à jour de la décision D-34) : 1. `npm run pieces:verifier` et sauvegarde du volume ;
+  propriétaire ; Codex à jour de la décision D-36) : 1. `npm run pieces:verifier` et sauvegarde du volume ;
   2. `npm run pieces:reprise-opco` : aperçu, rien n'est écrit (« n pièces OPCO du dossier local à verser dans Codex ») ;
   3. avec l'accord du propriétaire, `npm run pieces:reprise-opco -- --appliquer` (`repriseOpco` : reprise notée dans
   `piecesOpcoCodex.reprise`, refusée si le stockage n'est pas « Codex ») ; 4. le passage horaire des pièces les verse,

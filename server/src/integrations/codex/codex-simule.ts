@@ -3,7 +3,7 @@
 // Codex (docs/api.md de Codex, « Enregistrements du dossier du personnel (Cursus) ») : dépôt rejouable par sa
 // `sourceRef`, empreinte vérifiée (422), `sourceRef` réemployée pour un autre fichier (409), redépôt d'un enregistrement
 // détruit (410), fichier servi avec `X-Codex-SHA256`, destruction motivée, rejouable, refusée sous gel juridique (409),
-// catégorie `opco` sans personne (matricule refusé : `record_no_subject`, décision D-34 de Codex).
+// catégorie `opco` sans personne (matricule refusé : `record_no_subject`, décision D-36 de Codex).
 // Les fichiers restent sur ce poste, dans CODEX_SIMULATION_DIR (sinon `codex-simule/` à côté de la base) : rien ne sort.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -64,7 +64,7 @@ export function fetchSimule(dossier: string): typeof fetch {
         ...REFUSES.filter(k => m[k] != null).map(k => ({ field: k, code: k.startsWith('owner') ? 'record_owner' : 'record_field' })),
         ...(typeof m.sourceRef === 'string' && m.sourceRef.startsWith('cursus:') ? [] : [{ field: 'sourceRef', code: 'source_ref_app' }]),
         ...(CATEGORIES.has(String(m.category)) ? [] : [{ field: 'category', code: 'category_required' }]),
-        // Catégorie sans personne (`opco`, décision D-34 de Codex) : matricule refusé ; sinon obligatoire.
+        // Catégorie sans personne (`opco`, décision D-36 de Codex) : matricule refusé ; sinon obligatoire.
         ...(CATEGORIES_SANS_PERSONNE.has(m.category as CategorieDossier)
           ? (m.subjectMatricule == null ? [] : [{ field: 'subjectMatricule', code: 'record_no_subject' }])
           : estMatriculeCodex(m.subjectMatricule as string) ? [] : [{ field: 'subjectMatricule', code: 'invalid_matricule' }]),

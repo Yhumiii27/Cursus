@@ -46,7 +46,7 @@ const PAR_OBJET: Record<Exclude<ObjetPiece, 'declaration'>, keyof typeof CATEGOR
 /**
  * Catégories de Codex qui ne concernent aucune personne : un dossier OPCO finance une action de formation de l'entreprise,
  * pas un salarié. Codex les reçoit sans matricule (`subjectMatricule` refusé ; réponse du propriétaire à la question
- * CU-037-Q1 du 30/11/2026, décision D-34 de Codex).
+ * CU-037-Q1 du 30/11/2026, décision D-36 de Codex).
  */
 export const CATEGORIES_SANS_PERSONNE: ReadonlySet<CategorieDossier> = new Set<CategorieDossier>(['opco']);
 

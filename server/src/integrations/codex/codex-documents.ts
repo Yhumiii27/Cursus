@@ -81,7 +81,8 @@ export interface MetaDepot {
   sourceRef: string;
   title: string;
   category: CategorieDossier;
-  subjectMatricule: string;
+  /** Matricule de la personne concernée ; null pour une catégorie sans personne (`opco`), jamais envoyé alors. */
+  subjectMatricule: string | null;
   expiresAt: string | null;
   sha256: string;
 }
@@ -139,8 +140,8 @@ export class ClientCodex {
    */
   async deposer(octets: Buffer, type: string, nom: string, meta: MetaDepot): Promise<ReponseDepot> {
     const frontiere = `cursus-${randomBytes(12).toString('hex')}`;
-    const { expiresAt, ...reste } = meta;
-    const champMeta = JSON.stringify({ ...reste, typeCode: 'DPE', ...(expiresAt ? { expiresAt } : {}) });
+    const { expiresAt, subjectMatricule, ...reste } = meta;
+    const champMeta = JSON.stringify({ ...reste, ...(subjectMatricule ? { subjectMatricule } : {}), typeCode: 'DPE', ...(expiresAt ? { expiresAt } : {}) });
     const nomSur = nom.replace(/["\r\n\\]/g, '_');
     const corps = Buffer.concat([
       Buffer.from(`--${frontiere}\r\nContent-Disposition: form-data; name="meta"\r\nContent-Type: application/json\r\n\r\n${champMeta}\r\n`),

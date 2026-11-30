@@ -2,12 +2,13 @@
 // (CODEX_SIMULATION=1, refusée en production, server/src/integrations/codex/codex-documents.ts). Il tient le contrat de
 // Codex (docs/api.md de Codex, « Enregistrements du dossier du personnel (Cursus) ») : dépôt rejouable par sa
 // `sourceRef`, empreinte vérifiée (422), `sourceRef` réemployée pour un autre fichier (409), redépôt d'un enregistrement
-// détruit (410), fichier servi avec `X-Codex-SHA256`, destruction motivée, rejouable, refusée sous gel juridique (409).
+// détruit (410), fichier servi avec `X-Codex-SHA256`, destruction motivée, rejouable, refusée sous gel juridique (409),
+// catégorie `opco` sans personne (matricule refusé : `record_no_subject`, décision D-36 de Codex).
 // Les fichiers restent sur ce poste, dans CODEX_SIMULATION_DIR (sinon `codex-simule/` à côté de la base) : rien ne sort.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { CATEGORIES_CODEX, estMatriculeCodex } from '../../../../shared/rules/pieces-codex.ts';
+import { CATEGORIES_CODEX, CATEGORIES_SANS_PERSONNE, type CategorieDossier, estMatriculeCodex } from '../../../../shared/rules/pieces-codex.ts';
 import { fichierBase } from '../../chemins.ts';
 import { ClientCodex } from './codex-documents.ts';
 
@@ -21,7 +22,7 @@ export const dossierSimule = (env: Env = process.env) =>
   env.CODEX_SIMULATION_DIR?.trim() ? resolve(env.CODEX_SIMULATION_DIR.trim()) : join(dirname(fichierBase(env)), 'codex-simule');
 
 interface DocSimule {
-  sourceRef: string; category: string; subjectMatricule: string; title: string; expiresAt: string | null;
+  sourceRef: string; category: string; subjectMatricule: string | null; title: string; expiresAt: string | null;
   type: string; sha256: string; legalHold: boolean; detruit: { reason: string; at: string } | null;
 }
 interface Index { n: number; refs: Record<string, string>; docs: Record<string, DocSimule> }
@@ -63,7 +64,10 @@ export function fetchSimule(dossier: string): typeof fetch {
         ...REFUSES.filter(k => m[k] != null).map(k => ({ field: k, code: k.startsWith('owner') ? 'record_owner' : 'record_field' })),
         ...(typeof m.sourceRef === 'string' && m.sourceRef.startsWith('cursus:') ? [] : [{ field: 'sourceRef', code: 'source_ref_app' }]),
         ...(CATEGORIES.has(String(m.category)) ? [] : [{ field: 'category', code: 'category_required' }]),
-        ...(estMatriculeCodex(m.subjectMatricule as string) ? [] : [{ field: 'subjectMatricule', code: 'invalid_matricule' }]),
+        // Catégorie sans personne (`opco`, décision D-36 de Codex) : matricule refusé ; sinon obligatoire.
+        ...(CATEGORIES_SANS_PERSONNE.has(m.category as CategorieDossier)
+          ? (m.subjectMatricule == null ? [] : [{ field: 'subjectMatricule', code: 'record_no_subject' }])
+          : estMatriculeCodex(m.subjectMatricule as string) ? [] : [{ field: 'subjectMatricule', code: 'invalid_matricule' }]),
         ...(m.typeCode == null || m.typeCode === 'DPE' ? [] : [{ field: 'typeCode', code: 'record_type_required' }]),
       ];
       if (issues.length) return json(400, { error: 'validation', issues });
@@ -81,7 +85,7 @@ export function fetchSimule(dossier: string): typeof fetch {
       writeFileSync(join(dossier, id), fichier.contenu);
       index.refs[ref] = id;
       index.docs[id] = {
-        sourceRef: ref, category: String(m.category), subjectMatricule: String(m.subjectMatricule), title: String(m.title ?? ''),
+        sourceRef: ref, category: String(m.category), subjectMatricule: typeof m.subjectMatricule === 'string' ? m.subjectMatricule : null, title: String(m.title ?? ''),
         expiresAt: typeof m.expiresAt === 'string' ? m.expiresAt : null, type, sha256: sha(fichier.contenu), legalHold: m.legalHold === true, detruit: null,
       };
       ecrire(index);

@@ -7,12 +7,15 @@
 //   empreinte, puis nom stocké `ged:<identifiant Codex>` et fichier local effacé. Les pièces déjà dans le dossier local
 //   sont reprises de la même façon (reprise du lot 16, docs/ARCHITECTURE.md) ;
 // - une pièce versée se relit et se détruit par l'API de Codex (server/src/integrations/codex/ged.ts) ;
-// - une pièce sans personne (dossier OPCO collectif) reste dans le dossier local : Codex exige un matricule ;
+// - une pièce sans personne (dossier OPCO) est versée sans matricule, catégorie `opco` (réponse du propriétaire à la
+//   question CU-037-Q1 du 30/11/2026, décision D-36 de Codex) ; les pièces OPCO déjà gardées dans le dossier local quand
+//   ce versement s'ouvre (`piecesOpcoCodex.depuis`, posé au premier passage) attendent la reprise lancée par l'exploitant
+//   (`npm run pieces:reprise-opco`, jamais sur des données réelles sans le propriétaire) ;
 // - le réglage n'est accepté que si Codex est raccordé (CODEX_URL et CODEX_CURSUS_TOKEN, ou Codex simulé) et si chaque
 //   catégorie de Cursus figure dans son registre (`codex.pub_types_document`, lien de lecture demandé à Matrix).
 // Une pièce n'est jamais versée deux fois : la `sourceRef` `cursus:piece/<id>` rend le dépôt rejouable chez Codex.
 import { matricule, plural } from '../../../../shared/format.ts';
-import { categorieDePiece, categoriesManquantes, estMatriculeCodex, OBJETS_NON_VERSES, REGISTRE_CODEX_ATTENDU, sourceRefPiece, titrePiece, type TypeCodexLu } from '../../../../shared/rules/pieces-codex.ts';
+import { CATEGORIES_SANS_PERSONNE, categorieDePiece, categoriesManquantes, estMatriculeCodex, OBJETS_REPRISE_MANUELLE, REGISTRE_CODEX_ATTENDU, sourceRefPiece, sujetDossier, titrePiece, type TypeCodexLu } from '../../../../shared/rules/pieces-codex.ts';
 import type { DemandeCollab } from '../../../../shared/types.ts';
 import { refusPiecesLocales } from '../../config.ts';
 import type { Db } from '../../db.ts';
@@ -63,6 +66,66 @@ async function matriculeDe(db: Db, empId: number | null): Promise<string | null>
   return e?.exterieur && e.matriculeSite ? e.matriculeSite : matricule(empId);
 }
 
+/** Réglage interne (jamais dans Paramètres) : ouverture du versement des pièces OPCO et reprise de celles d'avant. */
+export const REGLAGE_OPCO = 'piecesOpcoCodex';
+
+export interface OuvertureOpco {
+  /** Instant où le versement des pièces OPCO s'est ouvert : celles déposées avant attendent la reprise. */
+  depuis: string;
+  /** Reprise des pièces OPCO d'avant lancée par l'exploitant (instant), ou null. */
+  reprise: string | null;
+  reprisePar?: string | null;
+}
+
+/** Ouverture du versement des pièces OPCO ; posée au premier appel (premier passage du versement après la mise à jour). */
+export async function ouvertureOpco(db: Db): Promise<OuvertureOpco> {
+  const r = await db.getSetting<Partial<OuvertureOpco>>(REGLAGE_OPCO, {});
+  if (r.depuis) return { depuis: r.depuis, reprise: r.reprise ?? null, reprisePar: r.reprisePar ?? null };
+  const o: OuvertureOpco = { depuis: new Date().toISOString(), reprise: null, reprisePar: null };
+  await db.setSetting(REGLAGE_OPCO, o);
+  return o;
+}
+
+const LOCALES = `objet IS NOT NULL AND retiree_le IS NULL AND fichier IS NOT NULL AND fichier NOT LIKE 'ged:%'`;
+const REPRISE = [...OBJETS_REPRISE_MANUELLE].map(o => `'${o}'`).join(', ');
+
+/** Pièces à verser : toutes les pièces jointes gardées en local, hors pièces OPCO d'avant l'ouverture sans reprise. */
+const aVerser = (o: OuvertureOpco): { where: string; params: string[] } => o.reprise
+  ? { where: LOCALES, params: [] }
+  : { where: `${LOCALES} AND (objet NOT IN (${REPRISE}) OR depose_le >= ?)`, params: [o.depuis] };
+
+/** Pièces OPCO d'avant l'ouverture du versement, encore dans le dossier local et en attente de la reprise. */
+export async function piecesOpcoAReprendre(db: Db): Promise<number> {
+  const o = await ouvertureOpco(db);
+  if (o.reprise) return 0;
+  return Number(((await db.one(`SELECT COUNT(*) AS n FROM pieces WHERE ${LOCALES} AND objet IN (${REPRISE}) AND depose_le < ?`, [o.depuis])) as { n: number }).n);
+}
+
+export interface BilanRepriseOpco { aReprendre: number; lancee: boolean; dejaLancee: string | null }
+
+/**
+ * Reprise des pièces OPCO d'avant l'ouverture (étape d'exploitation, `npm run pieces:reprise-opco`, jamais sur des
+ * données réelles sans le propriétaire) : sans `appliquer`, le compte seulement ; avec, la reprise est notée et le passage
+ * horaire des pièces les verse ensuite, 50 à la fois, avec les mêmes contrôles (empreinte, refus gardés en local).
+ */
+export async function repriseOpco(db: Db, o: { appliquer: boolean; auteur: string }): Promise<BilanRepriseOpco> {
+  const ouverture = await ouvertureOpco(db);
+  if (ouverture.reprise) return { aReprendre: 0, lancee: false, dejaLancee: ouverture.reprise };
+  const aReprendre = await piecesOpcoAReprendre(db);
+  if (!o.appliquer) return { aReprendre, lancee: false, dejaLancee: null };
+  await db.setSetting(REGLAGE_OPCO, { ...ouverture, reprise: new Date().toISOString(), reprisePar: o.auteur });
+  log.info(`Reprise des pièces OPCO lancée par ${o.auteur} : ${plural(aReprendre, 'pièce à verser dans Codex', 'pièces à verser dans Codex')}`);
+  return { aReprendre, lancee: true, dejaLancee: null };
+}
+
+/** Bilan de la commande de reprise (une ligne). */
+export function bilanRepriseOpcoTexte(b: BilanRepriseOpco, appliquer: boolean): string {
+  if (b.dejaLancee) return `Reprise des pièces OPCO déjà lancée le ${b.dejaLancee} : rien à faire.`;
+  const n = plural(b.aReprendre, 'pièce OPCO du dossier local', 'pièces OPCO du dossier local');
+  if (!appliquer) return `Aperçu, rien n’a été écrit : ${n} à verser dans Codex. Relancez avec --appliquer, avec l’accord du propriétaire.`;
+  return `Reprise lancée : ${n} à verser dans Codex par le passage horaire des pièces (50 à la fois, bilan dans les journaux du serveur).`;
+}
+
 /**
  * Verse dans Codex les pièces jointes encore gardées dans le dossier local (nouvelles et reprise). Une pièce dont le
  * fichier local manque ou n'a plus son empreinte n'est pas versée (contrôle d'intégrité) ; un refus définitif de Codex
@@ -70,9 +133,8 @@ async function matriculeDe(db: Db, empId: number | null): Promise<string | null>
  */
 export async function verserPieces(db: Db, client: ClientCodex, o: { limite?: number } = {}): Promise<BilanVersement> {
   const limite = o.limite ?? PAR_PASSAGE;
-  const exclus = [...OBJETS_NON_VERSES].map(o => `'${o}'`).join(', ');
-  const a = `objet IS NOT NULL AND objet NOT IN (${exclus}) AND retiree_le IS NULL AND fichier IS NOT NULL AND fichier NOT LIKE 'ged:%'`;
-  const lignes = (await db.query(`SELECT id FROM pieces WHERE ${a} ORDER BY id LIMIT ${Number(limite)}`)) as { id: number }[];
+  const a = aVerser(await ouvertureOpco(db));
+  const lignes = (await db.query(`SELECT id FROM pieces WHERE ${a.where} ORDER BY id LIMIT ${Number(limite)}`, a.params)) as { id: number }[];
   const local = depotLocal(db);
   let versees = 0, enEchec = 0;
   for (const { id } of lignes) {
@@ -87,8 +149,10 @@ export async function verserPieces(db: Db, client: ClientCodex, o: { limite?: nu
     }
     const kind = p.objet === 'declaration' ? (await db.get<DemandeCollab>('demandesCollab', p.objetId))?.declaration?.kind : null;
     const categorie = categorieDePiece(p.objet, { kind });
-    const mat = await matriculeDe(db, p.empId);
-    if (!categorie || !mat || !estMatriculeCodex(mat)) {
+    // Pièce sans personne (dossier OPCO) : aucun matricule envoyé, le titre désigne le dossier de Cursus.
+    const sansPersonne = !!categorie && CATEGORIES_SANS_PERSONNE.has(categorie);
+    const mat = sansPersonne ? null : await matriculeDe(db, p.empId);
+    if (!categorie || (!sansPersonne && (!mat || !estMatriculeCodex(mat)))) {
       enEchec++;
       log.avertissement(`Pièce justificative n° ${id} : ${categorie ? 'matricule de la personne absent ou refusé par Codex' : 'catégorie de Codex inconnue (document déclaré)'}, gardée dans le dossier local`);
       continue;
@@ -96,7 +160,7 @@ export async function verserPieces(db: Db, client: ClientCodex, o: { limite?: nu
     let docId: string;
     try {
       ({ id: docId } = await client.deposer(octets, p.type, p.nom, {
-        sourceRef: sourceRefPiece(id), title: titrePiece(categorie, { matricule: mat, deposeLe: p.deposeLe }),
+        sourceRef: sourceRefPiece(id), title: titrePiece(categorie, { sujet: mat ?? sujetDossier(p.objetId), deposeLe: p.deposeLe }),
         category: categorie, subjectMatricule: mat, expiresAt: p.conserverJusquau ?? null, sha256: empreinte(octets),
       }));
     } catch (err) {
@@ -120,7 +184,7 @@ export async function verserPieces(db: Db, client: ClientCodex, o: { limite?: nu
       await local.supprimer(fichierLocal).catch(() => { /* repris par le nettoyage des fichiers sans pièce */ });
     }
   }
-  const restantes = Number(((await db.one(`SELECT COUNT(*) AS n FROM pieces WHERE ${a}`)) as { n: number }).n);
+  const restantes = Number(((await db.one(`SELECT COUNT(*) AS n FROM pieces WHERE ${a.where}`, a.params)) as { n: number }).n);
   return { versees, enEchec, restantes };
 }
 

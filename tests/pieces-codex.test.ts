@@ -8,7 +8,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 process.env.CURSUS_TODAY = '2026-10-10';
@@ -107,10 +108,12 @@ test('lot 16 règles : catégorie de chaque objet, titre neutre, motif codé, ca
   assert.equal(R.categorieDePiece('declaration', { kind: 'visa' }), 'identity');
   assert.equal(R.categorieDePiece('declaration', { kind: 'vaccin' }), 'vaccination');
   assert.equal(R.categorieDePiece('declaration', {}), null, 'document déclaré inconnu');
-  assert.equal(R.categorieDePiece('dossierOpco'), null, 'Codex exige un matricule : un dossier OPCO collectif reste local');
+  assert.equal(R.categorieDePiece('dossierOpco'), 'opco', 'dossier OPCO versé sans personne (CU-037-Q1, D-34 de Codex)');
+  assert.ok(R.CATEGORIES_SANS_PERSONNE.has('opco') && !R.CATEGORIES_SANS_PERSONNE.has('training_certificate'));
   assert.equal(R.CATEGORIES_CODEX.vaccination.titre, R.CATEGORIES_CODEX.identity.titre, 'rien ne dit qu’une pièce est une vaccination');
   assert.equal(R.CATEGORIES_CODEX.expense_health.titre, R.CATEGORIES_CODEX.expense.titre, 'rien ne désigne la santé');
-  assert.equal(R.titrePiece('absence', { matricule: 'EMP-0042', deposeLe: '2026-11-03T10:00:00Z' }), 'Justificatif d’absence — EMP-0042 — 2026-11');
+  assert.equal(R.titrePiece('absence', { sujet: 'EMP-0042', deposeLe: '2026-11-03T10:00:00Z' }), 'Justificatif d’absence — EMP-0042 — 2026-11');
+  assert.equal(R.titrePiece('opco', { sujet: R.sujetDossier(12), deposeLe: '2026-11-03T10:00:00Z' }), 'Pièce de dossier OPCO — dossier 12 — 2026-11');
   assert.ok(R.estMatriculeCodex('EMP-0042') && R.estMatriculeCodex('I12') && R.estMatriculeCodex('E7'));
   assert.ok(!R.estMatriculeCodex('EMP-42') && !R.estMatriculeCodex('X1') && !R.estMatriculeCodex(null));
   assert.equal(R.sourceRefPiece(12), 'cursus:piece/12');
@@ -241,17 +244,19 @@ test('lot 16 versement : pièce jointe versée avec sa catégorie, son matricule
   const { db, piece, ligne } = await base();
   const { client, index } = codexSimule();
   const a = await piece({ conserverJusquau: '2036-12-31' });
+  // Pièce OPCO d'avant l'ouverture du versement (déposée le 14/09) : attend la reprise de l'exploitant.
+  await db.setSetting(V.REGLAGE_OPCO, { depuis: '2026-10-01T00:00:00.000Z', reprise: null });
   const opco = await piece({ empId: null, objet: 'dossierOpco' });
   const c = await piece({ objet: 'absence', empId: 15 });
   const passeport = await db.insert<{ id: number }>('demandesCollab', { empId: 2, type: 'document', label: 'Passeport', date: '2026-01-01', statut: 'attente', declaration: { kind: 'passeport', numero: '21XY12345', expire: '2032-01-01' } });
   const d = await piece({ objet: 'declaration', objetId: passeport.id });
   const enAttente = await db.insert<{ id: number }>('pieces', { jeton: 'j', empId: null, objet: null, objetId: null, nom: 'x.pdf', type: 'application/pdf', taille: 1, fichier: await pieces.depotLocal(db).ecrire(PDF), deposeLe: '2026-10-10T08:00:00Z', deposePar: 'x' });
   const dossier = pieces.dossierPiecesDe(db);
-  assert.deepEqual(await V.verserPieces(db, client), { versees: 3, enEchec: 0, restantes: 0 }, 'dossier OPCO collectif : ni versé ni compté');
+  assert.deepEqual(await V.verserPieces(db, client), { versees: 3, enEchec: 0, restantes: 0 }, 'pièce OPCO d’avant l’ouverture : ni versée ni comptée');
   const [la, lc, ld] = [await ligne(a.id), await ligne(c.id), await ligne(d.id)];
   assert.match(la.fichier, /^ged:DPE-RHU-\d{4}$/);
   assert.equal(existsSync(join(dossier, a.fichier)), false, 'copie locale effacée');
-  assert.equal((await ligne(opco.id)).fichier, opco.fichier, 'pièce OPCO gardée dans le dossier local');
+  assert.equal((await ligne(opco.id)).fichier, opco.fichier, 'pièce OPCO d’avant gardée dans le dossier local, jusqu’à la reprise');
   assert.equal((await ligne(enAttente.id)).fichier.startsWith('ged:'), false, 'une pièce en attente n’est jamais versée');
   const ma = index().docs[la.fichier.slice(4)];
   assert.deepEqual([ma.sourceRef, ma.category, ma.subjectMatricule, ma.expiresAt, ma.sha256],
@@ -263,6 +268,94 @@ test('lot 16 versement : pièce jointe versée avec sa catégorie, son matricule
   assert.ok((await new DepotGed(client).lire(la.fichier))!.equals(PDF));
   assert.deepEqual(await V.verserPieces(db, client), { versees: 0, enEchec: 0, restantes: 0 });
   assert.match(V.bilanVersement({ versees: 2, enEchec: 1, restantes: 4 }), /^2 pièces versées dans Codex · 1 pièce non versée · 4 pièces restent à verser$/);
+});
+
+test('CU-037-Q1 pièces OPCO : versées sans personne ; celles d’avant l’ouverture attendent la reprise de l’exploitant', async () => {
+  const { db, piece, ligne } = await base();
+  const { client, index, appels } = codexSimule();
+  // Premier passage après la mise à jour : l'ouverture est posée maintenant ; une pièce OPCO déjà en local attend.
+  const avant = await piece({ empId: null, objet: 'dossierOpco', objetId: 3 });
+  assert.deepEqual(await V.verserPieces(db, client), { versees: 0, enEchec: 0, restantes: 0 });
+  const ouverture = await V.ouvertureOpco(db);
+  assert.ok(ouverture.depuis > '2026-09-14T08:00:00.000Z' && ouverture.reprise === null);
+  assert.equal(appels.length, 0);
+  assert.equal(await V.piecesOpcoAReprendre(db), 1);
+  // Nouvelle pièce d'un dossier OPCO (déposée après l'ouverture) : versée, catégorie `opco`, sans matricule.
+  const nouvelle = await db.insert<{ id: number }>('pieces', {
+    jeton: null, empId: null, objet: 'dossierOpco', objetId: 7, nom: 'facture.pdf', type: 'application/pdf', taille: PDF.length,
+    empreinte: pieces.empreinte(PDF), fichier: await pieces.depotLocal(db).ecrire(PDF), chiffree: false,
+    deposeLe: new Date(Date.now() + 1000).toISOString(), deposePar: 'Ana Martin', conserverJusquau: '2037-12-31',
+  });
+  assert.deepEqual(await V.verserPieces(db, client), { versees: 1, enEchec: 0, restantes: 0 });
+  const doc = index().docs[(await ligne(nouvelle.id)).fichier.slice(4)];
+  assert.deepEqual([doc.category, doc.subjectMatricule, doc.expiresAt, doc.title.startsWith('Pièce de dossier OPCO — dossier 7 — ')], ['opco', null, '2037-12-31', true]);
+  assert.equal((await ligne(avant.id)).fichier.startsWith('ged:'), false);
+  // Reprise : aperçu sans rien écrire, puis lancée ; le passage suivant verse la pièce d'avant ; une seconde fois : déjà lancée.
+  assert.deepEqual(await V.repriseOpco(db, { appliquer: false, auteur: 'essai' }), { aReprendre: 1, lancee: false, dejaLancee: null });
+  assert.equal((await V.ouvertureOpco(db)).reprise, null);
+  assert.match(V.bilanRepriseOpcoTexte({ aReprendre: 1, lancee: false, dejaLancee: null }, false), /^Aperçu, rien n’a été écrit : 1 pièce OPCO du dossier local à verser dans Codex/);
+  const lancee = await V.repriseOpco(db, { appliquer: true, auteur: 'essai' });
+  assert.deepEqual([lancee.aReprendre, lancee.lancee], [1, true]);
+  assert.match(V.bilanRepriseOpcoTexte(lancee, true), /^Reprise lancée : 1 pièce OPCO du dossier local à verser dans Codex/);
+  assert.equal(await V.piecesOpcoAReprendre(db), 0);
+  assert.deepEqual(await V.verserPieces(db, client), { versees: 1, enEchec: 0, restantes: 0 });
+  const repris = index().docs[(await ligne(avant.id)).fichier.slice(4)];
+  assert.deepEqual([repris.category, repris.subjectMatricule], ['opco', null]);
+  const deja = await V.repriseOpco(db, { appliquer: true, auteur: 'essai' });
+  assert.ok(deja.dejaLancee && !deja.lancee);
+  assert.match(V.bilanRepriseOpcoTexte(deja, true), /^Reprise des pièces OPCO déjà lancée le /);
+  // Un Codex qui exigerait encore un matricule (versions d'avant la décision D-34) : refus, pièce gardée en local.
+  const refus = await db.insert<{ id: number }>('pieces', {
+    jeton: null, empId: null, objet: 'dossierOpco', objetId: 8, nom: 'accord.pdf', type: 'application/pdf', taille: PDF.length,
+    empreinte: pieces.empreinte(PDF), fichier: await pieces.depotLocal(db).ecrire(PDF), chiffree: false, deposeLe: new Date().toISOString(), deposePar: 'x',
+  });
+  assert.deepEqual(await V.verserPieces(db, codexSimule({ refus: 400 }).client), { versees: 0, enEchec: 1, restantes: 1 });
+  assert.equal((await ligne(refus.id)).fichier.startsWith('ged:'), false);
+});
+
+test('CU-037-Q1 Codex simulé : catégorie opco sans matricule, matricule refusé (record_no_subject)', async () => {
+  const c = new C.ClientCodex({ url: S.URL_SIMULEE, jeton: 'simulation', secret: null }, S.fetchSimule(mkdtempSync(join(tmpdir(), 'cursus-codex-'))));
+  const meta = { sourceRef: 'cursus:piece/90', title: 'Pièce de dossier OPCO — dossier 1 — 2026-11', category: 'opco' as const, subjectMatricule: null, expiresAt: null, sha256: sha(PDF) };
+  await assert.rejects(c.deposer(PDF, 'application/pdf', 'a.pdf', { ...meta, subjectMatricule: 'EMP-0002' }), (e: unknown) => e instanceof C.CodexRefus && e.status === 400);
+  assert.deepEqual(await c.deposer(PDF, 'application/pdf', 'a.pdf', meta), { id: 'DPE-RHU-0001', replayed: false });
+  // Une autre catégorie exige toujours le matricule.
+  await assert.rejects(c.deposer(PDF, 'application/pdf', 'a.pdf', { ...meta, sourceRef: 'cursus:piece/91', category: 'travel' }), (e: unknown) => e instanceof C.CodexRefus && e.status === 400);
+});
+
+test('CU-037-Q1 commande pieces:reprise-opco : refusée hors stockage Codex, aperçu, puis reprise notée (base SQLite)', async () => {
+  const base = mkdtempSync(join(tmpdir(), 'cursus-reprise-opco-cli-'));
+  const file = join(base, 'cursus.db');
+  try {
+    const db = new SqliteDb(file);
+    await migrate(db);
+    await appliquerMigrations(db);
+    await db.setSetting(V.REGLAGE_OPCO, { depuis: '2026-10-01T00:00:00.000Z', reprise: null });
+    await db.insert('pieces', { empId: null, objet: 'dossierOpco', objetId: 1, nom: 'x.pdf', type: 'application/pdf', taille: 1, fichier: 'a'.repeat(32), deposeLe: '2026-09-01T08:00:00.000Z', deposePar: 'x' });
+    db.sql.close();
+    const env: Record<string, string | undefined> = { ...process.env, CURSUS_DB: file, CURSUS_PIECES_DIR: join(base, 'pieces') };
+    for (const k of ['DATABASE_URL', 'CURSUS_PIECES_KEY', 'NODE_ENV', 'CURSUS_DEMO', 'CURSUS_TODAY']) delete env[k];
+    const cli = (...args: string[]) => spawnSync(process.execPath, ['--disable-warning=ExperimentalWarning', 'server/src/pieces-reprise-opco-cli.ts', ...args], { env, encoding: 'utf8' });
+    const inconnue = cli('--tout');
+    assert.equal(inconnue.status, 1);
+    assert.match(inconnue.stderr, /Option inconnue : --tout/);
+    const horsCodex = cli();
+    assert.equal(horsCodex.status, 1);
+    assert.match(horsCodex.stderr, /^Reprise refusée : le stockage des pièces n’est pas « Codex »/);
+    const db2 = new SqliteDb(file);
+    await db2.setSetting('app', { ...await db2.getSetting<Record<string, unknown>>('app', {}), piecesStockage: 'ged' });
+    db2.sql.close();
+    const apercu = cli();
+    assert.equal(apercu.status, 0, apercu.stderr);
+    assert.match(apercu.stdout, /Aperçu, rien n’a été écrit : 1 pièce OPCO du dossier local à verser dans Codex/);
+    const fait = cli('--appliquer');
+    assert.equal(fait.status, 0, fait.stderr);
+    assert.match(fait.stdout, /Reprise lancée : 1 pièce OPCO du dossier local/);
+    const db3 = new SqliteDb(file);
+    assert.equal((await db3.getSetting<{ reprisePar?: string }>(V.REGLAGE_OPCO, {})).reprisePar, 'Ligne de commande (npm run pieces:reprise-opco)');
+    db3.sql.close();
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 });
 
 test('lot 16 versement : personne sur site (I…), matricule refusé, document déclaré inconnu : gardé en local', async () => {

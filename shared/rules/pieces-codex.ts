@@ -44,17 +44,24 @@ const PAR_OBJET: Record<Exclude<ObjetPiece, 'declaration'>, keyof typeof CATEGOR
 };
 
 /**
- * Objets dont les pièces ne sont pas versées : Codex exige le matricule de la personne concernée (`subjectMatricule`),
- * qu'un dossier OPCO collectif n'a pas. Ses pièces restent dans le dossier local (question CU-037-Q1, choix par défaut).
+ * Catégories de Codex qui ne concernent aucune personne : un dossier OPCO finance une action de formation de l'entreprise,
+ * pas un salarié. Codex les reçoit sans matricule (`subjectMatricule` refusé ; réponse du propriétaire à la question
+ * CU-037-Q1 du 30/11/2026, décision D-34 de Codex).
  */
-export const OBJETS_NON_VERSES: ReadonlySet<ObjetPiece> = new Set(['dossierOpco']);
+export const CATEGORIES_SANS_PERSONNE: ReadonlySet<CategorieDossier> = new Set<CategorieDossier>(['opco']);
 
 /**
- * Catégorie de Codex d'une pièce, ou null si elle ne se verse pas : dossier OPCO sans personne, déclaration d'un document
- * inconnu (`kind` : `passeport`, `visa` ou `vaccin`, `server/src/conservation.ts`).
+ * Objets dont les pièces déjà gardées dans le dossier local à l'ouverture du versement (réglage interne
+ * `piecesOpcoCodex.depuis`, posé au premier passage) ne sont versées qu'après la reprise lancée par l'exploitant
+ * (`npm run pieces:reprise-opco`, jamais sur des données réelles sans le propriétaire) ; les nouvelles le sont d'office.
+ */
+export const OBJETS_REPRISE_MANUELLE: ReadonlySet<ObjetPiece> = new Set<ObjetPiece>(['dossierOpco']);
+
+/**
+ * Catégorie de Codex d'une pièce, ou null si elle ne se verse pas : déclaration d'un document inconnu (`kind` :
+ * `passeport`, `visa` ou `vaccin`, `server/src/conservation.ts`).
  */
 export function categorieDePiece(objet: ObjetPiece, o: { kind?: string | null } = {}): keyof typeof CATEGORIES_CODEX | null {
-  if (OBJETS_NON_VERSES.has(objet)) return null;
   if (objet !== 'declaration') return PAR_OBJET[objet];
   return o.kind === 'passeport' || o.kind === 'visa' ? 'identity' : o.kind === 'vaccin' ? 'vaccination' : null;
 }
@@ -65,10 +72,16 @@ export const estMatriculeCodex = (m: string | null | undefined) => !!m && /^(EMP
 /** Référence d'origine d'une pièce chez Codex (`sourceRef`, rejouable : un nouvel essai ne crée pas de second document). */
 export const sourceRefPiece = (id: number) => `cursus:piece/${id}`;
 
-/** Titre neutre envoyé à Codex : catégorie, personne désignée par son matricule (jamais son nom), mois du dépôt. */
-export function titrePiece(categorie: keyof typeof CATEGORIES_CODEX, o: { matricule: string; deposeLe: string }): string {
-  return `${CATEGORIES_CODEX[categorie].titre} — ${o.matricule} — ${o.deposeLe.slice(0, 7)}`;
+/**
+ * Titre neutre envoyé à Codex : catégorie, sujet, mois du dépôt. Le sujet est la personne désignée par son matricule
+ * (jamais son nom), ou, pour une catégorie sans personne, le dossier de Cursus (« dossier 12 », `sujetDossier`).
+ */
+export function titrePiece(categorie: keyof typeof CATEGORIES_CODEX, o: { sujet: string; deposeLe: string }): string {
+  return `${CATEGORIES_CODEX[categorie].titre} — ${o.sujet} — ${o.deposeLe.slice(0, 7)}`;
 }
+
+/** Sujet du titre d'une pièce sans personne : le numéro du dossier dans Cursus, jamais un nom. */
+export const sujetDossier = (objetId: number) => `dossier ${objetId}`;
 
 /** Motifs codés d'une destruction demandée à Codex (demande, § 4). */
 export type MotifDestruction = 'retrait' | 'conservation' | 'effacement';

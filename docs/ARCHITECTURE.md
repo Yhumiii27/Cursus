@@ -6006,7 +6006,7 @@ les points 1 à 4 le 26 novembre 2026 (Codex#38, décision D-32 de Codex, durée
   conservation. Catégorie de chaque objet de pièce (`categorieDePiece`) : `absence` → `absence`, `certification` →
   `training_certificate`, `habTitre` → `authorisation`, `voyage` → `travel`, `ligneFrais` → `expense`,
   `ligneFraisSante` → `expense_health`, `vehiculePerso` → `personal_vehicle`, `declaration` → `identity` (passeport,
-  visa) ou `vaccination` (vaccin) d'après `declaration.kind` ; `dossierOpco` : aucune (ci-dessous). Titre neutre
+  visa) ou `vaccination` (vaccin) d'après `declaration.kind` ; `dossierOpco` → `opco`, sans personne (ci-dessous). Titre neutre
   (« Attestation de formation — EMP-0002 — 2026-09 » : ni nom ni donnée de santé ; passeport, visa et vaccination portent
   le même « Document déclaré », un justificatif de frais médicaux celui de tout justificatif de frais), `sourceRef`
   `cursus:piece/<id>`, matricule de la personne (`EMP-…`, ou `I…` / `E…` d'une personne sur site extérieure,
@@ -6028,7 +6028,7 @@ les points 1 à 4 le 26 novembre 2026 (Codex#38, décision D-32 de Codex, durée
 - **Codex simulé** (`server/src/integrations/codex/codex-simule.ts`, `CODEX_SIMULATION=1`, refusé en production et avec
   `CODEX_URL`) : démonstration, développement et essais tant que les identifiants ne sont pas posés. Il tient le contrat
   (validation, empreinte 422, `sourceRef` réemployée 409, redépôt détruit 410, `X-Codex-SHA256`, destruction motivée et
-  rejouable, gel juridique 409) et garde les fichiers sur le poste (`CODEX_SIMULATION_DIR`, sinon `codex-simule/` à côté
+  rejouable, gel juridique 409, catégorie `opco` sans matricule : `record_no_subject` s'il est envoyé) et garde les fichiers sur le poste (`CODEX_SIMULATION_DIR`, sinon `codex-simule/` à côté
   de la base) ; son registre est celui que Codex publie (`REGISTRE_CODEX_ATTENDU`).
 - **Stockage « Codex »** (réglage `piecesStockage = 'ged'`) : une pièce envoyée attend dans le dossier local, chiffrée
   (`CURSUS_PIECES_KEY` toujours exigée), d'être jointe ; le passage horaire des pièces (`verserSiCodex`,
@@ -6040,9 +6040,18 @@ les points 1 à 4 le 26 novembre 2026 (Codex#38, décision D-32 de Codex, durée
   Codex, puis celle de l'envoi) ; illisible : 503 « source indisponible » (`CODEX_ILLISIBLE`), jamais une erreur de page.
   Elle se détruit au nettoyage d'une pièce retirée, avec le motif codé ; sous gel juridique, le nom stocké reste et le
   refus est signalé à chaque passage jusqu'à sa levée dans Codex.
-- **Dossier OPCO collectif** (question CU-037-Q1, choix par défaut) : Codex exige le matricule de la personne concernée ;
-  les pièces d'un dossier OPCO sans salarié restent dans le dossier local (ni versées, ni comptées « à verser »), jusqu'à
-  ce que Codex accepte un enregistrement `opco` sans personne (demande à porter, après « validé » du propriétaire).
+- **Dossier OPCO sans personne** (question CU-037-Q1 : réponse du propriétaire du 30 novembre 2026, alternative « Demander à
+  Codex d'accepter une catégorie « opco » sans personne » ; demande acceptée et faite par Codex, décision D-34 de Codex) :
+  un dossier OPCO finance une action de formation, pas un salarié. Ses pièces sont versées avec la catégorie `opco`
+  (`CATEGORIES_SANS_PERSONNE`), **sans** `subjectMatricule` (Codex le refuse : `record_no_subject`), titre neutre
+  « Pièce de dossier OPCO — dossier 12 — 2026-11 » (`sujetDossier` : numéro du dossier dans Cursus, jamais un nom) et
+  fin de conservation `expiresAt` des pièces comptables (10 ans après l'exercice). Chez Codex : type `DPE`, département
+  `RHU`, Confidentiel, exclu des vues `pub_` avec tous les `DPE`. Les pièces des personnes ne changent pas.
+  **Pièces déjà en local** : non reprises d'office. Le premier passage du versement après la mise à jour note l'ouverture
+  (réglage interne `piecesOpcoCodex.depuis`, `ouvertureOpco`) ; les pièces OPCO déposées avant restent dans le dossier
+  local (ni versées, ni comptées « à verser », `OBJETS_REPRISE_MANUELLE`), celles déposées après sont versées d'office.
+  Leur reprise est une étape d'exploitation (ci-dessous). Ordre de mise en service : Codex d'abord ; un Codex d'avant
+  D-34 refuse la pièce (matricule exigé), qui reste en local, signalée aux journaux, et repart au passage suivant.
 - **Choix refusé** (`refusCodex`, action `parametres.maj`) sans raccordement configuré, sans clé de chiffrement en
   production, sans lecture de `codex.pub_types_document` (lien de Matrix ; SQLite : jamais) ou quand une catégorie du type
   `DPE` manque au registre de Codex (publié après `npm run registry:apply` chez Codex).
@@ -6052,10 +6061,17 @@ les points 1 à 4 le 26 novembre 2026 (Codex#38, décision D-32 de Codex, durée
   3. Paramètres → Pièces justificatives → « Codex » (refusé tant que Codex n'est pas prêt) ; 4. le passage horaire verse
   50 pièces à la fois, bilan dans les journaux du serveur (« n pièces versées dans Codex · n restent à verser ») ; chaque
   pièce versée perd sa copie locale seulement après la réponse de Codex, et la `sourceRef` rend tout nouvel essai sans
-  doublon ; 5. vérifier dans les journaux qu'il ne reste que les pièces OPCO collectives et les refus signalés.
+  doublon ; 5. vérifier dans les journaux qu'il ne reste que les refus signalés (et les pièces OPCO d'avant, ci-dessous).
+- **Reprise des pièces OPCO d'avant l'ouverture** (étape d'exploitation, jamais lancée sur des données réelles sans le
+  propriétaire ; Codex à jour de la décision D-34) : 1. `npm run pieces:verifier` et sauvegarde du volume ;
+  2. `npm run pieces:reprise-opco` : aperçu, rien n'est écrit (« n pièces OPCO du dossier local à verser dans Codex ») ;
+  3. avec l'accord du propriétaire, `npm run pieces:reprise-opco -- --appliquer` (`repriseOpco` : reprise notée dans
+  `piecesOpcoCodex.reprise`, refusée si le stockage n'est pas « Codex ») ; 4. le passage horaire des pièces les verse,
+  50 à la fois, avec les contrôles habituels (empreinte, refus gardés en local) ; bilan dans les journaux du serveur.
 - **Tests** : `tests/pieces-codex.test.ts` (règles, configuration, client face à un Codex qui vérifie jeton et signature,
   empreinte de lecture, Codex simulé, versement et reprise, échecs, destruction avec motif et gel juridique, réglage
-  refusé ou accepté avec le Codex simulé) ; `tests/pieces.test.ts` (pièce versée que Codex ne sert pas : 503).
+  refusé ou accepté avec le Codex simulé ; pièces OPCO sans personne, ouverture, reprise et commande
+  `pieces:reprise-opco`) ; `tests/pieces.test.ts` (pièce versée que Codex ne sert pas : 503).
 
 ## Norma 1.2.0 : formulaires en panneau latéral, langue de l'interface, formats dans la base (24 novembre 2026)
 

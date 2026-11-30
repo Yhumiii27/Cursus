@@ -16,6 +16,7 @@ import { VUES_COMMUNES, vuesDe, type ALLOWED_VIEWS, type HabMesureAction } from 
 import { mondayOf } from '../../../shared/dates.ts';
 import { organigrammeOuvertA } from '../../../shared/rules/organigramme.ts';
 import type { FormaliteKind, UiIntent } from '../../../shared/domain.ts';
+import { t } from '../i18n/langue.ts';
 import type { ReferentielId } from '../../../shared/rules/referentiels.ts';
 // lot 11 — indicateurs
 import type { GroupeIndicateurs } from '../../../shared/rules/indicateurs-legaux.ts';
@@ -614,7 +615,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             setDialog(b.dialog);
             if (b.champs) champsRef.current = { dialog: b.dialog, champs: b.champs };
           }
-          notify(b.dialog ? 'Saisie en cours restaurée après la reconnexion : vérifiez-la, puis validez de nouveau.' : 'Reconnecté : vous reprenez où vous en étiez.');
+          notify(b.dialog ? t('Entry in progress restored after signing in again: check it, then approve again.') : t('Signed in again: you pick up where you were.'));
           return;
         }
       }
@@ -668,7 +669,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   // lot 12 — C6 (badgeage virtuel) : le raccourci « Pointer » du manifeste (statique) se montre même module inactif ; son
   // ouverture ne renvoie pas à l'accueil en silence.
   const pointageFerme = rawView === 'pointages' && !!data && !data.settings.pointageActif;
-  useEffect(() => { if (pointageFerme) notify('Le pointage n’est pas activé pour vous : votre temps se déclare sur la feuille de temps'); }, [pointageFerme, notify]);
+  useEffect(() => { if (pointageFerme) notify(t('Clock-in is not activated for you: your time is declared on the timesheet')); }, [pointageFerme, notify]);
 
   // Synchronise l'URL avec la vue effectivement affichée, sa sélection et ses filtres (state/url.ts) : l'ouverture d'une
   // fiche dans la même vue ajoute une entrée à l'historique, tout autre changement remplace l'entrée courante (go a déjà
@@ -793,7 +794,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       reinitialiser();
       await applySession(s);
     } catch (err) {
-      notify(`Déconnexion impossible — ${(err as Error).message}`, true);
+      notify(`${t('Sign-out impossible — ')}${(err as Error).message}`, true);
     }
   }, [reinitialiser, applySession, notify]);
 

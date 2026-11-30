@@ -10,6 +10,7 @@ import type { ElementASaisir, LotPaie } from '../../../shared/types.ts';
 import { useDomain, useRole } from '../state/derived.ts';
 import { useStore } from '../state/store.tsx';
 import { Btn, Fine, NoteAccent } from './ui.tsx';
+import { t, tn } from '../i18n/langue.ts';
 
 /** Déplacements en attente d'un lot, par période : salariés, quantités, ceux à saisir dans Sage ; chantiers à qualifier. */
 export function DeplacementsEnAttente() {
@@ -28,19 +29,19 @@ export function DeplacementsEnAttente() {
         const salaries = [...new Set(l.map(x => x.empId))];
         return (
           <Fine key={p}>
-            Déplacements {/^[aeiou]/.test(periodeLabel(p)) ? 'd’' : 'de '}{periodeLabel(p)} : {plural(salaries.length, 'salarié', 'salariés')} ({totauxDeplacements(l)})
-            {aSaisir.length > 0 && ` — à saisir dans Sage : ${[...new Set(aSaisir.map(x => x.empId))].map(id => {
+            {t('Trips ')}{/^[aeiou]/.test(periodeLabel(p)) ? t('of #elided') : t('of #before-consonant')}{periodeLabel(p)}{t(': ')}{tn(salaries.length, 'employee#salarie', 'employees#salarie')} ({totauxDeplacements(l)})
+            {aSaisir.length > 0 && `${t(' — to enter in Sage: ')}${[...new Set(aSaisir.map(x => x.empId))].map(id => {
               const siens = aSaisir.filter(x => x.empId === id);
               return `${d.personName(id)} (${siens.map(x => `${x.rubrique} ${x.quantite.toLocaleString('fr-FR')}${x.rubrique === 'ETR_JOUR' ? ` ${pays(x.pays)}` : ''}`).join(', ')})`;
             }).join(' ; ')}`}
-            {l.some(x => x.rappel) ? ' · dont rappel d’une période close' : ''}.
+            {l.some(x => x.rappel) ? t(' · of which back-pay of a closed period') : ''}.
           </Fine>
         );
       })}
       {dp.aQualifier.length > 0 && (
         <NoteAccent>
-          Grand déplacement à qualifier : {dp.aQualifier.map(c => `${c.chantier} · ${c.nom} (${plural(c.missions, 'mission', 'missions')})`).join(', ')} — rien ne part à la paie pour ces missions tant que le service RH ne les a pas qualifiées.
-          {rh && <> <Btn small onClick={() => go('missions')}>Écran Missions</Btn></>}
+          {t('Long-distance travel to qualify: ')}{dp.aQualifier.map(c => `${c.chantier} · ${c.nom} (${tn(c.missions, 'assignment', 'assignments')})`).join(', ')}{t(' — nothing goes to payroll for these assignments as long as HR has not qualified them.')}
+          {rh && <> <Btn small onClick={() => go('missions')}>{t('Assignments screen')}</Btn></>}
         </NoteAccent>
       )}
     </>
@@ -50,10 +51,10 @@ export function DeplacementsEnAttente() {
 /** « 2 éléments à saisir dans Sage : 1 absence, 1 déplacement ». */
 export function resumeASaisir(l: readonly ElementASaisir[]): string {
   const familles = [...new Set(l.map(x => x.famille))].map(f => {
-    const n = l.filter(x => x.famille === f).length, [s, p] = FAMILLES_A_SAISIR[f] ?? ['élément', 'éléments'];
+    const n = l.filter(x => x.famille === f).length, [s, p] = FAMILLES_A_SAISIR[f] ?? [t('item#element'), t('items#element')];
     return plural(n, s, p);
   });
-  return `${plural(l.length, 'élément', 'éléments')} à saisir dans Sage${familles.length ? ` : ${familles.join(', ')}` : ''}`;
+  return `${tn(l.length, 'item#element', 'items#element')}${t(' to enter in Sage')}${familles.length ? `${t(': ')}${familles.join(', ')}` : ''}`;
 }
 
 /** Liste nominative des éléments à saisir dans Sage d'un lot (résumé du lot), pour un lot à confirmer ou le dernier transmis. */
@@ -63,7 +64,7 @@ export function ASaisirDuLot({ lot }: { lot: Pick<LotPaie, 'id' | 'statut' | 're
   if (!l.length) return null;
   return (
     <Fine>
-      Lot n° {lot.id}{lot.statut === 'genere' ? ' (import à confirmer)' : ''} — {resumeASaisir(l)}, absents du fichier : {l.map(x => ligneASaisir(x, id => d.personName(id))).join(' ; ')}.
+      {t('Batch no. ')}{lot.id}{lot.statut === 'genere' ? t(' (import to confirm)') : ''} — {resumeASaisir(l)}{t(', absent from the file: ')}{l.map(x => ligneASaisir(x, id => d.personName(id))).join(' ; ')}.
     </Fine>
   );
 }

@@ -14,6 +14,7 @@ import { Fine } from '../components/ui.tsx';
 import { maintenant } from '../components/astreintes-etat.ts';
 import { useDomain } from '../state/derived.ts';
 import { useStore } from '../state/store.tsx';
+import { t } from '../i18n/langue.ts';
 
 /** `jour` : jour proposé (dans la semaine de la feuille affichée) ; `astreinteId` : astreinte présélectionnée. */
 export function InterventionAstreinteDialog({ empId, jour, astreinteId }: { empId: number; jour?: ISODate | null; astreinteId?: number | null }) {
@@ -36,7 +37,7 @@ export function InterventionAstreinteDialog({ empId, jour, astreinteId }: { empI
   const autres = (d.ds.interventionsAstreinte ?? []).filter(x => x.empId === empId);
   const r = a ? controlerIntervention(a, { jour: le, debut, fin }, autres, d.ti) : null;
   const e = r?.erreurs ?? {};
-  const astErr = !a ? 'Choisissez l’astreinte pendant laquelle l’intervention a eu lieu.' : null;
+  const astErr = !a ? t('Choose the on-call period during which the intervention took place.') : null;
   const h = normaliserHeure(debut) && normaliserHeure(fin) ? dureeIntervention(normaliserHeure(debut)!, normaliserHeure(fin)!) : null;
 
   const confirm = async () => {
@@ -48,42 +49,40 @@ export function InterventionAstreinteDialog({ empId, jour, astreinteId }: { empI
   };
 
   return (
-    <Dialog title="Déclarer une intervention d’astreinte" width={540} onSubmit={confirm} actions={<>
+    <Dialog title={t('Declare an on-call intervention')} width={540} onSubmit={confirm} actions={<>
       <CancelButton />
-      <SubmitButton busy={busy}>Déclarer l’intervention</SubmitButton>
+      <SubmitButton busy={busy}>{t('Declare the intervention')}</SubmitButton>
     </>}>
-      <Field label="Collaborateur"><Static>{emp.nom}</Static></Field>
-      <Field label="Astreinte" htmlFor={astreintes.length ? 'int-ast' : undefined} requis erreur={v.erreur(astErr)}>
+      <Field label={t('Employee')}><Static>{emp.nom}</Static></Field>
+      <Field label={t('On-call#title')} htmlFor={astreintes.length ? 'int-ast' : undefined} requis erreur={v.erreur(astErr)}>
         {astreintes.length
           ? (
             <select className="input" id="int-ast" value={sel ?? ''} onChange={ev => setSel(ev.target.value ? Number(ev.target.value) : null)}>
-              <option value="">Choisir…</option>
+              <option value="">{t('Choose…')}</option>
               {astreintes.map(x => <option key={x.id} value={x.id}>{periodeAstreinteTexte(x)}</option>)}
             </select>
           )
-          : <Static>Aucune astreinte commencée</Static>}
+          : <Static>{t('No on-call period started')}</Static>}
       </Field>
       <div className="grid-2">
-        <Field label="Jour où elle commence" htmlFor="int-jour" requis erreur={v.erreur(e.jour)}>
+        <Field label={t('Day it starts')} htmlFor="int-jour" requis erreur={v.erreur(e.jour)}>
           <input className="input" id="int-jour" type="date" value={le} min={a?.du} max={d.ti} onChange={ev => setLe(ev.target.value)} />
         </Field>
-        <Field label="Durée">
+        <Field label={t('Duration')}>
           <Static>{h != null ? fH(h) : '—'}</Static>
         </Field>
       </div>
       <div className="grid-2">
-        <Field label="Début" htmlFor="int-debut" requis erreur={v.erreur(e.debut)}>
+        <Field label={t('Start')} htmlFor="int-debut" requis erreur={v.erreur(e.debut)}>
           <input className="input" id="int-debut" type="time" value={debut} onChange={ev => setDebut(ev.target.value)} />
         </Field>
-        <Field label="Fin" htmlFor="int-fin" requis erreur={v.erreur(e.fin)}>
+        <Field label={t('End')} htmlFor="int-fin" requis erreur={v.erreur(e.fin)}>
           <input className="input" id="int-fin" type="time" value={fin} onChange={ev => setFin(ev.target.value)} />
         </Field>
       </div>
       {v.tente && e.general && <Bloquant>{e.general}</Bloquant>}
       <Fine>
-        Du travail effectif : les heures s’ajoutent à la ligne « Intervention d’astreinte » de la feuille, le jour où l’intervention commence, et se décomptent
-        avec les autres (heures supplémentaires, de nuit, du dimanche). Une fin avant le début vaut pour le lendemain. Après l’intervention, 11 heures de repos
-        consécutives sont dues avant la reprise.
+        {t('Actual work: the hours are added to the line “On-call intervention” of the timesheet, on the day the intervention starts, and are counted with the others (overtime, night, Sunday hours). An end before the start counts for the next day. After the intervention, 11 consecutive hours of rest are due before resuming.')}
       </Fine>
     </Dialog>
   );

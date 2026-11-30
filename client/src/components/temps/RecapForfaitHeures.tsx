@@ -12,7 +12,8 @@
 import { useMemo, useState } from 'react';
 import type { Domain } from '../../../../shared/domain.ts';
 import { isoParis } from '../../../../shared/dates.ts';
-import { equipeLabel, fH, fmtIso, plural } from '../../../../shared/format.ts';
+import { equipeLabel, fH, fmtIso } from '../../../../shared/format.ts';
+import { t, tn } from '../../i18n/langue.ts';
 import {
   aRevoir, absencesDeduites, DUREE_LEGALE_ANNUELLE, heuresParJour, lignesARevoir, periodeReference, plagesAClore, suiviForfaitHeures, type ClotureForfaitHeures,
   type SuiviForfaitHeures,
@@ -37,7 +38,7 @@ export function useDroitsForfaitHeures(): DroitsForfaitHeures {
 
 /** Projection de fin de plage : « 1 650 h au rythme actuel (feuilles validées jusqu'au 4 oct. 2026) ». */
 const projectionTexte = (s: SuiviForfaitHeures) =>
-  (s.projection == null ? 'moins de 4 semaines de feuilles validées : pas encore de projection' : `${fH(s.projection)} au rythme des feuilles validées jusqu’au ${fmtIso(s.couvertJusquau!)}`);
+  (s.projection == null ? t('less than 4 weeks of approved timesheets: no projection yet') : `${fH(s.projection)}${t(' at the pace of the timesheets approved until ')}${fmtIso(s.couvertJusquau!)}`);
 
 export function RecapForfaitHeures() {
   const d = useDomain();
@@ -48,14 +49,12 @@ export function RecapForfaitHeures() {
       {r.rh && <BandeauClotureForfaitHeures />}
       {r.collab
         ? <MonForfaitHeures />
-        : <SuiviForfaitHeuresPanel d={d} r={r} titre={`Suivi du forfait annuel en heures · ${periodeTexte(ref)}`} />}
+        : <SuiviForfaitHeuresPanel d={d} r={r} titre={`${t('Follow-up of the annual fixed hours · ')}${periodeTexte(ref)}`} />}
       {(r.rh || r.paie || r.collab) && <LignesForfaitHeures />}
       <Fine>
-        Cible : forfait au prorata des jours de la plage sous forfait (entrée, début du suivi le {fmtIso(d.ds.settings.forfaitHeuresDebutSuivi)}, sortie, avenant),
-        moins les absences déduites ({absencesDeduites(d.ds.settings).length === 0 ? 'aucune' : 'toutes hors congés payés légaux, fériés chômés et journée de solidarité, liste réglable'})
-        {d.ds.settings.forfaitHeuresJour ? `, ${fH(d.ds.settings.forfaitHeuresJour)} par jour ouvré` : ', au forfait divisé par les jours ouvrés théoriques de la période'}.
-        Au-delà de la cible nette : 25 % jusqu’à {fH(d.ds.settings.forfaitHeuresSeuil25)} par semaine travaillée sous forfait, 50 % au-delà (HFA25, HFA50) ; sous {DUREE_LEGALE_ANNUELLE.toLocaleString('fr-FR')} h,
-        heures complémentaires à 10 % puis 25 % (HCA10, HCA25). Heures non réalisées : affichées, jamais retenues.{r.collab || r.manager ? '' : ' Réglages : Paramètres → Décompte des heures.'}
+        {t('Target: package pro rata of the days of the range under package (entry, start of the follow-up on ')}{fmtIso(d.ds.settings.forfaitHeuresDebutSuivi)}{t(', departure, amendment), minus the deducted absences (')}{absencesDeduites(d.ds.settings).length === 0 ? t('none#fem') : t('all except statutory paid leave, public holidays off and solidarity day, adjustable list')})
+        {d.ds.settings.forfaitHeuresJour ? `, ${fH(d.ds.settings.forfaitHeuresJour)}${t(' per working day')}` : t(', at the package divided by the theoretical working days of the period')}.
+        {t(' Beyond the net target: 25 % up to ')}{fH(d.ds.settings.forfaitHeuresSeuil25)}{t(' per week worked under package, 50 % beyond (HFA25, HFA50); under ')}{DUREE_LEGALE_ANNUELLE.toLocaleString('fr-FR')}{t(' h, additional hours at 10 % then 25 % (HCA10, HCA25). Hours not completed: shown, never retained.')}{r.collab || r.manager ? '' : t(' Settings: Settings → Hours count.')}
       </Fine>
     </>
   );
@@ -70,26 +69,26 @@ export function BandeauClotureForfaitHeures() {
   const revoir = useMemo(() => lignesARevoir(d), [d]);
   if (!groupes.length && !revoir.length) return null;
   return (
-    <Panel highlight title="Clôtures du forfait annuel en heures à faire" aside="Proposées par Cursus, confirmées par l’administrateur RH">
+    <Panel highlight title={t('Closings of the annual fixed hours to do')} aside={t('Proposed by Cursus, confirmed by the HR administrator')}>
       <div className="list">
         {groupes.map(g => (
           <div key={g.reference.debut} className="list-row" style={{ flexWrap: 'wrap' }}>
             <div className="grow" style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 14 }}>Forfait annuel en heures · {periodeTexte(g.reference)}{g.enCours ? '' : ` · terminée le ${fmtIso(g.reference.fin)}`}</div>
+              <div style={{ fontSize: 14 }}>{t('Annual fixed hours')} · {periodeTexte(g.reference)}{g.enCours ? '' : `${t(' · ended on #fem')}${fmtIso(g.reference.fin)}`}</div>
               <div className="text-muted sub">{groupeTexte(g)}</div>
             </div>
             {admin
-              ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDialog({ type: 'clotureForfaitHeures', periode: g.reference.debut })}>Clôturer</button>
-              : <span className="text-muted sub">Clôture par l’administrateur RH</span>}
+              ? <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDialog({ type: 'clotureForfaitHeures', periode: g.reference.debut })}>{t('Close#action')}</button>
+              : <span className="text-muted sub">{t('Closing by the HR administrator')}</span>}
           </div>
         ))}
         {revoir.map(({ ligne, motif }) => (
           <div key={ligne.id} className="list-row" style={{ flexWrap: 'wrap' }}>
             <div className="grow" style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 14 }}>{d.personName(ligne.empId)} · clôture à revoir</div>
-              <div className="text-muted sub">{plageTexte(ligne)} · {motif} · rouvrir la ligne pour la recalculer</div>
+              <div style={{ fontSize: 14 }}>{d.personName(ligne.empId)}{t(' · closing to review')}</div>
+              <div className="text-muted sub">{plageTexte(ligne)} · {motif}{t(' · reopen the line to recalculate it')}</div>
             </div>
-            <Tag cls="tag-accent">À revoir</Tag>
+            <Tag cls="tag-accent">{t('To review')}</Tag>
           </div>
         ))}
       </div>
@@ -101,20 +100,20 @@ export function BandeauClotureForfaitHeures() {
 function SuiviForfaitHeuresPanel({ d, r, titre }: { d: Domain; r: DroitsForfaitHeures; titre: string }) {
   const lignes = useMemo(() => salariesForfaitHeures(d, periodeReference(d.ds.settings, d.ti)).flatMap(e => suiviForfaitHeures(d, e).map(s => ({ e, s }))), [d]);
   if (!lignes.length) {
-    return <Panel title={titre}><Empty pad="sm">Aucun salarié au forfait annuel en heures dans la période.</Empty></Panel>;
+    return <Panel title={titre}><Empty pad="sm">{t('No employee on annual fixed hours in the period.')}</Empty></Panel>;
   }
   const quantites = lignes.some(({ e }) => voitQuantites(r, e.id));
   // Cible nette (recalculée) en en-tête seulement si chaque ligne la montre : un manager au forfait voit la sienne, jamais
   // celle de son équipe ; la paie lit les quantités des lignes confirmées (`voitRecalcul`).
   const toutesNettes = lignes.every(({ e }) => voitRecalcul(r, e.id));
   return (
-    <Panel title={titre} aside={plural(new Set(lignes.map(x => x.e.id)).size, 'salarié', 'salariés')}>
+    <Panel title={titre} aside={tn(new Set(lignes.map(x => x.e.id)).size, 'employee#salarie', 'employees#salarie')}>
       <div className="scroll-x">
         <table className="table" style={{ fontSize: 13 }}>
           <thead>
             <tr>
-              <th>Collaborateur</th><th>Plage</th><th className="right">Réalisé</th>
-              <th className="right">{toutesNettes ? 'Cible nette' : 'Cible'}</th><th className="right">Projection</th>{quantites && <th>Clôture</th>}
+              <th>{t('Employee')}</th><th>{t('Range')}</th><th className="right">{t('Done#budget')}</th>
+              <th className="right">{toutesNettes ? t('Net target') : t('Target')}</th><th className="right">Projection</th>{quantites && <th>{t('Closing')}</th>}
             </tr>
           </thead>
           <tbody>
@@ -123,15 +122,15 @@ function SuiviForfaitHeuresPanel({ d, r, titre }: { d: Domain; r: DroitsForfaitH
               return (
                 <tr key={`${e.id}|${c.debut}`}>
                   <td><Two main={e.nom} sub={equipeLabel(e)} nowrap /></td>
-                  <td><Two main={`${fmtIso(c.debut)} → ${fmtIso(c.fin)}`} sub={`${fH(c.forfait)}${s.enCours ? ' · en cours' : ' · terminée'}`} nowrap /></td>
+                  <td><Two main={`${fmtIso(c.debut)} → ${fmtIso(c.fin)}`} sub={`${fH(c.forfait)}${s.enCours ? t(' · in progress') : t(' · ended#fem')}`} nowrap /></td>
                   <td className="right tnum">{fH(c.realise)}</td>
                   <td className="right">
-                    {toutesNettes ? <Two main={<span className="tnum">{fH(c.cibleNette)}</span>} sub={c.absences ? `${fH(c.cible)} − ${fH(c.absences)} d’absences` : undefined} />
-                      : <Two main={<span className="tnum">{fH(c.cible)}</span>} sub={net && c.absences ? `nette : ${fH(c.cibleNette)}` : undefined} />}
+                    {toutesNettes ? <Two main={<span className="tnum">{fH(c.cibleNette)}</span>} sub={c.absences ? `${fH(c.cible)} − ${fH(c.absences)}${t(' of absences')}` : undefined} />
+                      : <Two main={<span className="tnum">{fH(c.cible)}</span>} sub={net && c.absences ? `${t('net: #fem')}${fH(c.cibleNette)}` : undefined} />}
                   </td>
                   <td className="right">
                     <Two main={<span className="tnum">{s.projection == null ? '—' : fH(s.projection)}</span>}
-                      sub={s.projection != null && s.couvertJusquau ? `au ${fmtIso(s.couvertJusquau)}` : undefined} />
+                      sub={s.projection != null && s.couvertJusquau ? `${t('as of ')}${fmtIso(s.couvertJusquau)}` : undefined} />
                   </td>
                   {quantites && <td>{q ? <EtatSuivi s={s} revoir={net} /> : <span className="text-muted">—</span>}</td>}
                 </tr>
@@ -140,16 +139,16 @@ function SuiviForfaitHeuresPanel({ d, r, titre }: { d: Domain; r: DroitsForfaitH
           </tbody>
         </table>
       </div>
-      {!quantites && <Fine>Réalisé des feuilles validées et cible au prorata de la présence ; les absences déduites et les heures de paie restent au service RH.</Fine>}
-      {quantites && !toutesNettes && <Fine>Cible au prorata de la présence ; {r.paie && !r.rh ? 'les absences déduites et les heures dues sont celles des clôtures confirmées.' : 'les absences déduites restent au service RH.'}</Fine>}
+      {!quantites && <Fine>{t('Done from the approved timesheets and target pro rata of attendance; the deducted absences and the payroll hours stay with HR.')}</Fine>}
+      {quantites && !toutesNettes && <Fine>{t('Target pro rata of attendance; ')}{r.paie && !r.rh ? t('the deducted absences and the hours due are those of the confirmed closings.') : t('the deducted absences stay with HR.')}</Fine>}
     </Panel>
   );
 }
 
 /** État de la clôture d'une plage suivie ; « à revoir » (recalculé) pour le service RH et le salarié lui-même seulement. */
 function EtatSuivi({ s, revoir }: { s: SuiviForfaitHeures; revoir: boolean }) {
-  if (s.ligne) return <Two main={etatTexte(s.ligne, null)} sub={revoir && s.revoir ? `à revoir : ${s.revoir}` : undefined} />;
-  return <span className="text-muted">{s.enCours ? 'période en cours' : 'à clôturer'}</span>;
+  if (s.ligne) return <Two main={etatTexte(s.ligne, null)} sub={revoir && s.revoir ? `${t('to review: ')}${s.revoir}` : undefined} />;
+  return <span className="text-muted">{s.enCours ? t('current period') : t('to close')}</span>;
 }
 
 /** Récapitulatif du collaborateur : sa plage de la période en cours, puis ses clôtures confirmées. */
@@ -160,9 +159,9 @@ function MonForfaitHeures() {
   const suivis = useMemo(() => (e ? suiviForfaitHeures(d, e) : []), [d, e]);
   const ref = periodeReference(d.ds.settings, d.ti);
   if (!e || !suivis.length) {
-    return <Panel title={`Mon forfait annuel en heures · ${periodeTexte(ref)}`}><Empty pad="sm">Aucune période sous forfait annuel en heures cette année.</Empty></Panel>;
+    return <Panel title={`${t('My annual fixed hours · ')}${periodeTexte(ref)}`}><Empty pad="sm">{t('No period under annual fixed hours this year.')}</Empty></Panel>;
   }
-  return <>{suivis.map(s => <FicheSuivi key={s.calc.debut} e={e} s={s} titre={`Mon forfait annuel en heures · ${periodeTexte(ref)}`} />)}</>;
+  return <>{suivis.map(s => <FicheSuivi key={s.calc.debut} e={e} s={s} titre={`${t('My annual fixed hours · ')}${periodeTexte(ref)}`} />)}</>;
 }
 
 /** Détail d'une plage suivie, pour le salarié lui-même. */
@@ -171,16 +170,16 @@ function FicheSuivi({ e, s, titre }: { e: Employe; s: SuiviForfaitHeures; titre:
   const c = s.calc;
   const ecartProjete = s.projection == null ? null : s.projection - c.cibleNette;
   const rows: [string, string][] = [
-    ['Plage sous forfait', plageTexte(c)],
-    ['Forfait', fH(c.forfait)],
-    ['Réalisé validé', fH(c.realise)],
-    ['Cible au prorata', fH(c.cible)],
-    ['Absences déduites', c.absences ? `${fH(c.absences)} (${fH(heuresParJour(d.ds.settings, c.forfait, c.reference))} par jour ouvré)` : 'aucune'],
-    ['Cible nette', fH(c.cibleNette)],
-    ['Projection de fin de plage', projectionTexte(s)],
+    [t('Range under package'), plageTexte(c)],
+    [t('Package'), fH(c.forfait)],
+    [t('Approved done'), fH(c.realise)],
+    [t('Target pro rata'), fH(c.cible)],
+    [t('Deducted absences'), c.absences ? `${fH(c.absences)} (${fH(heuresParJour(d.ds.settings, c.forfait, c.reference))}${t(' per working day')})` : t('none#fem')],
+    [t('Net target'), fH(c.cibleNette)],
+    [t('Projection at the end of the range'), projectionTexte(s)],
   ];
-  if (ecartProjete != null) rows.push(['Écart projeté', `${ecartProjete > 0 ? '+' : ''}${fH(ecartProjete)}`]);
-  if (!s.enCours) rows.push(['Heures dues à ce jour', heuresDuesTexte(c)]);
+  if (ecartProjete != null) rows.push([t('Projected gap'), `${ecartProjete > 0 ? '+' : ''}${fH(ecartProjete)}`]);
+  if (!s.enCours) rows.push([t('Hours due to date'), heuresDuesTexte(c)]);
   return (
     <Panel title={titre} aside={e.nom}>
       <div className="list">
@@ -192,8 +191,8 @@ function FicheSuivi({ e, s, titre }: { e: Employe; s: SuiviForfaitHeures; titre:
         ))}
       </div>
       <Fine>
-        {s.ligne ? `Clôture : ${etatTexte(s.ligne, null)}.` : s.enCours ? 'La plage sera clôturée par le service RH à sa fin ; vos heures au-delà de la cible nette vous seront alors payées.' : 'Plage terminée : clôture à faire par le service RH.'}
-        {' '}Projection indicative, au rythme de vos feuilles validées ; les heures non réalisées ne sont jamais retenues.
+        {s.ligne ? `${t('Closing: ')}${etatTexte(s.ligne, null)}.` : s.enCours ? t('The range will be closed by HR at its end; your hours beyond the net target will then be paid to you.') : t('Range ended: closing to be done by HR.')}
+        {t(' Indicative projection, at the pace of your approved timesheets; hours not completed are never retained.')}
       </Fine>
     </Panel>
   );
@@ -204,9 +203,9 @@ const jour = (at: string) => fmtIso(isoParis(new Date(at)));
 
 /** Confirmation, réouverture ou annulation d'une ligne : date, auteur et, pour le service RH, motif. */
 function historiqueTexte(l: ClotureForfaitHeures, rh: boolean): string | undefined {
-  if (l.statut === 'annulee' && l.annuleeLe) return `annulée le ${jour(l.annuleeLe)}${l.annuleePar ? ` · ${l.annuleePar}` : ''}${rh && l.annuleeMotif ? ` · motif : ${l.annuleeMotif}` : ''}`;
-  if (l.statut === 'proposee' && l.rouverteLe) return `rouverte le ${jour(l.rouverteLe)}${l.rouvertePar ? ` · ${l.rouvertePar}` : ''}${rh && l.rouverteMotif ? ` · motif : ${l.rouverteMotif}` : ''}`;
-  return l.confirmeeLe ? `confirmée le ${jour(l.confirmeeLe)}${l.confirmeePar ? ` · ${l.confirmeePar}` : ''}` : undefined;
+  if (l.statut === 'annulee' && l.annuleeLe) return `${t('cancelled on #fem-lower')}${jour(l.annuleeLe)}${l.annuleePar ? ` · ${l.annuleePar}` : ''}${rh && l.annuleeMotif ? `${t(' · reason: ')}${l.annuleeMotif}` : ''}`;
+  if (l.statut === 'proposee' && l.rouverteLe) return `${t('reopened on #fem')}${jour(l.rouverteLe)}${l.rouvertePar ? ` · ${l.rouvertePar}` : ''}${rh && l.rouverteMotif ? `${t(' · reason: ')}${l.rouverteMotif}` : ''}`;
+  return l.confirmeeLe ? `${t('confirmed on #fem')}${jour(l.confirmeeLe)}${l.confirmeePar ? ` · ${l.confirmeePar}` : ''}` : undefined;
 }
 
 /** Lignes de clôture enregistrées (service RH, paie, le collaborateur pour les siennes), les plus récentes d'abord. */
@@ -217,7 +216,7 @@ function LignesForfaitHeures() {
   const [tout, setTout] = useState(false);
   const lignes = useMemo(() => [...(d.ds.cloturesForfaitHeures ?? [])].filter(l => l.statut !== 'annulee' || rh)
     .sort((a, b) => b.debut.localeCompare(a.debut) || a.empId - b.empId || b.version - a.version), [d, rh]);
-  if (!lignes.length) return collab ? null : <Panel title="Clôtures enregistrées"><Empty pad="sm">Aucune clôture enregistrée.</Empty></Panel>;
+  if (!lignes.length) return collab ? null : <Panel title={t('Recorded closings')}><Empty pad="sm">{t('No recorded closing.')}</Empty></Panel>;
   const derniere = (l: ClotureForfaitHeures) => !lignes.some(x => x.empId === l.empId && x.debut === l.debut && x.version > l.version);
   const actions = (l: ClotureForfaitHeures) => {
     if (!admin || l.empId === soi || !derniere(l) || l.statut === 'annulee') return null;
@@ -226,18 +225,18 @@ function LignesForfaitHeures() {
     const annuler = !l.sage && l.lotId == null;
     return (
       <div className="actions-end">
-        {l.statut === 'proposee' && <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDialog({ type: 'clotureForfaitHeures', periode: periodeReference(d.ds.settings, l.debut).debut })}>Confirmer</button>}
-        {rouvrir && <button type="button" className="btn btn-ghost btn-sm" onClick={() => openDialog({ type: 'confirmer', c: rouvertureClotureForfait(l, nom) })}>Rouvrir</button>}
-        {annuler && <button type="button" className="btn btn-ghost btn-sm" onClick={() => openDialog({ type: 'confirmer', c: annulationClotureForfait(l, nom) })}>Annuler</button>}
+        {l.statut === 'proposee' && <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDialog({ type: 'clotureForfaitHeures', periode: periodeReference(d.ds.settings, l.debut).debut })}>{t('Confirm')}</button>}
+        {rouvrir && <button type="button" className="btn btn-ghost btn-sm" onClick={() => openDialog({ type: 'confirmer', c: rouvertureClotureForfait(l, nom) })}>{t('Reopen')}</button>}
+        {annuler && <button type="button" className="btn btn-ghost btn-sm" onClick={() => openDialog({ type: 'confirmer', c: annulationClotureForfait(l, nom) })}>{t('Cancel')}</button>}
       </div>
     );
   };
   return (
-    <Panel title={collab ? 'Mes clôtures du forfait annuel en heures' : 'Clôtures enregistrées'} aside={plural(lignes.length, 'ligne', 'lignes')}>
+    <Panel title={collab ? t('My closings of the annual fixed hours') : t('Recorded closings')} aside={tn(lignes.length, 'line', 'lines')}>
       <div className="scroll-x">
         <table className="table" style={{ fontSize: 13 }}>
           <thead>
-            <tr>{!collab && <th>Collaborateur</th>}<th>Plage</th><th className="right">Cible nette</th><th className="right">Réalisé</th><th>Heures</th><th>État</th>{admin && <th></th>}</tr>
+            <tr>{!collab && <th>{t('Employee')}</th>}<th>{t('Range')}</th><th className="right">{t('Net target')}</th><th className="right">{t('Done#budget')}</th><th>{t('Hours')}</th><th>{t('State')}</th>{admin && <th></th>}</tr>
           </thead>
           <tbody>
             {(tout ? lignes : lignes.slice(0, LIGNES_VISIBLES)).map(l => {
@@ -245,13 +244,13 @@ function LignesForfaitHeures() {
               const revoir = l.statut === 'confirmee' && derniere(l) && rh ? aRevoir(d, l) : null;
               return (
                 <tr key={l.id}>
-                  {!collab && <td><Two main={d.personName(l.empId)} sub={l.version > 1 ? `version ${l.version}` : undefined} nowrap /></td>}
-                  <td><Two main={`${fmtIso(l.debut)} → ${fmtIso(l.fin)}`} sub={`${fH(l.forfait)} · ${l.motifFin === 'periode' ? 'fin de période' : l.motifFin === 'sortie' ? 'sortie' : 'avenant'}`} /></td>
+                  {!collab && <td><Two main={d.personName(l.empId)} sub={l.version > 1 ? `${t('version ')}${l.version}` : undefined} nowrap /></td>}
+                  <td><Two main={`${fmtIso(l.debut)} → ${fmtIso(l.fin)}`} sub={`${fH(l.forfait)} · ${l.motifFin === 'periode' ? t('end of period') : l.motifFin === 'sortie' ? t('departure#lower') : t('amendment#lower')}`} /></td>
                   <td className="right"><Two main={<span className="tnum">{fH(l.cible - l.absences)}</span>} sub={l.absences ? `${fH(l.cible)} − ${fH(l.absences)}` : undefined} /></td>
                   <td className="right tnum">{fH(l.realise)}</td>
                   <td>{heuresDuesTexte(l)}</td>
                   <td>
-                    <Two main={<>{l.statut === 'annulee' ? <Tag cls="tag-neutral">Annulée</Tag> : etatTexte(l, null)}{revoir && <> <Tag cls="tag-accent">À revoir</Tag></>}</>}
+                    <Two main={<>{l.statut === 'annulee' ? <Tag cls="tag-neutral">{t('Cancelled#fem')}</Tag> : etatTexte(l, null)}{revoir && <> <Tag cls="tag-accent">{t('To review')}</Tag></>}</>}
                       sub={revoir ?? historiqueTexte(l, rh)} />
                   </td>
                   {admin && <td className="right">{actions(l)}</td>}
@@ -262,9 +261,9 @@ function LignesForfaitHeures() {
         </table>
       </div>
       {lignes.length > LIGNES_VISIBLES && (
-        <div><button type="button" className="btn btn-ghost btn-sm" onClick={() => setTout(x => !x)}>{tout ? 'Afficher les dernières lignes' : `Afficher tout l’historique (${lignes.length} lignes)`}</button></div>
+        <div><button type="button" className="btn btn-ghost btn-sm" onClick={() => setTout(x => !x)}>{tout ? t('Show the last lines') : `${t('Show the whole history (')}${tn(lignes.length, 'line', 'lines')})`}</button></div>
       )}
-      {rh && <Fine>Motifs de réouverture et d’annulation : visibles du seul service RH, jamais transmis à la paie, au salarié ni au journal des actions.</Fine>}
+      {rh && <Fine>{t('Reasons for reopening and cancellation: visible to HR only, never passed to payroll, to the employee or to the journal of actions.')}</Fine>}
     </Panel>
   );
 }

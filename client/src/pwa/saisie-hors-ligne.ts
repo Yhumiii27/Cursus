@@ -17,6 +17,7 @@ import type { AbsenceType, CategorieFrais, Dataset, FeuilleTemps, ISODate } from
 import { CATEGORIES_FRAIS } from '../../../shared/rules/frais.ts';
 import type { NomAction } from '../api.ts';
 import { cellValue } from '../components/heures.ts';
+import { t } from '../i18n/langue.ts';
 
 /** Saisie telle qu'elle entre dans la file : action du registre hors ligne et ses paramètres. */
 export interface MiseEnFile { nom: NomAction; payload: Record<string, unknown> }
@@ -80,24 +81,24 @@ const jour = (week: unknown, di: unknown) => parse(addD(String(week) as ISODate,
 
 /** Libellé d'une saisie en file (« Heures · INT-MAINT · lundi 12 octobre : 7 h »), sans rien d'autre que la saisie. */
 export function libelleSaisie(nom: string, p: Record<string, unknown>): string {
-  if (nom === 'temps.saisir') return `Heures · ${String(p.projet)} · ${jour(p.week, p.di)} : ${fH(cellValue(String(p.value ?? '')))}`;
-  if (nom === 'temps.addLine') return `Ligne ${String(p.projet)} ajoutée · semaine du ${fmtIso(String(p.week) as ISODate)}`;
+  if (nom === 'temps.saisir') return `${t('Hours')} · ${String(p.projet)} · ${jour(p.week, p.di)}${t(': ')}${fH(cellValue(String(p.value ?? '')))}`;
+  if (nom === 'temps.addLine') return `${t('Line#ligne ')}${String(p.projet)}${t(' added · week of ')}${fmtIso(String(p.week) as ISODate)}`;
   if (nom === 'absence.demander') {
-    const nature = ABS_LABEL[String(p.kind) as AbsenceType] ?? 'Congé';
-    return p.du === p.au ? `${nature} · le ${fmtIso(String(p.du) as ISODate)}` : `${nature} · du ${fmtIso(String(p.du) as ISODate)} au ${fmtIso(String(p.au) as ISODate)}`;
+    const nature = ABS_LABEL[String(p.kind) as AbsenceType] ?? t('Leave#conge');
+    return p.du === p.au ? `${nature} · ${t('on #date')}${fmtIso(String(p.du) as ISODate)}` : `${nature} · ${t('from #date')}${fmtIso(String(p.du) as ISODate)}${t(' to #date')}${fmtIso(String(p.au) as ISODate)}`;
   }
   // lot 11 — notes de frais : catégorie, date et montant saisis, rien d'autre (ni commerçant, ni invités).
   if (nom === 'frais.ligne.ajouter') {
-    const c = CATEGORIES_FRAIS[String(p.categorie) as CategorieFrais]?.label ?? 'Dépense';
+    const c = CATEGORIES_FRAIS[String(p.categorie) as CategorieFrais]?.label ?? t('Expense');
     const m = Number(String(p.montant ?? '').replace(',', '.'));
-    return `Dépense · ${c} · le ${fmtIso(String(p.date) as ISODate)}${m > 0 ? ` : ${m.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${String(p.devise ?? 'EUR') === 'EUR' ? '€' : String(p.devise)}` : ''}`;
+    return `${t('Expense')} · ${c} · ${t('on #date')}${fmtIso(String(p.date) as ISODate)}${m > 0 ? `${t(': ')}${m.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${String(p.devise ?? 'EUR') === 'EUR' ? '€' : String(p.devise)}` : ''}`;
   }
   // lot 12 — C6 (badgeage virtuel) : heure de l'appareil seulement.
   if (nom === 'pointage.pointer') {
-    const t = typeof p.horodatageAppareil === 'string' ? new Date(p.horodatageAppareil) : null;
-    return `Pointage différé${t && !Number.isNaN(t.getTime()) ? ` · ${t.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })} à ${t.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}`;
+    const quand = typeof p.horodatageAppareil === 'string' ? new Date(p.horodatageAppareil) : null;
+    return `${t('Deferred clock-in')}${quand && !Number.isNaN(quand.getTime()) ? ` · ${quand.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}${t(' at ')}${quand.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}` : ''}`;
   }
-  return 'Saisie';
+  return t('Entry#saisie');
 }
 
 /**

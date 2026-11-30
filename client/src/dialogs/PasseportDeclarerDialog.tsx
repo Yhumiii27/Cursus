@@ -5,12 +5,13 @@
 // par le serveur) sont cochées d'office. Une ligne saisie depuis l'export, ou refusée par la plateforme, reste ainsi à
 // déclarer ; sans export connu (écran rechargé), rien n'est coché.
 import { useState } from 'react';
-import { fmtIso, plural } from '../../../shared/format.ts';
+import { fmtIso } from '../../../shared/format.ts';
 import { erreurDateDeclaration, lignesPasseport, MENTION_PASSEPORT, plageLigne } from '../../../shared/rules/passeport-prevention.ts';
 import { Bloquant, CancelButton, Dialog, Field, SubmitButton, useVerification } from '../components/Dialog.tsx';
 import { Btn, Fine, Tag } from '../components/ui.tsx';
 import { useDomain } from '../state/derived.ts';
 import { useStore } from '../state/store.tsx';
+import { t, tn } from '../i18n/langue.ts';
 
 export function PasseportDeclarerDialog({ du, au, exportees }: { du: string; au: string; exportees: string[] | null }) {
   const d = useDomain();
@@ -24,8 +25,8 @@ export function PasseportDeclarerDialog({ du, au, exportees }: { du: string; au:
   const v = useVerification();
   const retenues = lignes.filter(l => choisies.includes(l.cle));
   const derniere = retenues.reduce((m, l) => (l.au > m ? l.au : m), '');
-  const erreur = erreurDateDeclaration(le, d.ti) ?? (le && derniere && le < derniere ? `Une formation se termine le ${fmtIso(derniere)} : la déclaration ne peut pas la précéder.` : null);
-  const erreurChoix = retenues.length ? null : 'Cochez les lignes acceptées par la plateforme.';
+  const erreur = erreurDateDeclaration(le, d.ti) ?? (le && derniere && le < derniere ? `${t('A training course ends on ')}${fmtIso(derniere)}${t(': the declaration cannot precede it.')}` : null);
+  const erreurChoix = retenues.length ? null : t('Tick the lines accepted by the platform.');
   const salaries = new Set(retenues.map(l => l.empId)).size;
   const horsExport = exporte ? lignes.filter(l => !exporte.has(l.cle)).length : 0;
   const cocher = (cle: string, oui: boolean) => setChoisies(c => (oui ? [...c, cle] : c.filter(x => x !== cle)));
@@ -39,44 +40,41 @@ export function PasseportDeclarerDialog({ du, au, exportees }: { du: string; au:
   };
 
   return (
-    <Dialog title="Lignes déclarées au Passeport de prévention" width={640} onSubmit={envoyer}
-      actions={!lignes.length ? <CancelButton label="Fermer" /> : <>
+    <Dialog title={t('Lines declared to the Prevention passport')} width={640} onSubmit={envoyer}
+      actions={!lignes.length ? <CancelButton label={t('Close')} /> : <>
         <CancelButton />
-        <SubmitButton busy={busy}>Marquer déclarées</SubmitButton>
+        <SubmitButton busy={busy}>{t('Mark as declared')}</SubmitButton>
       </>}>
-      {!lignes.length ? <Bloquant>Plus aucune ligne n’est à déclarer du {fmtIso(du)} au {fmtIso(au)} : elles ont été marquées entre-temps.</Bloquant> : <>
+      {!lignes.length ? <Bloquant>{t('No line is left to declare from #du')}{fmtIso(du)}{t(' to #date')}{fmtIso(au)}{t(': they have been marked in the meantime.')}</Bloquant> : <>
         <p style={{ margin: 0 }}>
-          {plural(retenues.length, 'ligne cochée', 'lignes cochées')} ({plural(salaries, 'salarié', 'salariés')}) sur
-          {' '}{plural(lignes.length, 'ligne à déclarer', 'lignes à déclarer')} du {fmtIso(du)} au {fmtIso(au)} : les lignes cochées ne seront
-          plus proposées à l’export.
+          {tn(retenues.length, 'line ticked', 'lines ticked')} ({tn(salaries, 'employee#salarie', 'employees#salarie')}){t(' out of ')}{tn(lignes.length, 'line to declare', 'lines to declare')}{t(' from #du-space')}{fmtIso(du)}{t(' to #date')}{fmtIso(au)}{t(': the ticked lines will no longer be offered for export.')}
         </p>
         {exporte
-          ? horsExport > 0 && <Fine>{plural(horsExport, 'ligne absente', 'lignes absentes')} du dernier export (saisie depuis, ou intérimaire) : {horsExport > 1 ? 'non cochées' : 'non cochée'}, à exporter d’abord.</Fine>
-          : <Fine>Aucun export depuis l’ouverture de l’écran : cochez les seules lignes du fichier accepté par la plateforme.</Fine>}
-        <Field label="Lignes déclarées" requis erreur={v.erreur(erreurChoix)}>
-          <div role="group" aria-label="Lignes déclarées" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)', maxHeight: 260, overflowY: 'auto' }}>
+          ? horsExport > 0 && <Fine>{tn(horsExport, 'line missing', 'lines missing')}{t(' from the last export (entered since, or temporary worker): ')}{horsExport > 1 ? t('not ticked#fem-plural') : t('not ticked#fem')}{t(', to export first.')}</Fine>
+          : <Fine>{t('No export since the screen was opened: tick only the lines of the file accepted by the platform.')}</Fine>}
+        <Field label={t('Lines declared')} requis erreur={v.erreur(erreurChoix)}>
+          <div role="group" aria-label={t('Lines declared')} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-1)', maxHeight: 260, overflowY: 'auto' }}>
             {lignes.map(l => {
               const nom = d.emp(l.empId)?.nom ?? '—';
               return (
                 <label key={l.cle} style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', fontSize: 14, cursor: 'pointer' }}>
                   <input type="checkbox" checked={choisies.includes(l.cle)} onChange={ev => cocher(l.cle, ev.target.checked)} style={{ accentColor: 'var(--color-accent)' }} />
                   <span>{nom} — {l.intitule} ({plageLigne(l)})</span>
-                  {exporte && !exporte.has(l.cle) && <Tag cls="tag-outline">Absente de l’export</Tag>}
+                  {exporte && !exporte.has(l.cle) && <Tag cls="tag-outline">{t('Missing from the export')}</Tag>}
                 </label>
               );
             })}
           </div>
         </Field>
         <div style={{ display: 'flex', gap: 'var(--space-2)' }}>
-          <Btn small onClick={() => setChoisies(lignes.map(l => l.cle))}>Tout cocher</Btn>
-          <Btn small onClick={() => setChoisies([])}>Tout décocher</Btn>
+          <Btn small onClick={() => setChoisies(lignes.map(l => l.cle))}>{t('Tick all')}</Btn>
+          <Btn small onClick={() => setChoisies([])}>{t('Untick all')}</Btn>
         </div>
-        <Field label="Déclarées sur la plateforme le" htmlFor="passeport-le" requis erreur={le ? erreur : v.erreur(erreur)}>
+        <Field label={t('Declared on the platform on')} htmlFor="passeport-le" requis erreur={le ? erreur : v.erreur(erreur)}>
           <input className="input" id="passeport-le" type="date" value={le} max={d.ti} onChange={e => setLe(e.target.value)} style={{ maxWidth: 200 }} />
         </Field>
         <Fine>
-          À marquer une fois l’import accepté par la plateforme. {MENTION_PASSEPORT} : vérifiez le fichier avant l’envoi. Une marque posée par
-          erreur se retire ligne par ligne (« Déjà déclarées » dans l’écran Formations).
+          {t('To mark once the import is accepted by the platform. ')}{MENTION_PASSEPORT}{t(': check the file before sending. A mark set by mistake is removed line by line (“Already declared” in the Training screen).')}
         </Fine>
       </>}
     </Dialog>

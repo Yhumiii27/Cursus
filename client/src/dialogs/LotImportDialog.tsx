@@ -3,12 +3,13 @@
 // personne atteste que l'import est fait et ses totaux contrôlés, avec la référence de l'import si Sage en donne une.
 // Lot de simulation : rien n'est envoyé, les feuilles sont seulement marquées transmises.
 import { useState } from 'react';
-import { fmtIso, plural } from '../../../shared/format.ts';
+import { fmtIso } from '../../../shared/format.ts';
 import { erreurReference, totauxTexte } from '../../../shared/rules/lots-paie.ts';
 import { periodeLabel } from '../../../shared/rules/paie.ts';
 import { CancelButton, Dialog, Field, Static, SubmitButton, useVerification } from '../components/Dialog.tsx';
 import { Fine } from '../components/ui.tsx';
 import { useData, useStore } from '../state/store.tsx';
+import { t, tn } from '../i18n/langue.ts';
 
 export function LotImportDialog({ id }: { id: number }) {
   const data = useData();
@@ -21,7 +22,7 @@ export function LotImportDialog({ id }: { id: number }) {
   if (!lot) return null;
 
   const simulation = lot.mode === 'simulation';
-  const erreurAtteste = !simulation && !atteste ? 'Confirmez que l’import est fait dans Sage et ses totaux contrôlés.' : null;
+  const erreurAtteste = !simulation && !atteste ? t('Confirm that the import is done in Sage and its totals checked.') : null;
   const erreurRef = erreurReference(reference);
   const salaries = new Set([...lot.feuilles.map(f => f.empId), ...(lot.absences ?? []).map(a => a.empId)]).size;
 
@@ -34,40 +35,38 @@ export function LotImportDialog({ id }: { id: number }) {
   };
 
   return (
-    <Dialog title={simulation ? 'Marquer le lot transmis (simulation)' : 'Confirmer l’import dans Sage'} width={540} onSubmit={confirmer} actions={<>
+    <Dialog title={simulation ? t('Mark the batch as passed (simulation)') : t('Confirm the import into Sage')} width={540} onSubmit={confirmer} actions={<>
       <CancelButton />
-      <SubmitButton busy={busy}>{simulation ? 'Marquer transmis' : 'Confirmer l’import'}</SubmitButton>
+      <SubmitButton busy={busy}>{simulation ? t('Mark as passed#masc') : t('Confirm the import')}</SubmitButton>
     </>}>
-      <Field label="Lot">
+      <Field label={t('Batch')}>
         <Static>
-          Lot n° {lot.id} · {periodeLabel(lot.periode)} · {plural(lot.feuilles.length, 'feuille', 'feuilles')}{lot.absences?.length ? `, ${plural(lot.absences.length, 'absence', 'absences')}` : ''} ({plural(salaries, 'salarié', 'salariés')}) · {plural(lot.resume.lignes, 'ligne', 'lignes')}
+          {t('Batch no. ')}{lot.id} · {periodeLabel(lot.periode)} · {tn(lot.feuilles.length, 'timesheet', 'timesheets')}{lot.absences?.length ? `, ${tn(lot.absences.length, 'absence', 'absences')}` : ''} ({tn(salaries, 'employee#salarie', 'employees#salarie')}) · {tn(lot.resume.lignes, 'line', 'lines')}
         </Static>
       </Field>
       {lot.resume.lignes > 0 && (
         <Fine>
-          Totaux du fichier : {totauxTexte(lot.resume) || 'aucune heure'}
-          {lot.resume.absences && totauxTexte({ ...lot.resume, rubriques: lot.resume.absences.rubriques }) ? ` · absences : ${totauxTexte({ ...lot.resume, rubriques: lot.resume.absences.rubriques })}` : ''}.
+          {t('Totals of the file: ')}{totauxTexte(lot.resume) || t('no hours#aucune')}
+          {lot.resume.absences && totauxTexte({ ...lot.resume, rubriques: lot.resume.absences.rubriques }) ? `${t(' · absences: ')}${totauxTexte({ ...lot.resume, rubriques: lot.resume.absences.rubriques })}` : ''}.
         </Fine>
       )}
-      {lot.telechargeLe && <Fine>Fichier téléchargé le {fmtIso(lot.telechargeLe.slice(0, 10))} par {lot.telechargePar}{lot.telechargements > 1 ? ` (${lot.telechargements} téléchargements)` : ''}.</Fine>}
+      {lot.telechargeLe && <Fine>{t('File downloaded on ')}{fmtIso(lot.telechargeLe.slice(0, 10))}{t(' by ')}{lot.telechargePar}{lot.telechargements > 1 ? ` (${tn(lot.telechargements, 'download', 'downloads')})` : ''}.</Fine>}
       {simulation ? (
-        <Fine muted={false}>Simulation : rien n’est envoyé à Sage Paie. Les feuilles du lot sont seulement marquées transmises et ne seront plus proposées.</Fine>
+        <Fine muted={false}>{t('Simulation: nothing is sent to Sage Paie. The timesheets of the batch are only marked as passed and will no longer be offered.')}</Fine>
       ) : (
-        <Field label="Import dans Sage" requis erreur={v.erreur(erreurAtteste)}>
+        <Field label={t('Import into Sage')} requis erreur={v.erreur(erreurAtteste)}>
           <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)', fontSize: 14, cursor: 'pointer' }}>
             <input type="checkbox" checked={atteste} onChange={e => setAtteste(e.target.checked)} style={{ accentColor: 'var(--color-accent)', marginTop: 'var(--space-1)', flex: 'none' }} />
-            <span>J’ai importé ce fichier dans Sage Paie et contrôlé ses totaux.</span>
+            <span>{t('I have imported this file into Sage Paie and checked its totals.')}</span>
           </label>
         </Field>
       )}
-      <Field label="Référence de l’import dans Sage (facultative)" htmlFor="lot-reference" erreur={reference.trim() ? erreurRef : v.erreur(erreurRef)}>
-        <input className="input" id="lot-reference" maxLength={40} value={reference} placeholder="Numéro du lot d’import, si Sage en donne un"
+      <Field label={t('Reference of the import in Sage (optional)')} htmlFor="lot-reference" erreur={reference.trim() ? erreurRef : v.erreur(erreurRef)}>
+        <input className="input" id="lot-reference" maxLength={40} value={reference} placeholder={t('Number of the import batch, if Sage gives one')}
           onChange={e => setReference(e.target.value)} style={{ maxWidth: 320 }} />
       </Field>
       <Fine>
-        La confirmation est datée et porte votre nom ; elle seule marque les feuilles du lot transmises à la paie. Ensuite, le lot ne
-        s’annule plus : pour corriger une feuille, l’administrateur RH la rouvre avec un motif ; revalidée, seul son écart part dans
-        le lot suivant (lot correctif).
+        {t('The confirmation is dated and bears your name; only it marks the timesheets of the batch as passed to payroll. After that, the batch can no longer be cancelled: to correct a timesheet, the HR administrator reopens it with a reason; approved again, only its gap goes in the next batch (corrective batch).')}
       </Fine>
     </Dialog>
   );

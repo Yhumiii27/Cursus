@@ -7,6 +7,7 @@ import type { Domain } from '../../../shared/domain.ts';
 import { present } from '../../../shared/rules/contrats.ts';
 import { controleDelegation, suppleantPropose } from '../../../shared/rules/delegations-manager.ts';
 import type { PerimetreDelegation, Personne } from '../../../shared/types.ts';
+import { t } from '../i18n/langue.ts';
 
 /** Suppléants possibles : présents, hors intérim et hors le manager ; le N+1 proposé en tête, puis par nom. */
 export function suppleantsCandidats(d: Domain, managerId: number): { liste: Personne[]; n1: number } {
@@ -22,8 +23,8 @@ export interface SaisieDelegation { suppleant: string; du: string; au: string; p
 /** Motifs de refus avant envoi, par champ (null : rien à redire) ; la période porte le contrôle commun. */
 export function verifierDelegation(d: Domain, managerId: number, s: SaisieDelegation, candidats: readonly Personne[]) {
   const id = Number(s.suppleant) || 0;
-  const suppleant = !s.suppleant ? 'Choisissez le suppléant' : null;
-  const perimetre = !s.perimetre.length ? 'Cochez au moins un type de demande' : null;
+  const suppleant = !s.suppleant ? t('Choose the deputy') : null;
+  const perimetre = !s.perimetre.length ? t('Tick at least one type of request') : null;
   // Fiche absente de l'instantané (Mon espace) mais suppléant proposé par le serveur : contrôles de présence au serveur.
   const fiche = id ? d.emp(id) : undefined;
   const refus = controleDelegation(d.ds, { managerId, suppleantId: id, du: s.du, au: s.au, perimetre: s.perimetre },

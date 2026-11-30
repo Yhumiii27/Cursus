@@ -14,7 +14,7 @@
 //   À chaque session lue, l'abonnement aux notifications du navigateur est rapproché des appareils du compte
 //   (`verifierAbonnement`, pwa/push.ts) : celui d'un autre compte (session expirée, puis connexion d'une autre personne
 //   sans déconnexion) est retiré, pour qu'elle ne reçoive pas les notifications de la précédente.
-import { plural } from '../../../shared/format.ts';
+import { t, tn } from '../i18n/langue.ts';
 import { refusHorsLigne } from '../../../shared/hors-ligne.ts';
 import type { Dataset, Role } from '../../../shared/types.ts';
 import type { ActionResponse, NomAction, SessionState } from '../api.ts';
@@ -112,8 +112,8 @@ export class PiloteHorsLigne {
       this.rejeu = false;
     }
     await this.actualiser();
-    if (b?.envoyees) this.dep.notifier(`${plural(b.envoyees, 'saisie envoyée', 'saisies envoyées')} au retour du réseau`);
-    if (b?.aReprendre) this.dep.notifier(`${plural(b.aReprendre, 'saisie refusée', 'saisies refusées')} par le serveur : voyez « À reprendre »`, true);
+    if (b?.envoyees) this.dep.notifier(`${tn(b.envoyees, 'entry sent', 'entries sent')}${t(' when the network came back')}`);
+    if (b?.aReprendre) this.dep.notifier(`${tn(b.aReprendre, 'entry refused', 'entries refused')}${t(' by the server: see “To take up again”')}`, true);
     return b;
   }
 

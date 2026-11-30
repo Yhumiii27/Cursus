@@ -14,7 +14,7 @@
 // Lot 6 : déplacements en attente (t031) et éléments « à saisir dans Sage » des lots (ElementsLotPaie.tsx).
 import { useState } from 'react';
 import { DownloadSimpleIcon } from '@phosphor-icons/react';
-import { fmtIso, plural } from '../../../shared/format.ts';
+import { fmtIso } from '../../../shared/format.ts';
 import { absencesDansLeFichier, absencesDuLot } from '../../../shared/rules/absences-paie.ts';
 import { sansMatriculePaie } from '../../../shared/rules/matricules.ts';
 import {
@@ -44,9 +44,10 @@ import { ASaisirDuLot, DeplacementsEnAttente, resumeASaisir } from './ElementsLo
 // lot 12 — C1 (forfait annuel en heures) : heures des clôtures confirmées (HFA, HCA), comme les jours rachetés.
 import { elementsForfaitHeures } from '../../../shared/rules/forfait-heures.ts';
 import { ForfaitHeuresEnAttente } from './temps/ForfaitHeuresFiche.tsx';
+import { t, tn } from '../i18n/langue.ts';
 
 /** « le dernier jour du mois », « le 25 du mois ». */
-const clotureTexte = (jour: number) => (jour >= 1 && jour <= 28 ? `le ${jour === 1 ? '1er' : jour} du mois` : 'le dernier jour du mois');
+const clotureTexte = (jour: number) => (jour >= 1 && jour <= 28 ? (jour === 1 ? t('on the 1st of the month') : `${t('on #date')}${jour}${t(' of the month')}`) : t('on the last day of the month'));
 /** Lots affichés avant « Afficher tout l'historique ». */
 const LOTS_VISIBLES = 8;
 const date = (iso: string | null) => (iso ? fmtIso(iso.slice(0, 10)) : '—');
@@ -119,7 +120,7 @@ export function LotsPaie() {
     setTelechargement(lot.id);
     try {
       await api.fichierLotPaie(lot.id);
-      notify(`Fichier d’import du lot n° ${lot.id} téléchargé — téléchargement tracé dans le journal`);
+      notify(`${t('Import file of batch no. ')}${lot.id}${t(' downloaded — download traced in the journal')}`);
       await refresh();
     } catch (err) {
       notify((err as Error).message, true);
@@ -132,52 +133,52 @@ export function LotsPaie() {
     <Panel head={
       <div className="panel-head" style={{ alignItems: 'center' }}>
         <div>
-          <h2>Transmission à Sage Paie</h2>
+          <h2>{t('Transmission to Sage Paie')}</h2>
           <div className="text-muted sub">
-            {pending ? `${plural(pending, 'feuille validée', 'feuilles validées')} en attente de transmission (${plural(salaries, 'salarié', 'salariés')})${regularisations ? `, dont ${plural(regularisations, 'feuille rouverte', 'feuilles rouvertes')} à régulariser` : ''}` : 'Aucune feuille validée en attente : chacune est transmise ou dans un lot'} · intérimaires (relevé envoyé à l’agence) et cadres dirigeants exclus
-            {avecAbsences && ` · ${nbAbsences ? `${plural(nbAbsences, 'absence', 'absences')} en attente` : 'aucune absence en attente'}`}
+            {pending ? `${tn(pending, 'approved timesheet', 'approved timesheets')}${t(' awaiting transmission (')}${tn(salaries, 'employee#salarie', 'employees#salarie')})${regularisations ? `${t(', of which #virgule')}${tn(regularisations, 'timesheet reopened', 'timesheets reopened')}${t(' to regularise')}` : ''}` : t('No approved timesheet pending: each one is passed or in a batch')}{t(' · temporary workers (statement sent to the agency) and senior executives excluded')}
+            {avecAbsences && ` · ${nbAbsences ? `${tn(nbAbsences, 'absence', 'absences')}${t(' pending#attente')}` : t('no absence pending')}`}
           </div>
         </div>
         <div className="actions-end" style={{ alignItems: 'center' }}>
           <Tag cls={mode === 'simulation' ? 'tag-outline' : 'tag-neutral'}>{MODES_SAGE[mode].label}</Tag>
           {paie && mode === 'simulation' && (
             <button type="button" className="btn btn-secondary" disabled={pending === 0}
-              onClick={() => openDialog({ type: 'confirmer', c: transmissionSage(pending, salaries, groupes, perimetre, absencesSimulation) })}>Transmettre (simulation)</button>
+              onClick={() => openDialog({ type: 'confirmer', c: transmissionSage(pending, salaries, groupes, perimetre, absencesSimulation) })}>{t('Pass (simulation)')}</button>
           )}
         </div>
       </div>
     }>
       <Fine muted={mode === 'simulation'}>{MODES_SAGE[mode].aide}</Fine>
-      {!paie && <Fine>Lots, fichier d’import et transmission réservés à l’administrateur RH et au gestionnaire de paie.</Fine>}
+      {!paie && <Fine>{t('Batches, import file and transmission reserved for the HR administrator and the payroll manager.')}</Fine>}
       <SansMatriculePaie empIds={aTransmettre.map(sh => sh.empId)} />
 
       {periodes.length > 0 && (
         <div className="scroll-x">
           <table className="table" style={{ fontSize: 13 }}>
-            <thead><tr><th>Période de paie</th><th className="right">Feuilles</th>{avecAbsences && <th className="right">Absences</th>}<th className="right">Salariés</th><th></th></tr></thead>
+            <thead><tr><th>{t('Pay period')}</th><th className="right">{t('Timesheets#col')}</th>{avecAbsences && <th className="right">{t('Absences')}</th>}<th className="right">{t('Employees#salarie')}</th><th></th></tr></thead>
             <tbody>
               {periodes.map(p => {
                 const sheets = aTransmettre.filter(sh => periodeDeLaFeuille(sh.week, s, d.ti) === p);
                 const rappels = groupes.filter(g => g.periode === p && g.origine);
                 const abs = absences.find(g => g.periode === p);
-                const rappelsAbs = abs?.rappels.length ? [`absences de ${abs.rappels.map(periodeLabel).join(', ')}`] : [];
-                const textes = [...rappels.map(r => `${plural(r.feuilles, 'feuille', 'feuilles')} de ${periodeLabel(r.origine!)}`), ...rappelsAbs];
+                const rappelsAbs = abs?.rappels.length ? [`${t('absences of ')}${abs.rappels.map(periodeLabel).join(', ')}`] : [];
+                const textes = [...rappels.map(r => `${tn(r.feuilles, 'timesheet', 'timesheets')}${t(' of #de')}${periodeLabel(r.origine!)}`), ...rappelsAbs];
                 return (
                   <tr key={p}>
-                    <td><Two main={periodeLabel(p)} sub={textes.length ? `dont rappel : ${textes.join(', ')}, période close` : undefined} /></td>
+                    <td><Two main={periodeLabel(p)} sub={textes.length ? `${t('of which back-pay: ')}${textes.join(', ')}${t(', period closed')}` : undefined} /></td>
                     <td className="right">
-                      <Two main={<span className="tnum">{sheets.length}</span>} sub={sheets.some(aRegulariser) ? plural(sheets.filter(aRegulariser).length, 'régularisation', 'régularisations') : undefined} />
+                      <Two main={<span className="tnum">{sheets.length}</span>} sub={sheets.some(aRegulariser) ? tn(sheets.filter(aRegulariser).length, 'regularisation', 'regularisations') : undefined} />
                     </td>
                     {avecAbsences && (
                       <td className="right">
-                        <Two main={<span className="tnum">{abs?.absences ?? 0}</span>} sub={abs?.regularisations ? plural(abs.regularisations, 'régularisation', 'régularisations') : undefined} />
+                        <Two main={<span className="tnum">{abs?.absences ?? 0}</span>} sub={abs?.regularisations ? tn(abs.regularisations, 'regularisation', 'regularisations') : undefined} />
                       </td>
                     )}
                     <td className="right tnum">{new Set([...sheets.map(sh => sh.empId), ...(abs?.empIds ?? []), ...sorties.filter(x => x.periode === p).map(x => x.empId), ...deplacements.filter(x => x.periode === p).map(x => x.empId), /* lot 12 — C1 */ ...forfaitHeures.filter(x => x.periode === p).map(x => x.empId)]).size}</td>
                     <td className="right">
                       {paie && (
                         <button type="button" className="btn btn-primary btn-sm" onClick={() => generer(p)}>
-                          {mode === 'simulation' ? 'Générer le lot (essai)' : 'Générer le fichier'}
+                          {mode === 'simulation' ? t('Generate the batch (test)') : t('Generate the file')}
                         </button>
                       )}
                     </td>
@@ -190,8 +191,8 @@ export function LotsPaie() {
       )}
       {(sorties.length > 0 || sortiesASaisir.length > 0) && (
         <Fine>
-          {sorties.length > 0 && `Soldes de sortie dans le prochain lot de leur période : ${sortiesDuContenu(sorties).map(x => `${d.personName(x.empId)} (${periodeLabel(sorties.find(y => y.sortie === x.id)!.periode)})`).join(', ')}. `}
-          {sortiesASaisir.length > 0 && `${plural(sortiesASaisir.length, 'solde de sortie', 'soldes de sortie')} à saisir dans Sage (rubriques de sortie désactivées) : ${sortiesASaisir.map(x => d.personName(x.empId)).join(', ')}.`}
+          {sorties.length > 0 && `${t('Departure balances in the next batch of their period: ')}${sortiesDuContenu(sorties).map(x => `${d.personName(x.empId)} (${periodeLabel(sorties.find(y => y.sortie === x.id)!.periode)})`).join(', ')}. `}
+          {sortiesASaisir.length > 0 && `${tn(sortiesASaisir.length, 'departure balance', 'departure balances')}${t(' to enter in Sage (departure items deactivated): ')}${sortiesASaisir.map(x => d.personName(x.empId)).join(', ')}.`}
         </Fine>
       )}
       <DeplacementsEnAttente />
@@ -199,55 +200,55 @@ export function LotsPaie() {
       <AstreintesEnAttente />
       {/* lot 12 — C1 (forfait annuel en heures) */}
       <ForfaitHeuresEnAttente />
-      {absencesASaisir.length > 0 && <Fine>Absences sous une rubrique désactivée ({absencesASaisir.join(', ')}) : leur nature est à saisir dans Sage ; chaque lot les liste dans son résumé.</Fine>}
+      {absencesASaisir.length > 0 && <Fine>{t('Absences under a deactivated item (')}{absencesASaisir.join(', ')}{t('): their nature is to enter in Sage; each batch lists them in its summary.')}</Fine>}
       {mode !== 'simulation' && aConfirmer.length > 0 && (
-        <div className="note-accent">Code Sage à confirmer avant toute génération de lot : {rubriquesTexte(aConfirmer)}.</div>
+        <div className="note-accent">{t('Sage code to confirm before any batch generation: ')}{rubriquesTexte(aConfirmer)}.</div>
       )}
       <Fine>
         {perimetre}
-        {avecAbsences && ' Une absence annulée, raccourcie ou requalifiée après sa transmission part en régularisation (quantité négative) dans le lot suivant.'}
-        {' '}Une feuille rouverte après sa transmission (administrateur RH, motif obligatoire) puis revalidée part en lot correctif : {MODES_REGULARISATION[modeRegularisation(format)].label.toLowerCase()} (format du fichier).
-        {' '}Heures supplémentaires {MODES_HEURES_SUP[s.heuresSupMode].label.toLowerCase()}{s.heuresSupMode === 'repos' && s.heuresSupAccord ? ` (${s.heuresSupAccord})` : ''}, mode figé sur chaque feuille à sa validation
-        {' '}· semaine à cheval sur deux mois : {RATTACHEMENTS[s.periodeRattachement].label.toLowerCase()} · clôture des variables {clotureTexte(s.clotureJour)} ; une semaine d’une période close part en rappel. Réglages de l’administrateur RH (Paramètres → Paie).
+        {avecAbsences && t(' An absence cancelled, shortened or requalified after its transmission goes as a regularisation (negative quantity) in the next batch.')}
+        {t(' A timesheet reopened after its transmission (HR administrator, mandatory reason) then approved again goes in a corrective batch: ')}{MODES_REGULARISATION[modeRegularisation(format)].label.toLowerCase()}{t(' (file format).')}
+        {t(' Overtime ')}{MODES_HEURES_SUP[s.heuresSupMode].label.toLowerCase()}{s.heuresSupMode === 'repos' && s.heuresSupAccord ? ` (${s.heuresSupAccord})` : ''}{t(', arrangement frozen on each timesheet at its approval')}
+        {t(' · week straddling two months: ')}{RATTACHEMENTS[s.periodeRattachement].label.toLowerCase()}{t(' · closing of the variables ')}{clotureTexte(s.clotureJour)}{t('; a week of a closed period goes as back-pay. Settings of the HR administrator (Settings → Payroll).')}
       </Fine>
 
-      <SectionLabel>Lots de paie</SectionLabel>
-      {lots.length === 0 ? <Fine>Aucun lot pour le moment.</Fine> : (
+      <SectionLabel>{t('Payroll batches')}</SectionLabel>
+      {lots.length === 0 ? <Fine>{t('No batch yet.')}</Fine> : (
         <div className="scroll-x">
           <table className="table" style={{ fontSize: 13 }}>
-            <thead><tr><th>Lot</th><th>Période</th><th className="right">Feuilles</th><th>État</th><th>Accusé</th><th></th></tr></thead>
+            <thead><tr><th>{t('Batch')}</th><th>{t('Period')}</th><th className="right">{t('Timesheets#col')}</th><th>{t('State')}</th><th>{t('Acknowledgement')}</th><th></th></tr></thead>
             <tbody>
               {(tout ? lots : lots.slice(0, LOTS_VISIBLES)).map(l => (
                 <tr key={l.id}>
                   <td>
-                    <Two main={<>{`n° ${l.id}${l.mode === 'simulation' ? ' · simulation' : ''}`}{estCorrectif(l) && <> <Tag cls="tag-accent">Correctif</Tag></>}</>}
-                      sub={l.historique ? 'repris d’avant les lots' : `le ${date(l.creation)} · ${l.auteur}${l.correctifs?.length ? ` · ${plural(l.correctifs.length, 'feuille régularisée', 'feuilles régularisées')}` : ''}`} />
+                    <Two main={<>{`${t('no. ')}${l.id}${l.mode === 'simulation' ? t(' · simulation') : ''}`}{estCorrectif(l) && <> <Tag cls="tag-accent">{t('Corrective')}</Tag></>}</>}
+                      sub={l.historique ? t('taken over from before the batches') : `${t('on #date')}${date(l.creation)} · ${l.auteur}${l.correctifs?.length ? ` · ${tn(l.correctifs.length, 'timesheet regularised', 'timesheets regularised')}` : ''}`} />
                   </td>
-                  <td><Two main={periodeLabel(l.periode)} sub={l.rappels.length ? `rappel de ${l.rappels.map(periodeLabel).join(', ')}` : undefined} /></td>
+                  <td><Two main={periodeLabel(l.periode)} sub={l.rappels.length ? `${t('back-pay of ')}${l.rappels.map(periodeLabel).join(', ')}` : undefined} /></td>
                   <td className="right">
                     <Two main={<span className="tnum">{l.feuilles.length}</span>}
-                      sub={l.historique ? undefined : [l.absences?.length ? plural(l.absences.length, 'absence', 'absences') : '', l.sorties?.length ? plural(l.sorties.length, 'solde de sortie', 'soldes de sortie') : '', l.deplacements?.length ? plural(l.deplacements.length, 'séjour', 'séjours') : '', /* lot 12 — C1 */ l.forfaitHeures?.length ? plural(l.forfaitHeures.length, 'clôture de forfait', 'clôtures de forfait') : '', plural(l.resume.lignes, 'ligne', 'lignes'), l.resume.aSaisir?.length ? resumeASaisir(l.resume.aSaisir) : ''].filter(Boolean).join(' · ')} />
+                      sub={l.historique ? undefined : [l.absences?.length ? tn(l.absences.length, 'absence', 'absences') : '', l.sorties?.length ? tn(l.sorties.length, 'departure balance', 'departure balances') : '', l.deplacements?.length ? tn(l.deplacements.length, 'stay', 'stays') : '', /* lot 12 — C1 */ l.forfaitHeures?.length ? tn(l.forfaitHeures.length, 'package closing', 'package closings') : '', tn(l.resume.lignes, 'line', 'lines'), l.resume.aSaisir?.length ? resumeASaisir(l.resume.aSaisir) : ''].filter(Boolean).join(' · ')} />
                   </td>
                   <td>
                     <Two main={<Tag cls={STATUTS_LOT[l.statut].cls}>{STATUTS_LOT[l.statut].label}</Tag>}
-                      sub={l.statut === 'genere' ? (l.telechargeLe ? `fichier téléchargé le ${date(l.telechargeLe)}` : l.mode === 'simulation' ? undefined : 'fichier à télécharger') : undefined} />
+                      sub={l.statut === 'genere' ? (l.telechargeLe ? `${t('file downloaded on ')}${date(l.telechargeLe)}` : l.mode === 'simulation' ? undefined : t('file to download')) : undefined} />
                   </td>
                   <td>
-                    {l.statut === 'transmis' && <Two main={`le ${date(l.confirmeLe)}`} sub={`${l.confirmePar ?? ''}${l.reference ? ` · réf. ${l.reference}` : ''}`} />}
-                    {l.statut === 'annule' && <Two main={`annulé le ${date(l.annuleLe)}`} sub={l.annulePar ?? undefined} />}
+                    {l.statut === 'transmis' && <Two main={`${t('on #date')}${date(l.confirmeLe)}`} sub={`${l.confirmePar ?? ''}${l.reference ? `${t(' · ref. ')}${l.reference}` : ''}`} />}
+                    {l.statut === 'annule' && <Two main={`${t('cancelled on #masc')}${date(l.annuleLe)}`} sub={l.annulePar ?? undefined} />}
                     {l.statut === 'genere' && <span className="text-muted">—</span>}
                   </td>
                   <td className="right">
                     {paie && (
                       <div className="actions-end">
                         {l.statut !== 'annule' && !l.historique && (
-                          <Btn small icon={<DownloadSimpleIcon size={14} />} disabled={telechargement === l.id} onClick={() => telecharger(l)} title={`Fichier d’import du lot n° ${l.id}`}>Fichier</Btn>
+                          <Btn small icon={<DownloadSimpleIcon size={14} />} disabled={telechargement === l.id} onClick={() => telecharger(l)} title={`${t('Import file of batch no. ')}${l.id}`}>{t('File')}</Btn>
                         )}
                         {l.statut === 'genere' && <>
                           <button type="button" className="btn btn-secondary btn-sm" onClick={() => openDialog({ type: 'lotImport', id: l.id })}>
-                            {l.mode === 'simulation' ? 'Marquer transmis' : 'Confirmer l’import'}
+                            {l.mode === 'simulation' ? t('Mark as passed#masc') : t('Confirm the import')}
                           </button>
-                          <button type="button" className="btn btn-ghost btn-sm" onClick={() => openDialog({ type: 'confirmer', c: annulationLot(l) })}>Annuler</button>
+                          <button type="button" className="btn btn-ghost btn-sm" onClick={() => openDialog({ type: 'confirmer', c: annulationLot(l) })}>{t('Cancel')}</button>
                         </>}
                       </div>
                     )}
@@ -259,13 +260,13 @@ export function LotsPaie() {
         </div>
       )}
       {lots.length > LOTS_VISIBLES && (
-        <div><button type="button" className="btn btn-ghost btn-sm" onClick={() => setTout(x => !x)}>{tout ? 'Afficher les derniers lots' : `Afficher tout l’historique (${lots.length} lots)`}</button></div>
+        <div><button type="button" className="btn btn-ghost btn-sm" onClick={() => setTout(x => !x)}>{tout ? t('Show the last batches') : `${t('Show the whole history (')}${tn(lots.length, 'batch', 'batches')})`}</button></div>
       )}
       {lots[0]?.statut === 'transmis' && lots[0].resume.lignes > 0 && (
         <Fine>
-          Dernier lot transmis : {totauxTexte(lots[0].resume) || 'aucune heure'}
+          {t('Last batch passed: ')}{totauxTexte(lots[0].resume) || t('no hours#aucune')}
           {/* Codes d'absence : droit « paie » seulement (vides sinon, server/src/dataset.ts). */}
-          {lots[0].resume.absences && ` · absences : ${totauxTexte({ ...lots[0].resume, rubriques: lots[0].resume.absences.rubriques }) || plural(lots[0].resume.absences.elements, 'élément', 'éléments')}`}.
+          {lots[0].resume.absences && `${t(' · absences: ')}${totauxTexte({ ...lots[0].resume, rubriques: lots[0].resume.absences.rubriques }) || tn(lots[0].resume.absences.elements, 'item#element', 'items#element')}`}.
         </Fine>
       )}
       {/* Liste nominative « à saisir dans Sage » : lots à confirmer, et le dernier lot transmis. */}
@@ -273,14 +274,13 @@ export function LotsPaie() {
       {paie && <VariablesPaie periodes={[...new Set([...periodes, ...lots.filter(l => l.statut !== 'annule' && !l.historique).map(l => l.periode)])].sort().reverse()} />}
 
       <div className="item-head" style={{ alignItems: 'center' }}>
-        <SectionLabel>Fichier d’import</SectionLabel>
-        {paie && <button type="button" className="btn btn-ghost btn-sm" onClick={() => openDialog({ type: 'formatFichier' })}>Modifier le format</button>}
+        <SectionLabel>{t('Import file')}</SectionLabel>
+        {paie && <button type="button" className="btn btn-ghost btn-sm" onClick={() => openDialog({ type: 'formatFichier' })}>{t('Change the format')}</button>}
       </div>
       <Fine>
-        Colonnes : {format.colonnes.map(c => COLONNES_FICHIER[c].replace(/^./, x => x.toLowerCase())).join(', ')} · séparateur {SEPARATEURS[format.separateur].toLowerCase()} · période {format.formatPeriode}
-        {format.colonnes.some(c => c === 'debut' || c === 'fin') ? ` · dates ${format.formatDate}` : ''}
-        {' '}· décimale {DECIMALES[format.decimale].toLowerCase()} · {format.entete ? 'avec' : 'sans'} ligne d’en-tête · encodage {ENCODAGES[format.encodage]}. Une ligne par salarié, période et rubrique ;
-        {' '}le gestionnaire de paie ajuste le format au modèle d’import de son Sage. Chaque téléchargement est tracé dans le journal.
+        {t('Columns: ')}{format.colonnes.map(c => COLONNES_FICHIER[c].replace(/^./, x => x.toLowerCase())).join(', ')}{t(' · separator ')}{SEPARATEURS[format.separateur].toLowerCase()}{t(' · period ')}{format.formatPeriode}
+        {format.colonnes.some(c => c === 'debut' || c === 'fin') ? `${t(' · dates ')}${format.formatDate}` : ''}
+        {t(' · decimal ')}{DECIMALES[format.decimale].toLowerCase()}{format.entete ? t(' · with header line') : t(' · without header line')}{t(' · encoding ')}{ENCODAGES[format.encodage]}{t('. One line per employee, period and item; the payroll manager adjusts the format to the import template of their Sage. Each download is traced in the journal.')}
       </Fine>
 
       <RubriquesPaie aConfirmer={new Set(aConfirmer.map(r => r.code))} />

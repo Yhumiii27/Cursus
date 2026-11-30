@@ -6,7 +6,7 @@
 import { useState } from 'react';
 import { PlusIcon } from '@phosphor-icons/react';
 import { addD, parse } from '../../../shared/dates.ts';
-import { cap, equipeLabel, fH, fmtIso, plural } from '../../../shared/format.ts';
+import { cap, equipeLabel, fH, fmtIso } from '../../../shared/format.ts';
 import {
   astreinteActive, astreinteCommencee, debutAstreinte, finAstreinte, heuresAstreinte, heureTexte, instant, periodeAstreinteTexte,
 } from '../../../shared/rules/astreintes.ts';
@@ -18,9 +18,11 @@ import { useDomain, useRole } from '../state/derived.ts';
 import { useStore } from '../state/store.tsx';
 import { ETAT_ASTREINTE, etatAstreinte, type EtatAstreinte, maintenant, peutPlanifier, salariesPlanifiables } from './astreintes-etat.ts';
 import { Btn, Empty, Fine, Panel, Seg, Tag, Two } from './ui.tsx';
+import { t, tn } from '../i18n/langue.ts';
 
 type Vue = 'semaine' | 'avenir' | 'passees' | 'annulees';
-const VUES: [Vue, string][] = [['semaine', 'Semaine affichée'], ['avenir', 'En cours et à venir'], ['passees', 'Terminées'], ['annulees', 'Annulées']];
+/** Libellés en sources anglaises, traduits au rendu. */
+const VUES: [Vue, string][] = [['semaine', 'Week shown'], ['avenir', 'In progress and upcoming'], ['passees', 'Completed#fem-plural'], ['annulees', 'Cancelled#fem-plural']];
 
 /** « Mer. 14 oct. » */
 const jourCourt = (j: ISODate) => cap(parse(j).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' }));
@@ -47,26 +49,26 @@ export function PlanningAstreintes({ wk }: { wk: ISODate }) {
   const liste = (d.ds.astreintes ?? []).filter(a => garder(a, etats.get(a.id)!))
     .sort((a, b) => (vue === 'passees' || vue === 'annulees' ? debutAstreinte(b) - debutAstreinte(a) : debutAstreinte(a) - debutAstreinte(b)) || a.id - b.id);
   const interventions = (id: number) => (d.ds.interventionsAstreinte ?? []).filter(x => x.astreinteId === id);
-  const vide = vue === 'semaine' ? 'Aucune astreinte cette semaine.' : vue === 'avenir' ? 'Aucune astreinte en cours ou à venir.' : vue === 'passees' ? 'Aucune astreinte terminée.' : 'Aucune astreinte annulée.';
+  const vide = vue === 'semaine' ? t('No on-call period this week.') : vue === 'avenir' ? t('No on-call period in progress or upcoming.') : vue === 'passees' ? t('No completed on-call period.') : t('No cancelled on-call period.');
 
   return (
     <Panel head={
       <div className="panel-head" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
         <div>
-          <h2>Planning des astreintes</h2>
-          <div className="text-muted sub">{plural(liste.length, 'astreinte', 'astreintes')} · délai de prévenance : {d.ds.settings.astreinteDelaiPrevenance} jours</div>
+          <h2>{t('On-call schedule')}</h2>
+          <div className="text-muted sub">{tn(liste.length, 'on-call period', 'on-call periods')}{t(' · notice period: ')}{d.ds.settings.astreinteDelaiPrevenance}{t(' days')}</div>
         </div>
         <div className="actions-end" style={{ alignItems: 'center', flexWrap: 'wrap' }}>
-          <Seg name="astreintes-vue" label="Astreintes affichées" value={vue} options={VUES} onChange={setVue} style={{ flexWrap: 'wrap' }} />
-          {planifiables.length > 0 && <Btn variant="primary" small icon={<PlusIcon size={14} />} onClick={() => openDialog({ type: 'astreinte' })}>Planifier une astreinte</Btn>}
+          <Seg name="astreintes-vue" label={t('On-call periods shown')} value={vue} options={VUES.map(([v, l]) => [v, t(l)] as [Vue, string])} onChange={setVue} style={{ flexWrap: 'wrap' }} />
+          {planifiables.length > 0 && <Btn variant="primary" small icon={<PlusIcon size={14} />} onClick={() => openDialog({ type: 'astreinte' })}>{t('Plan an on-call period')}</Btn>}
         </div>
       </div>
     }>
       {liste.length === 0 ? <Empty pad="sm">{vide}</Empty> : (
         <div className="scroll-x">
           {/* Nom du tableau en attribut : un texte masqué (sr-only, en position absolue) élargirait la page au téléphone. */}
-          <table className="table" style={{ fontSize: 13 }} aria-label={`Astreintes : ${VUES.find(([v]) => v === vue)![1].toLowerCase()}`}>
-            <thead><tr><th scope="col">Collaborateur</th><th scope="col">Période</th><th scope="col">Interventions</th><th scope="col">État</th><th scope="col" aria-label="Actions"></th></tr></thead>
+          <table className="table" style={{ fontSize: 13 }} aria-label={`${t('On-call periods: ')}${t(VUES.find(([v]) => v === vue)![1]).toLowerCase()}`}>
+            <thead><tr><th scope="col">{t('Employee')}</th><th scope="col">{t('Period')}</th><th scope="col">Interventions</th><th scope="col">{t('State')}</th><th scope="col" aria-label="Actions"></th></tr></thead>
             <tbody>
               {liste.map(a => {
                 const e = d.emp(a.empId), etat = etats.get(a.id)!, ints = interventions(a.id);
@@ -77,18 +79,18 @@ export function PlanningAstreintes({ wk }: { wk: ISODate }) {
                     <td><Two main={e?.nom ?? '—'} sub={a.equipe ?? (e ? equipeLabel(e) : '')} nowrap /></td>
                     <td>
                       <Two main={cap(periodeAstreinteTexte(a))}
-                        sub={`${fH(heuresAstreinte(a))} · communiquée le ${fmtIso(a.communiqueLe)}${a.motif ? ` · délai court : ${a.motif}` : ''}${a.annuleLe ? ` · annulée le ${fmtIso(a.annuleLe.slice(0, 10))}${a.annuleMotif ? ` : ${a.annuleMotif}` : ''}` : ''}${paie ? ` · ${paie}` : ''}`} />
+                        sub={`${fH(heuresAstreinte(a))}${t(' · communicated on ')}${fmtIso(a.communiqueLe)}${a.motif ? `${t(' · short notice: ')}${a.motif}` : ''}${a.annuleLe ? `${t(' · cancelled on #fem')}${fmtIso(a.annuleLe.slice(0, 10))}${a.annuleMotif ? `${t(': ')}${a.annuleMotif}` : ''}` : ''}${paie ? ` · ${paie}` : ''}`} />
                     </td>
-                    <td className="nowrap">{ints.length ? `${plural(ints.length, 'intervention', 'interventions')} · ${fH(ints.reduce((n, x) => n + x.heures, 0))}` : '—'}</td>
-                    <td><Tag cls={ETAT_ASTREINTE[etat].cls}>{ETAT_ASTREINTE[etat].label}</Tag></td>
+                    <td className="nowrap">{ints.length ? `${tn(ints.length, 'intervention', 'interventions')} · ${fH(ints.reduce((n, x) => n + x.heures, 0))}` : '—'}</td>
+                    <td><Tag cls={ETAT_ASTREINTE[etat].cls}>{t(ETAT_ASTREINTE[etat].label)}</Tag></td>
                     <td className="right">
                       {planifie && (etat === 'avenir' || etat === 'encours') && (
                         <div className="actions-end">
-                          <button type="button" className="btn btn-ghost btn-sm" aria-label={`Modifier l’astreinte de ${e!.nom} ${periodeAstreinteTexte(a)}`}
-                            onClick={() => openDialog({ type: 'astreinte', id: a.id })}>{etat === 'encours' ? 'Avancer la fin' : 'Modifier'}</button>
+                          <button type="button" className="btn btn-ghost btn-sm" aria-label={`${t('Edit the on-call period of ')}${e!.nom} ${periodeAstreinteTexte(a)}`}
+                            onClick={() => openDialog({ type: 'astreinte', id: a.id })}>{etat === 'encours' ? t('Bring the end forward') : t('Edit')}</button>
                           {etat === 'avenir' && (
-                            <button type="button" className="btn btn-ghost btn-sm" aria-label={`Annuler l’astreinte de ${e!.nom} ${periodeAstreinteTexte(a)}`}
-                              onClick={() => openDialog({ type: 'confirmer', c: annulationAstreinte(a, e!.nom) })}>Annuler</button>
+                            <button type="button" className="btn btn-ghost btn-sm" aria-label={`${t('Cancel the on-call period of ')}${e!.nom} ${periodeAstreinteTexte(a)}`}
+                              onClick={() => openDialog({ type: 'confirmer', c: annulationAstreinte(a, e!.nom) })}>{t('Cancel')}</button>
                           )}
                         </div>
                       )}
@@ -101,8 +103,7 @@ export function PlanningAstreintes({ wk }: { wk: ISODate }) {
         </div>
       )}
       <Fine>
-        Programmation communiquée au salarié par e-mail, avec l’événement pour son agenda. Une astreinte se modifie ou s’annule jusqu’à son début ; ensuite,
-        seule sa fin s’avance. Les interventions se déclarent sur la feuille de temps du salarié ; le temps d’astreinte sans intervention compte comme repos.
+        {t('Schedule communicated to the employee by e-mail, with the event for their calendar. An on-call period can be edited or cancelled until its start; after that, only its end can be brought forward. The interventions are declared on the employee’s timesheet; on-call time without intervention counts as rest.')}
       </Fine>
     </Panel>
   );
@@ -124,31 +125,31 @@ export function InterventionsFeuille({ emp, wk, editable }: { emp: Employe; wk: 
     .sort((a, b) => a.jour.localeCompare(b.jour) || a.debut.localeCompare(b.debut));
   if (!astreintes.length && !ints.length) return null;
   const declarable = editable && astreintes.some(a => astreinteCommencee(a, m));
-  const qui = emp.id === me ? 'Vous êtes' : `${emp.nom} est`;
+  const qui = emp.id === me ? t('You are on call ') : `${emp.nom}${t(' is on call ')}`;
 
   return (
     <div className="boxed-lg" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)', padding: 'var(--space-3)' }}>
       <div className="item-head">
         <div>
-          <div style={{ fontSize: 14 }}>Astreinte</div>
-          <div className="text-muted sub">{qui} d’astreinte {astreintes.map(a => periodeAstreinteTexte(a)).join(', ') || 'cette semaine'}</div>
+          <div style={{ fontSize: 14 }}>{t('On-call#title')}</div>
+          <div className="text-muted sub">{qui}{astreintes.map(a => periodeAstreinteTexte(a)).join(', ') || t('this week')}</div>
         </div>
         {declarable && (
           <Btn small variant="secondary" style={{ flex: 'none' }}
-            onClick={() => openDialog({ type: 'interventionAstreinte', empId: emp.id, jour: d.ti >= wk && d.ti <= dimanche ? d.ti : dimanche })}>Déclarer une intervention</Btn>
+            onClick={() => openDialog({ type: 'interventionAstreinte', empId: emp.id, jour: d.ti >= wk && d.ti <= dimanche ? d.ti : dimanche })}>{t('Declare an intervention')}</Btn>
         )}
       </div>
       {ints.map(x => (
         <div key={x.id} className="list-row" style={{ alignItems: 'center' }}>
           <div className="grow" style={{ fontSize: 13 }}>
-            {jourCourt(x.jour)} · de {heureTexte(x.debut)} à {heureTexte(x.fin)}{x.fin <= x.debut ? ' (le lendemain)' : ''} · <span className="tnum">{fH(x.heures)}</span>
+            {jourCourt(x.jour)} · {t('from #heure')}{heureTexte(x.debut)}{t(' to #heure')}{heureTexte(x.fin)}{x.fin <= x.debut ? t(' (the next day)') : ''} · <span className="tnum">{fH(x.heures)}</span>
           </div>
-          {editable && <Btn small style={{ flex: 'none' }} onClick={() => openDialog({ type: 'confirmer', c: retraitIntervention(x, emp.nom) })}>Retirer</Btn>}
+          {editable && <Btn small style={{ flex: 'none' }} onClick={() => openDialog({ type: 'confirmer', c: retraitIntervention(x, emp.nom) })}>{t('Remove')}</Btn>}
         </div>
       ))}
       <Fine>
-        {ints.length ? 'Heures portées par la ligne « Intervention d’astreinte » de la feuille, qui ne se saisit pas à la main. ' : 'Aucune intervention déclarée cette semaine. '}
-        Une intervention est du travail effectif ; 11 heures de repos consécutives sont dues après sa fin.
+        {ints.length ? t('Hours carried by the line “On-call intervention” of the timesheet, which is not entered by hand. ') : t('No intervention declared this week. ')}
+        {t('An intervention is actual work; 11 consecutive hours of rest are due after its end.')}
       </Fine>
     </div>
   );
@@ -164,8 +165,8 @@ export function AstreintesEnAttente() {
     .map(id => { const s = l.filter(x => x.empId === id); return `${d.personName(id)} (${totauxAstreintes(s)}, ${[...new Set(s.map(x => periodeLabel(x.periode)))].join(', ')})`; }).join(' ; ');
   return (
     <Fine>
-      {dansLeFichier.length > 0 && `Astreintes terminées dans le prochain lot de leur période : ${parSalarie(dansLeFichier)}. `}
-      {aSaisir.length > 0 && `Astreintes terminées à saisir dans Sage (rubriques AST_H et AST_PER désactivées) : ${parSalarie(aSaisir)} ; chaque lot les liste dans son résumé.`}
+      {dansLeFichier.length > 0 && `${t('Completed on-call periods in the next batch of their period: ')}${parSalarie(dansLeFichier)}. `}
+      {aSaisir.length > 0 && `${t('Completed on-call periods to enter in Sage (items AST_H and AST_PER deactivated): ')}${parSalarie(aSaisir)}${t('; each batch lists them in its summary.')}`}
     </Fine>
   );
 }

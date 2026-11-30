@@ -9,7 +9,8 @@
 //   projection, jamais le total des absences déduites, la cible nette ni les heures de paie (un total d'absences élevé peut
 //   laisser deviner un arrêt) ; référent HSE : rien (ni feuilles ni paie).
 import type { Domain } from '../../../../shared/domain.ts';
-import { fH, fmtIso, plural } from '../../../../shared/format.ts';
+import { fH, fmtIso } from '../../../../shared/format.ts';
+import { t, tn } from '../../i18n/langue.ts';
 import {
   concerneParForfaitHeures, etatClotureForfait, lignesARevoir, periodeReference, plagesAClore, type CalculClotureForfait, type ClotureForfaitHeures,
   type MotifFinForfait, type PeriodeForfait, type PlageAClore,
@@ -49,23 +50,24 @@ export function ongletForfaitHeures(d: Domain, r: DroitsForfaitHeures): string |
   const aClore = r.rh ? plagesAClore(d) : [];
   if (!aClore.length && !lignes.length && !salariesForfaitHeures(d, ref).length) return null;
   const n = aClore.length + (r.rh ? lignesARevoir(d).length : 0);
-  return n ? `Forfait annuel en heures · ${n}` : 'Forfait annuel en heures';
+  return n ? `${t('Annual fixed hours')} · ${n}` : t('Annual fixed hours');
 }
 
 /** « année 2027 », ou « du 1 juin 2027 au 31 mai 2028 » pour une période qui n'est pas l'année civile. */
 export const periodeTexte = (p: PeriodeForfait) =>
-  (p.debut.endsWith('-01-01') && p.fin === `${p.debut.slice(0, 4)}-12-31` ? `année ${p.debut.slice(0, 4)}` : `du ${fmtIso(p.debut)} au ${fmtIso(p.fin)}`);
+  (p.debut.endsWith('-01-01') && p.fin === `${p.debut.slice(0, 4)}-12-31` ? `${t('year ')}${p.debut.slice(0, 4)}` : `${t('from #date')}${fmtIso(p.debut)}${t(' to #date')}${fmtIso(p.fin)}`);
 
-export const MOTIF_FIN_LABEL: Record<MotifFinForfait, string> = { periode: 'fin de la période', sortie: 'sortie du salarié', avenant: 'avenant (fin du forfait)' };
+/** Sources anglaises, traduites au rendu. */
+export const MOTIF_FIN_LABEL: Record<MotifFinForfait, string> = { periode: 'end of the period', sortie: 'departure of the employee', avenant: 'amendment (end of the package)' };
 
 /** « du 1 janv. 2027 au 31 déc. 2027 · fin de la période ». */
-export const plageTexte = (p: Pick<CalculClotureForfait, 'debut' | 'fin' | 'motifFin'>) => `du ${fmtIso(p.debut)} au ${fmtIso(p.fin)} · ${MOTIF_FIN_LABEL[p.motifFin]}`;
+export const plageTexte = (p: Pick<CalculClotureForfait, 'debut' | 'fin' | 'motifFin'>) => `${t('from #date')}${fmtIso(p.debut)}${t(' to #date')}${fmtIso(p.fin)} · ${t(MOTIF_FIN_LABEL[p.motifFin])}`;
 
 /** Heures dues de la clôture : « HFA25 120 h · HFA50 15 h », ou « heures non réalisées : 20 h (information) », ou « aucune ». */
 export function heuresDuesTexte(l: Pick<CalculClotureForfait, 'hfa25' | 'hfa50' | 'hca10' | 'hca25' | 'nonRealise'>): string {
   const q = ([['HFA25', l.hfa25], ['HFA50', l.hfa50], ['HCA10', l.hca10], ['HCA25', l.hca25]] as const).filter(([, h]) => h).map(([c, h]) => `${c} ${fH(h)}`);
   if (q.length) return q.join(' · ');
-  return l.nonRealise ? `heures non réalisées : ${fH(l.nonRealise)} (information, jamais retenues)` : 'aucune heure à payer';
+  return l.nonRealise ? `${t('hours not completed: ')}${fH(l.nonRealise)}${t(' (information, never retained)')}` : t('no hours to pay');
 }
 
 /** Groupe du bandeau : plages d'une même période de référence, dont combien sont bloquées. */
@@ -86,9 +88,9 @@ export function groupesAClore(d: Domain, plages: readonly PlageAClore[] = plages
 /** Sous-titre d'un groupe du bandeau : « 3 salariés à clôturer, dont 1 bloqué » ; sorties et avenants d'une période en cours. */
 export function groupeTexte(g: GroupeAClore): string {
   const n = new Set(g.plages.map(p => p.e.id)).size;
-  return `${plural(g.plages.length, 'plage', 'plages')} à clôturer (${plural(n, 'salarié', 'salariés')})${g.bloquees ? `, dont ${plural(g.bloquees, 'bloquée', 'bloquées')} (feuille à valider, semaine sans feuille…)` : ''}`
-    + (g.enCours ? ' · période en cours : sorties et avenants qui font quitter le forfait' : '');
+  return `${tn(g.plages.length, 'range', 'ranges')}${t(' to close (')}${tn(n, 'employee#salarie', 'employees#salarie')})${g.bloquees ? `${t(', of which #virgule')}${tn(g.bloquees, 'blocked#fem', 'blocked#fem-plural')}${t(' (timesheet to approve, week without timesheet…)')}` : ''}`
+    + (g.enCours ? t(' · current period: departures and amendments that leave the package') : '');
 }
 
 /** État d'une ligne enregistrée pour l'écran ; « à revoir » s'ajoute au besoin. */
-export const etatTexte = (l: ClotureForfaitHeures, revoir: string | null) => `${etatClotureForfait(l)}${revoir ? ` · à revoir : ${revoir}` : ''}`;
+export const etatTexte = (l: ClotureForfaitHeures, revoir: string | null) => `${etatClotureForfait(l)}${revoir ? `${t(' · to review: ')}${revoir}` : ''}`;

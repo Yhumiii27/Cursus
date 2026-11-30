@@ -6,34 +6,35 @@ import type { Domain } from '../../shared/domain.ts';
 import { titulaires } from '../../shared/rules/exigences.ts';
 import { contratRenforcee, formationRenforcee, postesARisques } from '../../shared/rules/formation-renforcee.ts';
 import { printDocument } from './print.ts';
+import { t, tn } from './i18n/langue.ts';
 
 /** Imprime la liste ; faux si rien n'a pu s'ouvrir. */
 export function imprimerPostesARisques(d: Domain): boolean {
   const postes = postesARisques(d.ds.referentiels.postes), f = formationRenforcee(d.ds);
   const noms = (ids: string[], nom: (id: string) => string | undefined) => ids.map(id => nom(id) ?? id).join(', ') || '—';
-  return printDocument('Liste des postes à risques particuliers', `Article L4154-2 du code du travail · ${postes.length} poste${postes.length > 1 ? 's' : ''}`, [
+  return printDocument(t('List of jobs at particular risk'), `${t('Article L4154-2 of the labour code · ')}${tn(postes.length, 'job', 'jobs')}`, [
     {
-      title: 'Postes',
+      title: t('Jobs'),
       ...(postes.length ? {
         table: {
-          head: ['Poste', 'Suivi individuel renforcé', 'Exposé à des risques particuliers', 'Formations exigées', 'Habilitations exigées', 'Titulaires en CDD, intérim ou alternance'],
+          head: [t('Job'), t('Enhanced individual follow-up'), t('Exposed to particular risks'), t('Training courses required'), t('Authorisations required'), t('Holders on fixed-term contract, temporary work or work-study')],
           rows: postes.map(p => [
-            p.nom, p.sir ? 'Oui' : 'Non', p.expose ? 'Oui' : 'Non',
+            p.nom, p.sir ? t('Yes') : t('No'), p.expose ? t('Yes') : t('No'),
             noms(p.formations, id => d.fm(id)?.nom), noms(p.habilitations, id => d.hm(id)?.nom),
             String(titulaires(d.ds, p.id).filter(e => contratRenforcee(e.typeContrat)).length),
           ]),
         },
-      } : { text: 'Aucun poste n’est inscrit sur la liste (Référentiels → Postes, case « Liste des postes à risques particuliers »).' }),
+      } : { text: t('No job is on the list (Reference data → Jobs, box “List of jobs at particular risk”).') }),
     },
     {
-      title: 'Formation renforcée à la sécurité',
+      title: t('Enhanced safety training'),
       text: f
-        ? `${f.nom} (${f.court}) : exigée des salariés en CDD, des intérimaires et des alternants affectés à l’un de ces postes, suivie depuis leur entrée (art. L4154-2 et L4154-3).`
-        : 'Formation renforcée non désignée (Paramètres → Postes à risques particuliers).',
+        ? `${f.nom} (${f.court})${t(': required of employees on fixed-term contracts, temporary workers and work-study students assigned to one of these jobs, followed since their entry (art. L4154-2 and L4154-3).')}`
+        : t('Enhanced training not designated (Settings → Jobs at particular risk).'),
     },
     {
-      title: 'Établissement de la liste',
-      text: 'Liste établie par l’employeur après avis du médecin du travail et du comité social et économique, tenue à la disposition de l’inspection du travail (art. L4154-2). Avis du médecin du travail du : ............ · Avis du CSE du : ............',
+      title: t('Drawing up of the list'),
+      text: t('List drawn up by the employer after the opinion of the occupational physician and of the social and economic committee, kept at the disposal of the labour inspectorate (art. L4154-2). Opinion of the occupational physician of: ............ · Opinion of the CSE of: ............'),
     },
   ]);
 }

@@ -43,11 +43,11 @@ const moisApres = (m: string) => { const y = Number(m.slice(0, 4)), n = Number(m
 export const moisProvisoire = (mois: string, jusqua: number) => instant(`${moisApres(mois)}-01`, '00:00') > jusqua;
 
 /** « 10/10/2026 à 9 h » : instant d'arrêt d'un récapitulatif provisoire. */
-const arreteAu = (jusqua: number) => { const iso = new Date(jusqua * 60_000).toISOString(); return `${fmtIso(iso.slice(0, 10))} à ${heureTexte(iso.slice(11, 16))}`; };
+const arreteAu = (jusqua: number) => { const iso = new Date(jusqua * 60_000).toISOString(); return `${fmtIso(iso.slice(0, 10))}${t(' at ')}${heureTexte(iso.slice(11, 16))}`; };
 
 /** Titre du récapitulatif (écran et document imprimé), « provisoire » tant que le mois n'est pas écoulé. */
 export const titreRecapitulatif = (mois: string, jusqua: number) =>
-  `Récapitulatif des astreintes — ${periodeLabel(mois)}${moisProvisoire(mois, jusqua) ? ' (provisoire, mois en cours)' : ''}`;
+  `${t('On-call summary — ')}${periodeLabel(mois)}${moisProvisoire(mois, jusqua) ? t(' (provisional, current month)') : ''}`;
 
 /** Forme de la compensation, telle que le récapitulatif l'indique (« Financière : montant sur le bulletin de paie »). */
 export function compensationTexte(s: Partial<Dataset['settings']> | undefined): string {
@@ -55,7 +55,7 @@ export function compensationTexte(s: Partial<Dataset['settings']> | undefined): 
   // lot 17 — barème réglé (CU-051) : dit avec la référence de l'accord.
   const bareme = baremeTexte(s);
   if (bareme) return `${COMPENSATION_LABEL[r.astreinteCompensation]} · ${bareme}${r.astreinteAccord ? ` (${r.astreinteAccord})` : ''}`;
-  return r.astreinteCompensation === 'repos' ? `${COMPENSATION_LABEL.repos} : durée fixée par l’accord sur les astreintes${r.astreinteAccord ? ` (${r.astreinteAccord})` : ''}` : COMPENSATION_LABEL.financiere;
+  return r.astreinteCompensation === 'repos' ? `${COMPENSATION_LABEL.repos}${t(': duration set by the on-call agreement')}${r.astreinteAccord ? ` (${r.astreinteAccord})` : ''}` : COMPENSATION_LABEL.financiere;
 }
 
 /**
@@ -84,31 +84,30 @@ export function sectionsRecapitulatif(ds: Pick<Dataset, 'astreintes' | 'interven
   const compensation = compensationDuMois(ds, e.id, mois, jusqua);
   return [
     {
-      title: 'Totaux du mois', rows: [
-        ['Heures d’astreinte', fH(b.heures)],
-        ['Périodes commencées dans le mois', String(b.periodes)],
-        ['Interventions (travail effectif)', b.interventions ? `${b.interventions} · ${fH(b.heuresInterventions)}` : 'aucune'],
-        ['Forme de la compensation', compensationTexte(ds.settings)],
+      title: t('Totals of the month'), rows: [
+        [t('On-call hours'), fH(b.heures)],
+        [t('Periods started in the month'), String(b.periodes)],
+        [t('Interventions (actual work)'), b.interventions ? `${b.interventions} · ${fH(b.heuresInterventions)}` : t('none#fem')],
+        [t('Form of the compensation'), compensationTexte(ds.settings)],
         // lot 17 — montant ou durée, quand le barème est réglé.
-        ...(compensation ? [['Compensation des astreintes commencées dans le mois', compensation] as [string, string]] : []),
+        ...(compensation ? [[t('Compensation of the on-call periods started in the month'), compensation] as [string, string]] : []),
       ],
     },
     {
-      title: 'Périodes d’astreinte',
+      title: t('On-call periods'),
       table: {
-        head: ['Période', 'Durée totale', 'Dont ce mois'],
-        rows: astreintes.map(({ a, ici }) => [cap(periodeAstreinteTexte(a)), `${fH(heuresAstreinte(a))}${finAstreinte(a) > jusqua ? ' prévues (en cours)' : ''}`, fH(ici)]),
+        head: [t('Period'), t('Total duration'), t('Of which this month')],
+        rows: astreintes.map(({ a, ici }) => [cap(periodeAstreinteTexte(a)), `${fH(heuresAstreinte(a))}${finAstreinte(a) > jusqua ? t(' planned (in progress)') : ''}`, fH(ici)]),
       },
     },
     ...(ints.length ? [{
-      title: 'Interventions déclarées',
-      table: { head: ['Jour', 'De', 'À', 'Durée'], rows: ints.map(x => [fmtIso(x.jour), heureTexte(x.debut), `${heureTexte(x.fin)}${x.fin <= x.debut ? ' (lendemain)' : ''}`, fH(x.heures)]) },
+      title: t('Declared interventions'),
+      table: { head: [t('Day'), t('From#col'), t('At#time'), t('Duration')], rows: ints.map(x => [fmtIso(x.jour), heureTexte(x.debut), `${heureTexte(x.fin)}${x.fin <= x.debut ? t(' (next day)') : ''}`, fH(x.heures)]) },
     }] : []),
     {
-      title: 'À savoir',
-      text: (provisoire ? `Mois en cours : récapitulatif provisoire, arrêté au ${arreteAu(jusqua)}, qui ne compte que les heures déjà accomplies ; il sera définitif une fois le mois écoulé. ` : '')
-        + 'Récapitulatif remis chaque mois au salarié (art. R3121-2). Les interventions sont du travail effectif, payées avec les autres heures de la feuille de temps '
-        + '(heures supplémentaires, de nuit et du dimanche comprises) ; le temps d’astreinte sans intervention compte comme repos.',
+      title: t('Good to know'),
+      text: (provisoire ? `${t('Current month: provisional summary, stopped at ')}${arreteAu(jusqua)}${t(', which only counts the hours already completed; it will be final once the month has passed. ')}` : '')
+        + t('Summary given each month to the employee (art. R3121-2). The interventions are actual work, paid with the other hours of the timesheet (overtime, night and Sunday hours included); on-call time without intervention counts as rest.'),
     },
   ];
 }
@@ -144,7 +143,7 @@ export function AstreintesPortail({ e }: { e: Employe }) {
       {prochaines.map(a => (
         <div key={a.id} className="item-head">
           <div><div style={{ fontSize: 14 }}>{cap(periodeAstreinteTexte(a))}</div><div className="text-muted sub">{fH(heuresAstreinte(a))}{t(' · communicated on ')}{fmtIso(a.communiqueLe)}</div></div>
-          <Tag cls={ETAT_ASTREINTE[etatAstreinte(a, m)].cls} style={{ flex: 'none' }}>{ETAT_ASTREINTE[etatAstreinte(a, m)].label}</Tag>
+          <Tag cls={ETAT_ASTREINTE[etatAstreinte(a, m)].cls} style={{ flex: 'none' }}>{t(ETAT_ASTREINTE[etatAstreinte(a, m)].label)}</Tag>
         </div>
       ))}
       {mois && b && (<>

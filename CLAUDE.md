@@ -90,18 +90,33 @@ rechargement.
   compte rendu d'entretien imprimé (`dialogs/compteRendu*.ts` : la section « fin de carrière » et la mention d'information se
   traduisent au rendu, `libelleSection`, `t(INFO_LABEL)`, aussi dans `EntDialog`), l'organigramme imprimé et les en-têtes de son
   CSV (`organigramme-vue.ts` ; le CSV se lit dans un tableur, aucun outil ne l'importe). Aide d'un motif lue au rendu : `aideMotifCorrection()`, `aideMotifOpco()`
-  (`AIDE_MOTIF_CORRECTION` reste le texte français, pour les tests). Restent en français : le motif prérempli d'une demande
+  (`AIDE_MOTIF_CORRECTION` reste le texte français, pour les tests). Puis (partie 9, dernière) les panneaux de l'écran Temps
+  hors de la grille : transmission à Sage Paie et lots de paie (`LotsPaie`, `VariablesPaie`, `RubriquesPaie`, `ElementsLotPaie`,
+  `MatriculesPaie`), suivi des feuilles, repos hebdomadaire à vérifier, durées du travail, astreintes (`Astreintes.tsx`,
+  `ETAT_ASTREINTE` de `astreintes-etat.ts` en sources anglaises rendues par `t()`), forfait annuel en heures
+  (`RecapForfaitHeures.tsx`, `forfait-heures-vue.ts` : libellé de l'onglet, périodes, `MOTIF_FIN_LABEL`) et leurs dialogues
+  (astreinte, intervention, import d'un lot, rubrique, réouverture d'une feuille, format du fichier, clôture du forfait), le
+  récapitulatif imprimé des astreintes (`sectionsRecapitulatif`, `titreRecapitulatif`, `compensationTexte`), les composants
+  isolés (`BandeauHorsLigne`, `ErreurRendu`, `Reconnexion`, `DeconnexionDialog`, `EvaluationDialog`, `PasseportDeclarerDialog`,
+  contrôles de `state/delegation-saisie.ts`, libellés des saisies gardées `libelleSaisie`, notifications de `store.tsx`, de
+  `pwa/pilote.ts` et de `ConfirmerDialog`) et les documents imprimés (postes à risques particuliers `postes-risques.ts`,
+  passeport formation `passeport.ts`, état du solde de sortie `sectionsSoldeSortie` et son titre). Restent en français : le motif prérempli d'une demande
   de formation (texte saisi), les en-têtes des exports CSV et l'exemple de l'import e-learning, les jours abrégés de
   `SessionDialog`, les mois des notes de frais et des heures de délégation (comme les dates), les messages des règles de
   `shared/` (contrôles de la fiche, du CDD, du titre de séjour, de l'avis médical, `heuresSurAbsenceMessage`…), les libellés
   de `shared/` (statuts et catégories des notes de frais, types de véhicule, alertes, échéances, destinations, jours de la
   semaine, types d'entretien et libellés de leurs sections, statuts des objectifs et du 360°, modes et aides des réglages,
   catégories de conservation, types d'organisme, rubriques de paie), les noms des mois du réglage « jour et mois »
-  (`JourMois` de `parametres/Entretiens.tsx`, comme les dates), le récapitulatif imprimé des astreintes
-  (`sectionsRecapitulatif` de `AstreintesPortail.tsx`), les tableaux venus du serveur des Indicateurs sociaux (titres, définitions, lignes :
+  (`JourMois` de `parametres/Entretiens.tsx`, comme les dates), les tableaux venus du serveur des Indicateurs sociaux (titres, définitions, lignes :
   `shared/rules/indicateurs-legaux.ts`), le guide de l'Aide (`shared/aide.ts`), les libellés des actions du journal
-  (`shared/journal.ts`), les statuts, dispositifs et motifs des dossiers OPCO (`shared/rules/opco.ts`) et les panneaux de l'écran Temps hors de la
-  grille (`LotsPaie`, `SuiviFeuilles`, `ReposAVerifier`, `AlertesDurees`, `Astreintes`, forfait annuel en heures).
+  (`shared/journal.ts`), les statuts, dispositifs et motifs des dossiers OPCO (`shared/rules/opco.ts`), les libellés de paie de
+  `shared/` (modes Sage et des heures supplémentaires, statuts des lots, colonnes, séparateurs et encodages du fichier, familles
+  « à saisir dans Sage », états des clôtures du forfait, compensation des astreintes), les lignes d'exemple de l'aperçu du
+  fichier d'import (`EXEMPLE` de `FormatFichierDialog`, libellés de rubriques comme ceux de `shared/`), la source et l'export
+  CSV du solde de sortie (`sourceSolde`, `csvSoldeSortie`), les exports CSV (`listes-csv.ts`, `formations-csv.ts`) et les
+  messages d'erreur des actions et de la connexion au serveur, portés par le même canal que ceux du serveur ou gardés sur
+  l'appareil (`api.ts` `MSG_*` et `messageHttp`, `NON_ENREGISTREE` de `state/run.ts`, `MESSAGE_GARDEE` et refus de
+  `pwa/pilote.ts`, `state/hors-ligne.ts`, `pwa/push.ts`, `pwa/photo.ts`, `state/enregistrement.ts`).
 - Table exportée déjà lue par sa valeur (module sans React, test) : `traduites({ clé: 'English source' })` de
   `i18n/langue.ts` rend chaque libellé dans la langue affichée à la lecture (`LIBELLES_ONGLETS_FRAIS`, `MARQUE` du planning
   des missions).

@@ -14,10 +14,12 @@ import { CancelButton, Dialog, Field, Static, SubmitButton, useVerification } fr
 import { Fine, NoteAccent } from '../components/ui.tsx';
 import { useDomain, useRole } from '../state/derived.ts';
 import { useStore } from '../state/store.tsx';
+import { t } from '../i18n/langue.ts';
 
+/** Sources anglaises, traduites au rendu. */
 const SUITES = {
-  corriger: { label: 'Corriger moi-même', aide: 'La feuille repasse « soumise » : son valideur la corrige puis la valide de nouveau.' },
-  renvoyer: { label: 'Renvoyer au salarié', aide: 'La feuille repasse « à corriger » : le salarié est prévenu ; le motif est montré en commentaire au salarié et à son valideur.' },
+  corriger: { label: 'Correct it myself', aide: 'The timesheet goes back to “submitted”: its approver corrects it then approves it again.' },
+  renvoyer: { label: 'Send back to the employee', aide: 'The timesheet goes back to “to correct”: the employee is notified; the reason is shown as a comment to the employee and their approver.' },
 } as const;
 
 export function RouvrirFeuilleDialog({ empId, week }: { empId: number; week: ISODate }) {
@@ -36,8 +38,8 @@ export function RouvrirFeuilleDialog({ empId, week }: { empId: number; week: ISO
   const interim = d.contratOf(employeDeLaFeuille(emp, sh)).interim;
   const releve = interim && d.ds.releves.some(r => key(r.agence) === key(emp.agence) && r.semaine === week);
   const refus = lot
-    ? `Feuille comprise dans le lot de paie n° ${lot.id} (${periodeLabel(lot.periode)}), import à confirmer : annulez d’abord ce lot (« Transmission à Sage Paie »), qui la libère, puis rouvrez-la.`
-    : releve ? `Relevé d’heures de la semaine ${isoWeek(week)} déjà envoyé à l’agence ${emp.agence} : la feuille ne se rouvre pas, la correction se règle avec l’agence.` : null;
+    ? `${t('Timesheet included in payroll batch no. ')}${lot.id} (${periodeLabel(lot.periode)})${t(', import to confirm: first cancel this batch (“Transmission to Sage Paie”), which frees it, then reopen it.')}`
+    : releve ? `${t('Hours statement of week ')}${isoWeek(week)}${t(' already sent to the agency ')}${emp.agence}${t(': the timesheet is not reopened, the correction is settled with the agency.')}` : null;
   const transmise = sh.sage || !!sh.reouverture?.rubriques;
   const erreur = erreurMotifReouverture(motif);
 
@@ -50,29 +52,29 @@ export function RouvrirFeuilleDialog({ empId, week }: { empId: number; week: ISO
   };
 
   return (
-    <Dialog title={`Rouvrir la feuille — semaine ${isoWeek(week)}`} width={560} onSubmit={confirm} actions={<>
-      <CancelButton label={refus ? 'Fermer' : 'Annuler'} />
-      {!refus && <SubmitButton busy={busy}>Rouvrir la feuille</SubmitButton>}
+    <Dialog title={`${t('Reopen the timesheet')}${t(' — week ')}${isoWeek(week)}`} width={560} onSubmit={confirm} actions={<>
+      <CancelButton label={refus ? t('Close') : t('Cancel')} />
+      {!refus && <SubmitButton busy={busy}>{t('Reopen the timesheet')}</SubmitButton>}
     </>}>
       <div className="grid-2">
-        <Field label="Collaborateur"><Static>{emp.nom}</Static></Field>
-        <Field label="Feuille"><Static>Validée{sh.sage ? ' · transmise à Sage Paie' : ''}</Static></Field>
+        <Field label={t('Employee')}><Static>{emp.nom}</Static></Field>
+        <Field label={t('Timesheet#feuille')}><Static>{t('Approved#fem')}{sh.sage ? t(' · passed to Sage Paie') : ''}</Static></Field>
       </div>
       {refus ? <NoteAccent>{refus}</NoteAccent> : <>
-        <Field label="Motif de la réouverture" htmlFor="ro-motif" requis erreur={v.erreur(erreur)}>
-          <textarea className="input mid" id="ro-motif" rows={3} autoFocus maxLength={MOTIF_REOUVERTURE_MAX} placeholder="Heures imputées au mauvais projet, journée oubliée, erreur de saisie…"
+        <Field label={t('Reason for the reopening')} htmlFor="ro-motif" requis erreur={v.erreur(erreur)}>
+          <textarea className="input mid" id="ro-motif" rows={3} autoFocus maxLength={MOTIF_REOUVERTURE_MAX} placeholder={t('Hours charged to the wrong project, forgotten day, entry error…')}
             value={motif} onChange={e => setMotif(e.target.value)} style={{ resize: 'vertical' }} />
-          <span className="text-muted sub">{motif.trim().length} / {MOTIF_REOUVERTURE_MAX} caractères · gardé sur la feuille ; le journal trace la réouverture, sans son texte</span>
+          <span className="text-muted sub">{motif.trim().length} / {MOTIF_REOUVERTURE_MAX}{t(' characters · kept on the timesheet; the journal traces the reopening, without its text')}</span>
         </Field>
-        <Field label="Correction">
+        <Field label={t('Correction')}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>
             {(Object.keys(SUITES) as (keyof typeof SUITES)[]).map(k => (
               <label key={k} className="boxed" style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)', cursor: 'pointer' }}>
                 <input type="radio" name="ro-suite" value={k} checked={suite === k} onChange={() => setSuite(k)}
                   style={{ accentColor: 'var(--color-accent)', marginTop: 'var(--space-1)', flex: 'none' }} />
                 <span>
-                  <span style={{ fontSize: 14 }}>{SUITES[k].label}</span>
-                  <span className="text-muted sub" style={{ display: 'block' }}>{SUITES[k].aide}</span>
+                  <span style={{ fontSize: 14 }}>{t(SUITES[k].label)}</span>
+                  <span className="text-muted sub" style={{ display: 'block' }}>{t(SUITES[k].aide)}</span>
                 </span>
               </label>
             ))}
@@ -80,11 +82,11 @@ export function RouvrirFeuilleDialog({ empId, week }: { empId: number; week: ISO
         </Field>
         <Fine muted={false}>
           {transmise
-            ? 'Feuille déjà transmise à la paie : les rubriques parties sont gardées. À la revalidation, seul l’écart partira dans le prochain lot de paie (lot correctif), en rappel si sa période est close.'
-            : 'Feuille pas encore transmise à la paie : revalidée, elle partira dans le prochain lot comme les autres.'}
+            ? t('Timesheet already passed to payroll: the items gone are kept. On approval again, only the gap will go in the next payroll batch (corrective batch), as back-pay if its period is closed.')
+            : t('Timesheet not yet passed to payroll: approved again, it will go in the next batch like the others.')}
         </Fine>
-        {sh.keystone && <Fine>Keystone recevra les heures corrigées à la revalidation ; un projet retiré y sera remis à 0.</Fine>}
-        <Fine>Récupération et contrepartie en repos sont recalculées à la revalidation ; le régime et le mode des heures supplémentaires figés restent ceux de la semaine.</Fine>
+        {sh.keystone && <Fine>{t('Keystone will receive the corrected hours on approval again; a removed project will be reset to 0 there.')}</Fine>}
+        <Fine>{t('Time off in lieu and rest compensation are recalculated on approval again; the frozen arrangement and overtime mode stay those of the week.')}</Fine>
       </>}
     </Dialog>
   );

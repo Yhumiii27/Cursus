@@ -68,7 +68,7 @@ export function SoldeSortieFiche({ e }: { e: Employe }) {
   const x: SoldeAffiche = { etat: solde?.etat ?? etatSortie(d, e, e.fin), solde };
   // Comparaison au calcul du jour : service RH seulement (la paie ne reçoit pas la nature des absences).
   const aJour = rh && solde && solde.lotId == null ? resumeEtat(etatSortie(d, e, e.fin)) : null;
-  const imprimer = () => { if (!printDocument(`Solde de sortie — ${e.nom}`, `${e.poste} · dernier jour du contrat le ${fmtIso(x.etat.date)}`, sectionsSoldeSortie(d, e, x), e.id, matriculesImprimes(e))) notify(t('Allow pop-up windows to print the departure balance'), true); };
+  const imprimer = () => { if (!printDocument(`${t('Departure balance — ')}${e.nom}`, `${e.poste}${t(' · last day of the contract on ')}${fmtIso(x.etat.date)}`, sectionsSoldeSortie(d, e, x), e.id, matriculesImprimes(e))) notify(t('Allow pop-up windows to print the departure balance'), true); };
   const exporter = () => { const l = csvSoldeSortie(d, e, x); downloadCsv(l.fichier, l.head, l.rows, e.id); };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-2)' }}>

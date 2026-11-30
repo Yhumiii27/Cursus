@@ -5,6 +5,7 @@ import { Component, useEffect, useRef, type ReactNode } from 'react';
 import { WarningIcon } from '@phosphor-icons/react';
 import { useStore } from '../state/store.tsx';
 import { useModale } from './focus.ts';
+import { t } from '../i18n/langue.ts';
 
 interface Props {
   children: ReactNode;
@@ -39,13 +40,14 @@ export class ErreurRendu extends Component<Props, State> {
 function Detail({ erreur }: { erreur: Error }) {
   return (
     <details className="erreur-detail">
-      <summary>Détail technique</summary>
+      <summary>{t('Technical detail')}</summary>
       <pre className="pre">{erreur.message || String(erreur)}</pre>
     </details>
   );
 }
 
-const TEXTE = 'Une erreur inattendue s’est produite à l’affichage. Les données enregistrées ne sont pas touchées.';
+/** Source anglaise, traduite au rendu. */
+const TEXTE = 'An unexpected error occurred on display. The saved data are not affected.';
 
 /** Page en erreur : les données sont relues avant de redessiner (l'erreur peut venir d'un instantané incohérent). */
 export function ErreurPage({ erreur, reessayer }: { erreur: Error; reessayer: () => void }) {
@@ -53,12 +55,12 @@ export function ErreurPage({ erreur, reessayer }: { erreur: Error; reessayer: ()
   return (
     <div className="page">
       <section className="card elev-sm panel highlight erreur-rendu" role="alert">
-        <h2><WarningIcon size={18} weight="bold" aria-hidden="true" />Cette page n’a pas pu s’afficher</h2>
-        <p>{TEXTE} Réessayez ; si l’erreur revient, rechargez la page ou prévenez l’administrateur.</p>
+        <h2><WarningIcon size={18} weight="bold" aria-hidden="true" />{t('This page could not be displayed')}</h2>
+        <p>{t(TEXTE)}{t(' Try again; if the error comes back, reload the page or tell the administrator.')}</p>
         <Detail erreur={erreur} />
         <div className="erreur-actions">
-          <button type="button" className="btn btn-primary" onClick={() => { refresh().finally(reessayer); }}>Réessayer</button>
-          <button type="button" className="btn btn-secondary" onClick={() => location.reload()}>Recharger la page</button>
+          <button type="button" className="btn btn-primary" onClick={() => { refresh().finally(reessayer); }}>{t('Retry')}</button>
+          <button type="button" className="btn btn-secondary" onClick={() => location.reload()}>{t('Reload the page')}</button>
         </div>
       </section>
     </div>
@@ -78,14 +80,14 @@ export function ErreurDialogue({ erreur, reessayer }: { erreur: Error; reessayer
   return (
     <div className="dialog-backdrop">
       <div ref={ref} tabIndex={-1} className="dialog erreur-rendu" role="alertdialog" aria-modal="true" aria-labelledby="erreur-dialogue-titre" aria-describedby="erreur-dialogue-texte">
-        <div className="dialog-title" id="erreur-dialogue-titre">Ce formulaire n’a pas pu s’afficher</div>
+        <div className="dialog-title" id="erreur-dialogue-titre">{t('This form could not be displayed')}</div>
         <div className="dialog-body">
-          <p id="erreur-dialogue-texte" style={{ margin: 0 }}>{TEXTE} Réessayez, ou fermez puis rouvrez le formulaire.</p>
+          <p id="erreur-dialogue-texte" style={{ margin: 0 }}>{t(TEXTE)}{t(' Try again, or close then reopen the form.')}</p>
           <Detail erreur={erreur} />
         </div>
         <div className="dialog-actions">
-          <button type="button" className="btn btn-secondary" onClick={reessayer}>Réessayer</button>
-          <button type="button" className="btn btn-primary" autoFocus onClick={closeDialog}>Fermer</button>
+          <button type="button" className="btn btn-secondary" onClick={reessayer}>{t('Retry')}</button>
+          <button type="button" className="btn btn-primary" autoFocus onClick={closeDialog}>{t('Close')}</button>
         </div>
       </div>
     </div>
@@ -97,12 +99,12 @@ export function ErreurApplication({ erreur, reessayer }: { erreur: Error; reessa
   return (
     <div className="loading">
       <section className="card elev-md panel erreur-rendu" role="alert" style={{ maxWidth: 520 }}>
-        <h2><WarningIcon size={18} weight="bold" aria-hidden="true" />Cursus n’a pas pu s’afficher</h2>
-        <p>{TEXTE} Réessayez ; si l’erreur revient, rechargez la page ou prévenez l’administrateur.</p>
+        <h2><WarningIcon size={18} weight="bold" aria-hidden="true" />{t('Cursus could not be displayed')}</h2>
+        <p>{t(TEXTE)}{t(' Try again; if the error comes back, reload the page or tell the administrator.')}</p>
         <Detail erreur={erreur} />
         <div className="erreur-actions">
-          <button type="button" className="btn btn-primary" onClick={reessayer}>Réessayer</button>
-          <button type="button" className="btn btn-secondary" onClick={() => location.reload()}>Recharger la page</button>
+          <button type="button" className="btn btn-primary" onClick={reessayer}>{t('Retry')}</button>
+          <button type="button" className="btn btn-secondary" onClick={() => location.reload()}>{t('Reload the page')}</button>
         </div>
       </section>
     </div>

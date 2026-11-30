@@ -8,8 +8,10 @@ import { useAgir } from '../state/actions.ts';
 import { useRole } from '../state/derived.ts';
 import { useData, useStore } from '../state/store.tsx';
 import { SectionLabel, Tag, Two } from './ui.tsx';
+import { t } from '../i18n/langue.ts';
 
-const UNITE = { h: 'heures', j: 'jours', nombre: 'nombre', eur: 'euros' } as const;
+/** Sources anglaises, traduites au rendu. */
+const UNITE = { h: 'hours#unit', j: 'days#unit', nombre: 'number#unit', eur: 'euros' } as const;
 const MONO = { fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace', fontSize: 12 };
 
 /** `aConfirmer` : codes internes utilisés par les feuilles et les absences en attente, pas encore confirmés (signalés). */
@@ -21,29 +23,29 @@ export function RubriquesPaie({ aConfirmer }: { aConfirmer: ReadonlySet<string> 
   const table = rubriquesPaie(data.rubriquesPaie);
   return (
     <>
-      <SectionLabel>Rubriques de paie</SectionLabel>
+      <SectionLabel>{t('Payroll items')}</SectionLabel>
       <div className="scroll-x">
         <table className="table" style={{ fontSize: 13 }}>
-          <thead><tr><th>Cursus</th><th>Contenu</th><th>Code Sage</th><th>État</th><th></th></tr></thead>
+          <thead><tr><th>Cursus</th><th>{t('Content')}</th><th>{t('Sage code')}</th><th>{t('State')}</th><th></th></tr></thead>
           <tbody>
             {table.map(r => (
               <tr key={r.code}>
                 <td className="nowrap" style={MONO}>{r.code}</td>
-                <td><Two main={r.label} sub={UNITE[r.unite]} /></td>
+                <td><Two main={r.label} sub={t(UNITE[r.unite])} /></td>
                 <td className="nowrap" style={MONO}>{r.codeSage}</td>
                 <td>
-                  {!r.active ? <Tag cls="tag-outline">Non exportée</Tag>
-                    : r.confirmee ? <Two main={<Tag cls="tag-neutral">Confirmé</Tag>} sub={`le ${fmtIso(r.confirmeLe!)} · ${r.confirmePar}`} subNowrap />
-                    : <Two main={<Tag cls={aConfirmer.has(r.code) ? 'tag-accent' : 'tag-outline'}>À confirmer</Tag>} sub={aConfirmer.has(r.code) ? 'utilisée par les variables en attente' : undefined} />}
+                  {!r.active ? <Tag cls="tag-outline">{t('Not exported#fem')}</Tag>
+                    : r.confirmee ? <Two main={<Tag cls="tag-neutral">{t('Confirmed#masc')}</Tag>} sub={`${t('on #date')}${fmtIso(r.confirmeLe!)} · ${r.confirmePar}`} subNowrap />
+                    : <Two main={<Tag cls={aConfirmer.has(r.code) ? 'tag-accent' : 'tag-outline'}>{t('To confirm')}</Tag>} sub={aConfirmer.has(r.code) ? t('used by the pending variables') : undefined} />}
                 </td>
                 <td className="right">
                   {paie && (
                     <div className="actions-end">
                       {r.active && !r.confirmee && (
-                        <button type="button" className="btn btn-secondary btn-sm" disabled={occupe} title={`Code ${r.codeSage} vérifié dans le plan de paie Sage`}
-                          onClick={agir(() => run('paie.rubrique', { code: r.code, confirmer: true }))}>Confirmer</button>
+                        <button type="button" className="btn btn-secondary btn-sm" disabled={occupe} title={`${t('Code ')}${r.codeSage}${t(' checked in the Sage payroll plan')}`}
+                          onClick={agir(() => run('paie.rubrique', { code: r.code, confirmer: true }))}>{t('Confirm')}</button>
                       )}
-                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => openDialog({ type: 'rubrique', code: r.code })}>Modifier</button>
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => openDialog({ type: 'rubrique', code: r.code })}>{t('Edit')}</button>
                     </div>
                   )}
                 </td>

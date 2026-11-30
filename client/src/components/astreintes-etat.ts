@@ -21,11 +21,12 @@ export function maintenant(ti: ISODate, quand: Date = new Date()): number {
 }
 
 export type EtatAstreinte = 'avenir' | 'encours' | 'terminee' | 'annulee';
+/** Libellés en sources anglaises, traduits au rendu (`t(ETAT_ASTREINTE[e].label)`). */
 export const ETAT_ASTREINTE: Record<EtatAstreinte, { label: string; cls: string }> = {
-  avenir: { label: 'À venir', cls: 'tag-accent' },
-  encours: { label: 'En cours', cls: 'tag-neutral' },
-  terminee: { label: 'Terminée', cls: 'tag-outline' },
-  annulee: { label: 'Annulée', cls: 'tag-outline' },
+  avenir: { label: 'Upcoming', cls: 'tag-accent' },
+  encours: { label: 'In progress', cls: 'tag-neutral' },
+  terminee: { label: 'Completed#fem', cls: 'tag-outline' },
+  annulee: { label: 'Cancelled#fem', cls: 'tag-outline' },
 };
 
 /** État d'une astreinte à l'instant `m` (minutes d'horloge). */

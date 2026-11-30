@@ -12,6 +12,7 @@ import { etatTransmission, lignesEtat, photographieTexte, quantiteTexte } from '
 import type { Employe, EtatSortie, SoldeSortie } from '../../shared/types.ts';
 import { MENTION_SOLDES, nombre, type ListeCsv } from './listes-csv.ts';
 import type { PrintSection } from './print.ts';
+import { t } from './i18n/langue.ts';
 
 /** Solde affiché : celui photographié à l'enregistrement, ou, à défaut (sortie d'avant t128), le calcul du jour. */
 export interface SoldeAffiche { etat: EtatSortie; solde: SoldeSortie | null }
@@ -46,24 +47,24 @@ export function sectionsSoldeSortie(d: Domain, e: Employe, x: SoldeAffiche): Pri
   const lignes = lignesEtat(x.etat);
   return [
     {
-      title: 'Sortie',
+      title: t('Departure#exit'),
       rows: [
-        ['Dernier jour du contrat', fmtIso(x.etat.date)],
-        ...(e.motifSortie ? [['Motif', MOTIFS_SORTIE[e.motifSortie]] as [string, string]] : []),
-        ['Contrat', d.contratOf(e).libelle],
-        ['Entrée', fmtIso(e.entree)],
+        [t('Last day of the contract'), fmtIso(x.etat.date)],
+        ...(e.motifSortie ? [[t('Reason'), MOTIFS_SORTIE[e.motifSortie]] as [string, string]] : []),
+        [t('Contract'), d.contratOf(e).libelle],
+        [t('Entry'), fmtIso(e.entree)],
       ],
     },
     {
-      title: `Compteurs au ${fmtIso(x.etat.date)}`,
+      title: `${t('Counters as of ')}${fmtIso(x.etat.date)}`,
       ...(lignes.length
-        ? { table: { head: ['Compteur', 'Droit ou acquis', 'Pris', 'Posés', 'Solde', 'Rubrique'], rows: lignes.map(l => [l.libelle, cellule(l.droit, l.unite), cellule(l.pris, l.unite), cellule(l.poses, l.unite), cellule(l.solde, l.unite), l.rubrique ?? '']) } }
-        : { text: 'Aucun compteur de congés géré par Cursus pour ce contrat.' }),
+        ? { table: { head: [t('Counter'), t('Entitlement or acquired'), t('Taken'), t('Booked#plural'), t('Balance'), t('Item#rubrique')], rows: lignes.map(l => [l.libelle, cellule(l.droit, l.unite), cellule(l.pris, l.unite), cellule(l.poses, l.unite), cellule(l.solde, l.unite), l.rubrique ?? '']) } }
+        : { text: t('No leave counter managed by Cursus for this contract.') }),
     },
-    ...(x.etat.avertissements.length ? [{ title: 'Points à voir', text: x.etat.avertissements.join('\n') }] : []),
+    ...(x.etat.avertissements.length ? [{ title: t('Points to look at'), text: x.etat.avertissements.join('\n') }] : []),
     {
-      title: 'Transmission à la paie',
-      text: `${sourceSolde(d, x)}. ${MENTION_SOLDES}, qui fait foi pour les compteurs. Le montant de l’indemnité compensatrice de congés payés (règle du dixième ou maintien de salaire) est calculé par Sage Paie ; un trop-pris de RTT est signalé, sans retenue automatique.`,
+      title: t('Transmission to payroll'),
+      text: `${sourceSolde(d, x)}. ${MENTION_SOLDES}${t(', which is authoritative for the counters. The amount of the paid leave compensation (one-tenth rule or salary maintenance) is calculated by Sage Paie; RTT taken in excess is reported, without automatic deduction.')}`,
     },
   ];
 }

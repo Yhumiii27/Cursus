@@ -7,8 +7,10 @@ import { confirmationEnvoyee, erreurCodeSage, rubriquesPaie, verifieApresSaisie 
 import { CancelButton, Dialog, Field, Static, SubmitButton, useVerification } from '../components/Dialog.tsx';
 import { Fine } from '../components/ui.tsx';
 import { useData, useStore } from '../state/store.tsx';
+import { t } from '../i18n/langue.ts';
 
-const UNITE: Record<string, string> = { h: 'heures', j: 'jours', nombre: 'nombre', eur: 'euros' };
+/** Sources anglaises, traduites au rendu. */
+const UNITE: Record<string, string> = { h: 'hours#unit', j: 'days#unit', nombre: 'number#unit', eur: 'euros' };
 
 export function RubriqueDialog({ code }: { code: string }) {
   const data = useData();
@@ -35,12 +37,12 @@ export function RubriqueDialog({ code }: { code: string }) {
   };
 
   return (
-    <Dialog title="Rubrique de paie" width={520} onSubmit={enregistrer} actions={<>
+    <Dialog title={t('Payroll item')} width={520} onSubmit={enregistrer} actions={<>
       <CancelButton />
-      <SubmitButton busy={busy}>Enregistrer</SubmitButton>
+      <SubmitButton busy={busy}>{t('Save')}</SubmitButton>
     </>}>
-      <Field label="Rubrique de Cursus"><Static>{r.code} · {r.label} ({UNITE[r.unite]})</Static></Field>
-      <Field label="Code dans le plan de paie Sage" htmlFor="rb-code" requis erreur={codeSage.trim() ? erreur : v.erreur(erreur)}>
+      <Field label={t('Cursus item')}><Static>{r.code} · {r.label} ({t(UNITE[r.unite])})</Static></Field>
+      <Field label={t('Code in the Sage payroll plan')} htmlFor="rb-code" requis erreur={codeSage.trim() ? erreur : v.erreur(erreur)}>
         <input className="input" id="rb-code" autoFocus maxLength={20} value={codeSage} onChange={ev => {
           // Un code modifié est à vérifier de nouveau : la case se décoche (rétablie si l'on revient au code enregistré).
           setCodeSage(ev.target.value);
@@ -50,20 +52,20 @@ export function RubriqueDialog({ code }: { code: string }) {
       <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)', fontSize: 14, cursor: 'pointer' }}>
         <input type="checkbox" checked={active} onChange={ev => setActive(ev.target.checked)} style={{ accentColor: 'var(--color-accent)', marginTop: 'var(--space-1)', flex: 'none' }} />
         <span>
-          Exporter cette rubrique
-          <span className="text-muted sub" style={{ display: 'block' }}>Décochée, elle ne part plus vers Sage (heures normales des salariés mensualisés, par exemple).</span>
+          {t('Export this item')}
+          <span className="text-muted sub" style={{ display: 'block' }}>{t('Unticked, it no longer goes to Sage (normal hours of monthly paid employees, for example).')}</span>
         </span>
       </label>
       <label style={{ display: 'flex', alignItems: 'flex-start', gap: 'var(--space-3)', fontSize: 14, cursor: 'pointer' }}>
         <input type="checkbox" checked={confirme} onChange={ev => setConfirme(ev.target.checked)} style={{ accentColor: 'var(--color-accent)', marginTop: 'var(--space-1)', flex: 'none' }} />
         <span>
-          Code vérifié dans le plan de paie Sage
+          {t('Code checked in the Sage payroll plan')}
           <span className="text-muted sub" style={{ display: 'block' }}>
-            {r.confirmee && !change ? `Confirmé le ${fmtIso(r.confirmeLe!)} par ${r.confirmePar}.` : 'La confirmation est datée et porte votre nom.'}
+            {r.confirmee && !change ? `${t('Confirmed on #masc')}${fmtIso(r.confirmeLe!)}${t(' by ')}${r.confirmePar}.` : t('The confirmation is dated and bears your name.')}
           </span>
         </span>
       </label>
-      <Fine>Tant qu’une rubrique exportée et utilisée par les feuilles à transmettre n’a pas de code confirmé, seule la simulation est possible. Un code modifié sans être vérifié repasse « à confirmer ». Chaque modification est tracée dans le journal.</Fine>
+      <Fine>{t('As long as an item exported and used by the timesheets to pass has no confirmed code, only the simulation is possible. A code changed without being checked goes back to “to confirm”. Each change is traced in the journal.')}</Fine>
     </Dialog>
   );
 }

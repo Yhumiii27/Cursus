@@ -9,6 +9,7 @@ import { api } from '../api.ts';
 import { useDomain } from '../state/derived.ts';
 import { useStore } from '../state/store.tsx';
 import { Btn, Fine, SectionLabel } from './ui.tsx';
+import { t } from '../i18n/langue.ts';
 
 /** `periodes` : périodes des lots et de ce qui attend un lot, la plus récente d'abord ; la période ouverte s'y ajoute. */
 export function VariablesPaie({ periodes }: { periodes: string[] }) {
@@ -23,7 +24,7 @@ export function VariablesPaie({ periodes }: { periodes: string[] }) {
     setBusy(true);
     try {
       await api.variablesPaie(periode);
-      notify(`Variables de paie ${/^[aeiou]/.test(periodeLabel(periode)) ? 'd’' : 'de '}${periodeLabel(periode)} exportées — export tracé dans le journal`);
+      notify(`${t('Payroll variables ')}${/^[aeiou]/.test(periodeLabel(periode)) ? t('of #elided') : t('of #before-consonant')}${periodeLabel(periode)}${t(' exported — export traced in the journal')}`);
     } catch (err) {
       notify((err as Error).message, true);
     } finally {
@@ -33,20 +34,16 @@ export function VariablesPaie({ periodes }: { periodes: string[] }) {
 
   return (
     <>
-      <SectionLabel>Variables de la période</SectionLabel>
+      <SectionLabel>{t('Variables of the period')}</SectionLabel>
       <div className="actions-end" style={{ justifyContent: 'flex-start', alignItems: 'center', flexWrap: 'wrap' }}>
-        <label htmlFor="variables-periode" className="text-muted" style={{ fontSize: 13 }}>Période de paie</label>
+        <label htmlFor="variables-periode" className="text-muted" style={{ fontSize: 13 }}>{t('Pay period')}</label>
         <select className="input" id="variables-periode" value={periode} onChange={e => setPeriode(e.target.value)} style={{ maxWidth: 220 }}>
           {liste.map(p => <option key={p} value={p}>{periodeLabel(p)}</option>)}
         </select>
-        <Btn small icon={<DownloadSimpleIcon size={14} />} disabled={busy} onClick={exporter}>Exporter (CSV)</Btn>
+        <Btn small icon={<DownloadSimpleIcon size={14} />} disabled={busy} onClick={exporter}>{t('Export (CSV)')}</Btn>
       </div>
       <Fine>
-        Matricule de paie, salarié, code Sage, libellé, quantité et détail (semaine, ou absence et ses dates, rappel d’une période close,
-        régularisation ; déplacement avec son pays et ses dates) : lignes des lots générés ou transmis de la période, puis ce qui attend encore un
-        lot. Un élément sans rubrique active (déplacements tant que leur réglage est décoché, solde de sortie, absence) y figure « À saisir dans
-        Sage » : absent du fichier, la paie le saisit à la main. La nature d’une absence n’y figure
-        jamais ; sa rubrique en dit la catégorie, d’où un export réservé à la paie. Chaque export est tracé dans le journal.
+        {t('Payroll number, employee, Sage code, label, quantity and detail (week, or absence and its dates, back-pay of a closed period, regularisation; trip with its country and its dates): lines of the batches generated or passed for the period, then what is still awaiting a batch. An item without an active payroll item (trips as long as their setting is unticked, departure balance, absence) appears there “To enter in Sage”: absent from the file, payroll enters it by hand. The nature of an absence never appears there; its item tells its category, hence an export reserved for payroll. Each export is traced in the journal.')}
       </Fine>
     </>
   );

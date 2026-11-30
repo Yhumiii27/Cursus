@@ -7,6 +7,7 @@ import { CancelButton, Dialog, Field, SubmitButton, useVerification } from '../c
 import { Fine } from '../components/ui.tsx';
 import { erreurMotif, MOTIF_MAX, parametres, type Confirmation } from '../state/confirmations.ts';
 import { useStore } from '../state/store.tsx';
+import { t } from '../i18n/langue.ts';
 
 export function ConfirmerDialog({ c }: { c: Confirmation }) {
   const { run, closeDialog, openDialog, setUi, horsLigne, notify } = useStore();
@@ -21,7 +22,7 @@ export function ConfirmerDialog({ c }: { c: Confirmation }) {
     setBusy(true);
     // lot 11 — pwa : action faite sur l'appareil seulement (saisie gardée hors ligne abandonnée), sans le serveur.
     const r: { ok: boolean; result?: unknown } = c.action ? await run(c.action, parametres(c, motif))
-      : c.local === 'abandonSaisie' ? await horsLigne.abandonner(String(c.payload.id)).then(() => ({ ok: true }), () => { notify('Saisie impossible à retirer de cet appareil : réessayez', true); return { ok: false }; })
+      : c.local === 'abandonSaisie' ? await horsLigne.abandonner(String(c.payload.id)).then(() => ({ ok: true }), () => { notify(t('Entry impossible to remove from this device: try again'), true); return { ok: false }; })
       : { ok: false };
     setBusy(false);
     if (!r.ok) return;

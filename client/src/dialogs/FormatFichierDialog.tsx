@@ -13,7 +13,9 @@ import type { ColonneFichierPaie, FormatFichierPaie } from '../../../shared/type
 import { CancelButton, Dialog, Field, SubmitButton, useVerification } from '../components/Dialog.tsx';
 import { Fine, Pre } from '../components/ui.tsx';
 import { useData, useStore } from '../state/store.tsx';
+import { t } from '../i18n/langue.ts';
 
+/** Lignes d'exemple de l'aperçu : contenu d'un fichier, libellés de rubriques en français comme ceux de shared/. */
 const EXEMPLE = {
   dossier: 'CURSUS-CHIMIE',
   lignes: [{ matricule: '004102', semaine: '2026-S41', periode: '2026-10', rubriques: { HN: 35, HS25: 2.5 } }],
@@ -55,53 +57,53 @@ export function FormatFichierDialog() {
   const facultative = (c: ColonneFichierPaie, oui: boolean) => maj({ colonnes: oui ? [...f.colonnes.filter(x => x !== c), c] : f.colonnes.filter(x => x !== c) });
 
   return (
-    <Dialog title="Format du fichier d’import" width={600} onSubmit={enregistrer} actions={<>
+    <Dialog title={t('Import file format')} width={600} onSubmit={enregistrer} actions={<>
       <CancelButton />
-      <SubmitButton busy={busy}>Enregistrer</SubmitButton>
+      <SubmitButton busy={busy}>{t('Save')}</SubmitButton>
     </>}>
       <div className="row-wrap" style={{ gap: 'var(--space-3)' }}>
-        <Field label="Séparateur de colonnes" htmlFor="ff-sep">
+        <Field label={t('Column separator')} htmlFor="ff-sep">
           <select className="input" id="ff-sep" value={f.separateur} onChange={e => maj({ separateur: e.target.value as FormatFichierPaie['separateur'] })}>
             {options(SEPARATEURS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </Field>
-        <Field label="Séparateur décimal" htmlFor="ff-dec" erreur={erreurDecimale}>
+        <Field label={t('Decimal separator')} htmlFor="ff-dec" erreur={erreurDecimale}>
           <select className="input" id="ff-dec" value={f.decimale} onChange={e => maj({ decimale: e.target.value as FormatFichierPaie['decimale'] })}>
             {options(DECIMALES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </Field>
-        <Field label="Période" htmlFor="ff-per">
+        <Field label={t('Period')} htmlFor="ff-per">
           <select className="input" id="ff-per" value={f.formatPeriode} onChange={e => maj({ formatPeriode: e.target.value as FormatFichierPaie['formatPeriode'] })}>
             {options(FORMATS_PERIODE).map(([k, l]) => <option key={k} value={k}>{k} ({l})</option>)}
           </select>
         </Field>
-        <Field label="Encodage" htmlFor="ff-enc">
+        <Field label={t('Encoding')} htmlFor="ff-enc">
           <select className="input" id="ff-enc" value={f.encodage} onChange={e => maj({ encodage: e.target.value as FormatFichierPaie['encodage'] })}>
             {options(ENCODAGES).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
           </select>
         </Field>
       </div>
-      <Field label="Colonnes facultatives">
+      <Field label={t('Optional columns')}>
         <div className="row-wrap" style={{ gap: 'var(--space-2) var(--space-4)' }}>
           {COLONNES_FACULTATIVES.map(c => (
             <label key={c} style={caseStyle}>
               <input type="checkbox" checked={f.colonnes.includes(c)} onChange={e => facultative(c, e.target.checked)} style={coche} />
-              <span>{COLONNES_FICHIER[c]}{c === 'dossier' ? ' (dossier de paie)' : ''}</span>
+              <span>{COLONNES_FICHIER[c]}{c === 'dossier' ? t(' (payroll file)') : ''}</span>
             </label>
           ))}
         </div>
       </Field>
       {dates && (
-        <Field label="Format des dates de période" htmlFor="ff-date">
+        <Field label={t('Format of the period dates')} htmlFor="ff-date">
           <select className="input" id="ff-date" value={f.formatDate} onChange={e => maj({ formatDate: e.target.value as FormatFichierPaie['formatDate'] })} style={{ width: 'auto' }}>
             {options(FORMATS_DATE).map(([k, l]) => <option key={k} value={k}>{k} ({l})</option>)}
           </select>
         </Field>
       )}
-      <Field label="Ordre des colonnes" erreur={erreurColonnes}>
+      <Field label={t('Order of the columns')} erreur={erreurColonnes}>
         <div className="row-wrap" style={{ gap: 'var(--space-2)' }}>
           {f.colonnes.map((c, i) => (
-            <select key={i} className="input" aria-label={`Colonne ${i + 1}`} value={c} onChange={e => colonne(i, e.target.value as ColonneFichierPaie)} style={{ width: 'auto' }}>
+            <select key={i} className="input" aria-label={`${t('Column ')}${i + 1}`} value={c} onChange={e => colonne(i, e.target.value as ColonneFichierPaie)} style={{ width: 'auto' }}>
               {f.colonnes.map(k => <option key={k} value={k}>{i + 1}. {COLONNES_FICHIER[k]}</option>)}
             </select>
           ))}
@@ -109,24 +111,24 @@ export function FormatFichierDialog() {
       </Field>
       <label style={caseStyle}>
         <input type="checkbox" checked={f.entete} onChange={e => maj({ entete: e.target.checked })} style={coche} />
-        <span>Première ligne d’en-tête (noms des colonnes)</span>
+        <span>{t('First header line (names of the columns)')}</span>
       </label>
       {/* Correction d'une feuille déjà transmise (t131) : écart, ou « annule et remplace » si l'import refuse le négatif. */}
       <label style={caseStyle}>
         <input type="checkbox" checked={f.negatifs !== false} onChange={e => maj({ negatifs: e.target.checked })} style={coche} />
-        <span>Quantités négatives acceptées par l’import (régularisation par écart)</span>
+        <span>{t('Negative quantities accepted by the import (regularisation by difference)')}</span>
       </label>
-      <Fine>{MODES_REGULARISATION[modeRegularisation(f)].aide} Ce choix s’applique aux prochains lots générés.</Fine>
+      <Fine>{MODES_REGULARISATION[modeRegularisation(f)].aide}{t(' This choice applies to the next batches generated.')}</Fine>
       {!erreur && <>
-        <Fine>Aperçu (deux lignes d’exemple) :</Fine>
+        <Fine>{t('Preview (two example lines):')}</Fine>
         {/* Lignes longues (libellés) : défilement dans l'aperçu, sans élargir le dialogue sur un petit écran. */}
         <div style={{ width: 0, minWidth: '100%' }}>
           <Pre maxHeight={120}>{fichierLot(EXEMPLE, f).replace(/\t/g, '→')}</Pre>
         </div>
       </>}
       <Fine>
-        Une ligne par salarié, période de paie et rubrique, quantités additionnées sur la période. Réglez le format sur le modèle d’import de votre Sage ; il s’applique aux prochains téléchargements, sans changer le contenu des lots.
-        {f.encodage === 'windows-1252' ? ' Windows-1252 : un caractère absent de ce jeu (rare : codes, nombres et libellés en français y figurent) devient « ? ».' : ' UTF-8 sans BOM : choisissez Windows-1252 (ANSI) si Sage affiche mal les accents des libellés.'}
+        {t('One line per employee, pay period and item, quantities added up over the period. Set the format on the import template of your Sage; it applies to the next downloads, without changing the content of the batches.')}
+        {f.encodage === 'windows-1252' ? t(' Windows-1252: a character missing from this set (rare: codes, numbers and labels in French are in it) becomes “?”.') : t(' UTF-8 without BOM: choose Windows-1252 (ANSI) if Sage shows the accents of the labels badly.')}
       </Fine>
     </Dialog>
   );

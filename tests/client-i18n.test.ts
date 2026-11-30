@@ -263,10 +263,31 @@ const ECRANS_MIGRES: { ecran: string; fichiers: string[] }[] = [
   },
   {
     // Partie 8. Situation, à faire, indicateurs, formations planifiées, certifications, habilitations, voyages, demandes, données
-    // personnelles, agenda Outlook, modules en ligne, appareils ; bloc « Mes astreintes » (son récapitulatif imprimé reste en
-    // français : components/AstreintesPortail.tsx est contrôlé à part).
+    // personnelles, agenda Outlook, modules en ligne, appareils ; partie 9 : bloc « Mes astreintes » et son récapitulatif imprimé.
     ecran: 'Mon espace', fichiers: ['client/src/pages/Portail.tsx', 'client/src/components/AgendaPortail.tsx', 'client/src/components/elearning/MesModules.tsx',
-      'client/src/components/MesAppareils.tsx', 'client/src/components/OrigineEntretien.tsx'],
+      'client/src/components/MesAppareils.tsx', 'client/src/components/OrigineEntretien.tsx', 'client/src/components/AstreintesPortail.tsx'],
+  },
+  {
+    // Partie 9. Panneaux de l'écran Temps hors de la grille : transmission à Sage Paie et lots de paie, variables de la période,
+    // rubriques, éléments à saisir dans Sage, salariés sans matricule de paie, suivi des feuilles, repos hebdomadaire à vérifier,
+    // durées du travail, astreintes, forfait annuel en heures ; leurs dialogues (libellés de shared/ en français : modes,
+    // statuts des lots, colonnes, séparateurs, états des clôtures).
+    ecran: 'Temps de travail (panneaux)', fichiers: ['client/src/components/LotsPaie.tsx', 'client/src/components/VariablesPaie.tsx',
+      'client/src/components/RubriquesPaie.tsx', 'client/src/components/ElementsLotPaie.tsx', 'client/src/components/MatriculesPaie.tsx',
+      'client/src/components/SuiviFeuilles.tsx', 'client/src/components/ReposAVerifier.tsx', 'client/src/components/AlertesDurees.tsx',
+      'client/src/components/Astreintes.tsx', 'client/src/components/astreintes-etat.ts', 'client/src/components/temps/RecapForfaitHeures.tsx',
+      'client/src/components/temps/forfait-heures-vue.ts', 'client/src/dialogs/AstreinteDialog.tsx', 'client/src/dialogs/InterventionAstreinteDialog.tsx',
+      'client/src/dialogs/LotImportDialog.tsx', 'client/src/dialogs/RubriqueDialog.tsx', 'client/src/dialogs/RouvrirFeuilleDialog.tsx',
+      'client/src/dialogs/FormatFichierDialog.tsx', 'client/src/dialogs/ClotureForfaitHeuresDialog.tsx'],
+  },
+  {
+    // Partie 9. Composants isolés : bandeaux de l'application mobile, erreurs de rendu, reconnexion, déconnexion avec des saisies
+    // gardées, évaluation d'une formation, lignes déclarées au Passeport de prévention, suppléant d'une délégation, libellés des
+    // saisies gardées hors ligne ; documents imprimés (postes à risques, passeport formation, solde de sortie).
+    ecran: 'Composants isolés et documents imprimés', fichiers: ['client/src/components/BandeauHorsLigne.tsx', 'client/src/components/ErreurRendu.tsx',
+      'client/src/layout/Reconnexion.tsx', 'client/src/dialogs/DeconnexionDialog.tsx', 'client/src/dialogs/EvaluationDialog.tsx',
+      'client/src/dialogs/PasseportDeclarerDialog.tsx', 'client/src/state/delegation-saisie.ts', 'client/src/pwa/saisie-hors-ligne.ts',
+      'client/src/postes-risques.ts', 'client/src/passeport.ts', 'client/src/solde-sortie.ts'],
   },
 ];
 
@@ -280,6 +301,8 @@ const FICHIERS_MIGRES = [
   // Toutes les confirmations (dialogs/ConfirmerDialog.tsx), 27 novembre 2026 : celles que les écrans migrés n'emportent pas.
   ...['', '-annulations', '-astreintes', '-declarations', '-entites', '-forfait-heures', '-objectifs', '-opco', '-organismes', '-referentiels']
     .map(s => `client/src/state/confirmations${s}.ts`),
+  // Partie 9 : notifications de la coque et de la file hors ligne (leurs messages d'erreur, comme ceux du serveur, restent en français).
+  'client/src/state/store.tsx', 'client/src/pwa/pilote.ts', 'client/src/dialogs/ConfirmerDialog.tsx',
 ];
 
 /** Chaînes sources d'un fichier : arguments littéraux de t(), libellés du menu et des options, textes de la connexion. */
@@ -477,7 +500,7 @@ test('partie 8 (Référentiels, Paramètres, Mon espace, planning d’équipe, c
     assert.ok(trouvees.length > 0, `${f} : table relevée`);
     sources.push(...trouvees);
   }
-  // « Mes astreintes » (son récapitulatif imprimé reste en français) : chaque t() du bloc du portail.
+  // « Mes astreintes » : chaque t() du bloc du portail (et, depuis la partie 9, de son récapitulatif imprimé).
   for (const m of lire('client/src/components/AstreintesPortail.tsx').matchAll(/\bt\('((?:[^'\\]|\\.)*)'\)/g)) sources.push(m[1]);
   for (const l of sources) assert.ok(MEMES_EN_FRANCAIS.includes(l) || enFrancais(l) !== sansContexte(l), l);
   assert.deepEqual([t(FIN_CARRIERE[1]), libelleSection('fincarriere', FIN_CARRIERE[1]), libelleSection('objectifs', 'Objectifs de l’année à venir'), whoLabel('mgr')],
@@ -488,4 +511,44 @@ test('partie 8 (Référentiels, Paramètres, Mon espace, planning d’équipe, c
   choisirLangue('en');
   assert.deepEqual([t(FIN_CARRIERE[1]), whoLabel('sal'), t(QUALIOPI_COURT.echu), tn(2, 'archived#masc', 'archived#masc-plural'), t(' h#hours')],
     ['End of career: job retention, desired adjustments', 'Employee', 'Expired', '2 archived', ' h']);
+});
+
+test('partie 9 (panneaux de Temps, astreintes, forfait annuel en heures, composants isolés, documents imprimés) : tables de libellés et phrase française d’avant', async () => {
+  const { ETAT_ASTREINTE } = await import('../client/src/components/astreintes-etat.ts');
+  const V = await import('../client/src/components/temps/forfait-heures-vue.ts');
+  const { titreRecapitulatif, compensationTexte } = await import('../client/src/components/AstreintesPortail.tsx');
+  const { libelleSaisie } = await import('../client/src/pwa/saisie-hors-ligne.ts');
+  const { mesureFigee } = await import('../client/src/passeport.ts');
+  const sources: string[] = [...Object.values(ETAT_ASTREINTE).map(x => x.label), ...Object.values(V.MOTIF_FIN_LABEL)];
+  // Tables non exportées, rendues par t() au rendu.
+  const tables: [string, RegExp][] = [
+    ['client/src/components/AlertesDurees.tsx', /(?:moyenne|requalification|contingent): '([^']+)'/g],
+    ['client/src/components/RubriquesPaie.tsx', /(?:h|j|nombre|eur): '([^']+)'/g],
+    ['client/src/dialogs/RubriqueDialog.tsx', /(?:h|j|nombre|eur): '([^']+)'/g],
+    ['client/src/components/Astreintes.tsx', /\['(?:semaine|avenir|passees|annulees)', '([^']+)'\]/g],
+    ['client/src/dialogs/RouvrirFeuilleDialog.tsx', /(?:label|aide): '([^']+)'/g],
+    ['client/src/components/ErreurRendu.tsx', /const TEXTE = '([^']+)'/g],
+    ['client/src/dialogs/EvaluationDialog.tsx', /const ECHELLE = '([^']+)'/g],
+  ];
+  for (const [f, re] of tables) {
+    const trouvees = [...lire(f).matchAll(re)].map(m => m[1]);
+    assert.ok(trouvees.length > 0, `${f} : table relevée`);
+    sources.push(...trouvees);
+  }
+  for (const l of sources) assert.ok(MEMES_EN_FRANCAIS.includes(l) || enFrancais(l) !== sansContexte(l), l);
+  assert.deepEqual(Object.values(ETAT_ASTREINTE).map(x => t(x.label)), ['À venir', 'En cours', 'Terminée', 'Annulée']);
+  assert.equal(V.periodeTexte({ debut: '2027-01-01', fin: '2027-12-31' }), 'année 2027');
+  assert.equal(V.plageTexte({ debut: '2027-06-01', fin: '2028-05-31', motifFin: 'sortie' }), 'du 1 juin 2027 au 31 mai 2028 · sortie du salarié');
+  assert.equal(V.heuresDuesTexte({ hfa25: 0, hfa50: 0, hca10: 0, hca25: 0, nonRealise: 0 }), 'aucune heure à payer');
+  assert.equal(titreRecapitulatif('2026-09', Number.MAX_SAFE_INTEGER), 'Récapitulatif des astreintes — septembre 2026');
+  assert.equal(compensationTexte({ astreinteCompensation: 'repos' }), 'En repos : durée fixée par l’accord sur les astreintes');
+  assert.equal(libelleSaisie('temps.addLine', { week: '2026-10-12', projet: 'K-2620' }), 'Ligne K-2620 ajoutée · semaine du 12 oct. 2026');
+  assert.equal(mesureFigee({ mesure: 'suspension', mesureDate: '2025-03-03' }), 'Suspendue le 3 mars 2025');
+  assert.deepEqual([tn(2, 'on-call period', 'on-call periods'), tn(1, 'range', 'ranges'), tn(3, 'item#element', 'items#element'), tn(2, 'entry awaiting sending', 'entries awaiting sending')],
+    ['2 astreintes', '1 plage', '3 éléments', '2 saisies en attente d’envoi']);
+  assert.equal(`${t('Trips ')}${t('of #elided')}octobre 2026${t(': ')}${tn(2, 'employee#salarie', 'employees#salarie')}`, 'Déplacements d’octobre 2026 : 2 salariés');
+  choisirLangue('en');
+  assert.deepEqual([t(ETAT_ASTREINTE.terminee.label), t(V.MOTIF_FIN_LABEL.avenant), V.periodeTexte({ debut: '2027-01-01', fin: '2027-12-31' }), titreRecapitulatif('2026-09', Number.MAX_SAFE_INTEGER)],
+    ['Completed', 'amendment (end of the package)', 'year 2027', 'On-call summary — septembre 2026']);
+  assert.deepEqual([tn(1, 'on-call period', 'on-call periods'), t('Timesheets#col'), t('Mark as passed#masc'), t('On-call#title')], ['1 on-call period', 'Timesheets', 'Mark as passed', 'On-call']);
 });

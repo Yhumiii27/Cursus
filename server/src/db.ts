@@ -818,6 +818,19 @@ export const TABLES = {
       objet: 'text', statut: 'text', creeLe: 'text', empId: 'int', decideLe: 'text', decidePar: 'text', valideeLe: 'text', motif: 'text', majLe: 'text',
     },
   },
+  // Tâches et approbations publiées pour toute la suite (Norma 2.4, contrat norma/contrats/taches-v1.md) : projection
+  // recalculée par server/src/taches-publiees.ts (règles de shared/rules/taches-publiees.ts), une ligne par tâche et par
+  // compte destinataire (`cle` = « <tacheId>|<compteId> »), lue par la requête de référence de `cursus.pub_taches`
+  // (server/src/publications.ts) ; jamais lue par l'instantané (TABLES_SANS_REVISION). Titres neutres. Migration PostgreSQL
+  // 0036_taches_publiees, SQLite d'après TABLES.
+  tachesPubliees: {
+    pk: 'cle',
+    cols: {
+      cle: 'text', tacheId: 'text', compteId: 'int', personneId: 'text', pourLeCompteDe: 'text', nature: 'text', type: 'text', typeLibelle: 'text',
+      typeLibelleEn: 'text', objetRef: 'text', titre: 'text', etat: 'text', resultat: 'text', echeance: 'text', priorite: 'text', actions: 'json',
+      decisionADistance: 'bool', sensible: 'bool', projet: 'text', site: 'text', filiale: 'text', lien: 'text', version: 'text', creeLe: 'text', majLe: 'text',
+    },
+  },
 } satisfies Record<string, TableDef>;
 
 export type TableName = keyof typeof TABLES;
@@ -918,6 +931,8 @@ export const TABLES_SANS_REVISION: ReadonlySet<TableName> = new Set<TableName>([
   'idempotence', 'abonnementsPush', 'envoisPush',
   // lot 11 — notes de frais : sceaux des justificatifs (chaîne d'empreintes), jamais lus par l'instantané.
   'sceauxPieces',
+  // Norma 2.4 — tâches publiées : projection lue par la seule publication pub_taches (server/src/taches-publiees.ts).
+  'tachesPubliees',
   // lot 12 — C1 (forfait annuel en heures)
   // lot 12 — C2 (notes de frais : activation)
   // lot 12 — C3 (entretiens suivis et 360°)

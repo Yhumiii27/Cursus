@@ -162,6 +162,13 @@ celles déjà gardées en local à l'ouverture du versement (réglage interne `p
 propriétaire. La reprise des pièces locales est une étape d'exploitation : jamais lancée sur des données réelles sans le
 propriétaire.
 
+## Tâches publiées pour la suite (Norma 2.4, 3 décembre 2026)
+
+Projection `tachesPubliees` (migration `0036_taches_publiees`) réécrite par `server/src/taches-publiees.ts` d'après les règles
+de `shared/rules/taches-publiees.ts` (dans la transaction des actions de `changeTaches`, et tous les quarts d'heure) ;
+requête de référence de `cursus.pub_taches` dans `server/src/publications.ts`, appliquée par Matrix
+(`docs/demandes/matrix-taches.md`) ; titres neutres, jamais une donnée de santé ni la nature d'une absence.
+
 ## Connexion par Clavis (24 novembre 2026)
 
 Décision du propriétaire : une seule base pour tous les outils. Avec `CURSUS_OIDC_EMETTEUR` (adresse de Clavis) la

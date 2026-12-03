@@ -76,6 +76,11 @@ Cursus redémarre sans erreur, `droits.verifier()` ne signale aucune erreur.
 | `pub_journal` (D18) | `0002_partage.sql` | `matrix_app` (`matrix.journal_unifie`) | Conforme |
 | `pub_absences` (CU-1, demande de Crucible) | `0004_pub_absences.sql` | `crucible_app`, `matrix_app` | Conforme (droit à poser par Matrix, demande CU-1) |
 
+Norma 2.4 (3 décembre 2026) : `cursus.pub_taches` (contrat commun `norma/contrats/taches-v1.md`), tâches et approbations
+ouvertes de Cursus, lue par `matrix_app` pour `matrix.pub_taches` ; table `taches_publiees` (migration `0036_taches_publiees`),
+requête de référence `server/src/publications.ts` ; vue et lien à appliquer par Matrix (`docs/demandes/matrix-taches.md`,
+à valider). Aucun titre ne porte de donnée de santé ni la nature d'une absence.
+
 La copie qualifiée `infra/postgres-partage/20-cursus.sql` (et le `partage/20-cursus.sql` de Matrix) n'est plus jouée une
 fois les vues reprises par Matrix (M-18) ; elle ne sert plus qu'au rejeu d'essai du socle. Toute évolution d'une vue se
 demande à Matrix comme une publication. Les vues de

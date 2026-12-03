@@ -26,6 +26,7 @@ import { transportKeystone } from './integrations/keystone/keystone.ts';
 import { suivreVerdictsChaqueJour } from './integrations/keystone/keystone-verdicts.ts';
 import { declarerBase } from './integrations/matrix/matrix.ts';
 import { planifierEmails } from './notifications.ts';
+import { planifierTaches } from './taches-publiees.ts';
 import { controlerDemarrage } from './pre-vol.ts';
 import { protegerBase, retirerSecretStocke } from './protection.ts';
 import { dossierSauvegardes, poserVerrou } from './sauvegarde.ts';
@@ -200,5 +201,7 @@ arret.ecouter(app, PORT, HOST, async () => {
   arret.attendre(envoiPushEnCours);
   // E-mails planifiés : récapitulatif quotidien des notifications, relevés d'heures des intérimaires (server/src/notifications.ts).
   arret.tache(await planifierEmails(db));
+  // Tâches et approbations publiées pour la suite (Norma 2.4, server/src/taches-publiees.ts) : au démarrage puis tous les quarts d'heure.
+  arret.tache(await planifierTaches(db));
   log.info(`Cursus — API sur http://${hoteAffiche(HOST)}:${PORT}${existsSync(dist) ? ' (application servie)' : ''}${DEMO ? ' · mode démonstration' : ''}`);
 });

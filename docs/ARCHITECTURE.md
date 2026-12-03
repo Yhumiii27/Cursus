@@ -6227,3 +6227,37 @@ publié ne se voyaient plus. Ni table, ni colonne, ni action, ni migration : tou
   - Rappel : CU-142 voulait des contrôles légaux en alerte, jamais en blocage. C'est le cas du repos et des durées ; une
     habilitation qui manque déjà bloque la publication, d'après la réponse de l'entreprise du 1er novembre 2026 (C5), et
     ce choix est gardé.
+
+## Norma 2.4 : tâches et approbations publiées pour la suite (`cursus.pub_taches`, 3 décembre 2026)
+
+Décision du propriétaire du 27 novembre 2026 (TA-1 à TA-16, contrat `norma/contrats/taches-v1.md`) : chaque outil publie ses
+tâches et approbations ouvertes dans `<outil>.pub_taches`, que Matrix réunit dans `matrix.pub_taches` pour « Mes tâches »
+et « Mes approbations » de toute la suite. Phase 1 : publication et lien profond ; aucune décision depuis un autre outil
+(`decision_a_distance` toujours faux, pas encore d'API `/api/v1/taches/…`).
+
+- **Règles** (`shared/rules/taches-publiees.ts`, `tachesOuvertes`) : aucune règle de routage nouvelle, celles de Cursus
+  reprises telles quelles — valideurs d'un salarié et délégations (`valideursDe`), service RH à défaut (comptes dont le
+  profil porte le droit `rh`, `formations` ou `compta`, jamais la personne concernée), ce qui attend le salarié
+  (`aFaireCollaborateur`). Types publiés (`TYPES_TACHES`) : demande d'absence (`absence`, approbation, sensible), absence
+  signalée à qualifier (`absence_signalee`, sensible), feuille de temps à valider (`feuille`), à soumettre ou à reprendre,
+  note de frais à valider (`frais_validation`), à contrôler (`frais_controle`, sensible pour une note de frais médicaux), à
+  corriger, demande de formation, d'habilitation, document déclaré (sensible), entretien à mener, compte rendu à signer,
+  avis 360° à donner (jamais le nom de l'évalué), évaluation de formation. Titres neutres : le nom de la personne de
+  l'annuaire, jamais la nature d'une absence, un motif, un montant, une note ou une donnée de santé. Une tâche
+  `sensible` n'est affichée hors de Cursus que sous son libellé de type.
+- **Projection** (table `tachesPubliees`, `taches_publiees` en PostgreSQL, migration `0036_taches_publiees` : formats du
+  contrat en CHECK ; dans `TABLES_SANS_REVISION`, jamais lue par l'instantané) : une ligne par tâche et par compte
+  destinataire (`cle` = « `tacheId`|`compteId` »), `personneId` = `comptes.oid` quand c'est un uuid (personne de Clavis,
+  posée à la connexion par Clavis), `pourLeCompteDe` = le manager remplacé quand le destinataire est son suppléant.
+  Réécrite par `projeterTaches` (`server/src/taches-publiees.ts`) dans la transaction des actions qui peuvent ouvrir,
+  fermer ou réaffecter une tâche (`changeTaches` : absences, temps, frais, demandes, entretiens, 360°, évaluations,
+  équipes et délégations, fiches, comptes, paramètres, reprises ; jeu dérivé par `jeuApres`) et par `planifierTaches`
+  (`server/src/index.ts`) au démarrage puis tous les quarts d'heure. Une tâche qui n'est plus ouverte pour personne passe
+  à « faite » (résultat d'une approbation : approuvée ou refusée, `issueTache`) ou « annulée », puis sort de la table après
+  30 jours ; passée à un autre destinataire, elle disparaît pour l'ancien. Lien profond : `CURSUS_PUBLIC_URL` + écran
+  (`/absences`, `/temps?salarie=…&semaine=…`, `/frais?onglet=a-valider&note=…`, `/dashboard`, `/entretiens`, `/avis`,
+  `/portail`).
+- **Publication** (`server/src/publications.ts`, `pubTaches`) : requête de référence de `cursus.pub_taches`, colonnes du
+  contrat dans l'ordre, lignes des seuls destinataires connus de Clavis. Aucune migration ne crée la vue (M-18) : Matrix
+  l'applique (demande `docs/demandes/matrix-taches.md`). Test de contrat `tests/taches-publiees.test.ts` : colonnes et types
+  sur PostgreSQL, `rowProblems` des règles communes de Norma, formats refusés par la base, titres neutres.

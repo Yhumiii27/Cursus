@@ -54,6 +54,7 @@ import { journaliserAction, lireFiltre, preparerTrace, routesJournal, tracerRefu
 import { emailMode } from './integrations/microsoft/email.ts';
 import { KEYSTONE_MODE } from './integrations/keystone/keystone.ts';
 import { suivreVerdicts } from './integrations/keystone/keystone-verdicts.ts';
+import { changeTaches, projeterTaches } from './taches-publiees.ts';
 import { keystoneRoutes } from './integrations/keystone/keystone-routes.ts';
 import { cheminJournal, journalRequetes, log } from './logs.ts';
 import { recapitulatifEnAttente } from './notifications.ts';
@@ -185,6 +186,9 @@ export function createApp(db: Db, options: OptionsApp = {}): Express {
       // Verdicts transmis à Keystone : un changement est mis en file avec l'action, dans la même transaction ; jeu des
       // verdicts dérivé du jeu de l'action et du delta de ses écritures (lot 9), sans relire toute la base.
       if (changeVerdicts(name)) await suivreVerdicts(db, { depart });
+      // Tâches publiées pour la suite (Norma 2.4) : projection réécrite dans la même transaction quand l'action peut ouvrir,
+      // fermer ou réaffecter une tâche (server/src/taches-publiees.ts).
+      if (changeTaches(name)) await projeterTaches(db, { depart });
       // Réponse gardée dans la même transaction (lot 11) : une action annulée ne garde rien.
       if (envoi) await garderReponse(db, envoi, { resultat: o.result });
       return o;

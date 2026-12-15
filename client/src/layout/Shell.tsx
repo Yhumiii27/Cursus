@@ -21,7 +21,7 @@ import { evaluationsAFaireManager } from '../../../shared/rules/evaluation-forma
 import type { Dataset, PerimetreDelegation, Role } from '../../../shared/types.ts';
 import { Avatar } from '../components/ui.tsx';
 import { domaineDe } from '../state/derived.ts';
-import { useStore, type Toast as StoreToast, type View } from '../state/store.tsx';
+import { allowedView, useStore, type Toast as StoreToast, type View } from '../state/store.tsx';
 import { ID_CONTENU, useNavigationAnnoncee } from './navigation.ts';
 import { Reconnexion } from './Reconnexion.tsx';
 import { RechercheGlobale } from './RechercheGlobale.tsx';
@@ -38,6 +38,9 @@ import { ToolLogo } from '../../../norma/charte/ds/ToolLogo.tsx';
 // Norma § 2 et § 7 (CU-N01) : chaînes sources anglaises traduites.
 import { t, useLangue } from '../i18n/langue.ts';
 import { ongletsDe } from './onglets.ts';
+// Norma 2.4 — tronc commun des menus (Accueil, Mes tâches, Mes approbations, Mes temps, Mes absences) : layout/tronc.ts.
+import { sansReprises, tronc } from './tronc.ts';
+import { comptesTaches, useTaches } from '../state/taches.ts';
 // lot 12 — C5 (planning d'équipe)
 import { planifieLuiMeme } from '../components/planning/planning-vue.ts';
 // lot 12 — C3 (entretiens suivis et 360°)
@@ -185,6 +188,8 @@ function pageAffichee(groups: NavGroup[], view: View, connecte: boolean): [strin
   if (view === 'miseEnService') return [t('Administration'), t('Commissioning')];
   const g = groups.find(([, items]) => items.some(i => i.view === view));
   const page = g?.[1].find(i => i.view === view);
+  // Tronc commun (groupe sans nom, layout/tronc.ts) : page sans section.
+  if (g && page && !g[0]) return ['Cursus', t(page.label)];
   return g && page ? [t(g[0]), t(page.label)] : ['Cursus', connecte ? 'Cursus' : t('Sign-in')];
 }
 
@@ -300,7 +305,7 @@ function Sidebar({ groups, tiroir }: { groups: NavGroup[]; tiroir: Tiroir }) {
   const ouvert = tiroir.ouvert;
   // Pages de la recherche ⌘K : celles du menu de l'espace, puis Confidentialité et Aide.
   const pages = useMemo(() => [
-    ...groups.flatMap(([g, items]) => items.map(i => ({ view: i.view, label: t(i.label), section: t(g), icon: i.icon, badge: i.badge }))),
+    ...groups.flatMap(([g, items]) => items.map(i => ({ view: i.view, label: t(i.label), section: g ? t(g) : 'Cursus', icon: i.icon, badge: i.badge }))),
     ...(data ? [{ view: 'confidentialite' as View, label: t('Privacy'), section: 'Cursus', icon: LockSimpleIcon }, { view: 'aide' as View, label: t('Help'), section: 'Cursus', icon: LifebuoyIcon }] : []),
   ], [groups, data]);
   return (
@@ -319,8 +324,14 @@ function Sidebar({ groups, tiroir }: { groups: NavGroup[]; tiroir: Tiroir }) {
         </div>
         {data && (
           <RecherchePages pages={pages} choisir={choisir}>
+            {/* Tronc commun des menus (Norma 2.4, COQUE.md § 2 bis), juste sous la recherche de pages. */}
+            <nav className="coque-nav coque-base-nav" aria-label={t('Common menu')}>
+              {groups.filter(([label]) => !label).flatMap(([, items]) => items).map(it => (
+                <Entree key={it.view} {...it} label={t(it.label)} actif={view === it.view} choisir={choisir} />
+              ))}
+            </nav>
             <nav aria-label={t('Main navigation')} className="coque-nav-sections">
-              {groups.map(([label, items]) => {
+              {groups.filter(([label]) => !!label).map(([label, items]) => {
                 const courante = items.some(i => i.view === view);
                 // La section de la page affichée reste ouverte.
                 const ouverte = courante || !replies.has(label);
@@ -456,7 +467,15 @@ export function Shell({ children }: { children: ReactNode }) {
   // Langue affichée : la coque et les pages sont rendues de nouveau quand elle change (sélecteur FR / EN).
   useLangue();
   const role = session?.role ?? 'rh';
-  const groups = useMemo(() => navGroups(data, role), [data, role]);
+  // Tronc commun des menus (Norma 2.4, layout/tronc.ts) : groupe sans nom en tête, les vues reprises quittent leur section ;
+  // pastilles des tâches et approbations de toute la suite (state/taches.ts).
+  const taches = useTaches(session?.user ? data : null);
+  const groups = useMemo((): NavGroup[] => {
+    if (!data) return [];
+    const { groupes, comptes } = sansReprises(navGroups(data, role));
+    const accueil = allowedView(role, '', role === 'rh' ? data.settings.vueInitiale : undefined, data.user.profilRh);
+    return [['', tronc({ accueil, vues: vuesDe(role, data.user.profilRh), comptes: { ...comptes, ...comptesTaches(taches) } })], ...groupes];
+  }, [data, role, taches]);
   const tiroir = useTiroir();
   const coque = useCoque(groups);
   // Page affichée (null pendant le chargement) : titre de l'onglet, focus sur son titre quand elle change.

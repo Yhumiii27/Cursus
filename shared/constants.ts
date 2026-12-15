@@ -653,6 +653,11 @@ export const ALLOWED_VIEWS = {
  * et aide par rôle (shared/aide.ts).
  */
 export const VUES_COMMUNES = ['confidentialite', 'aide'] as const;
+/**
+ * Tronc commun des menus (Norma 2.4, norma/charte/COQUE.md § 2 bis) : « Mes tâches » et « Mes approbations », ouvertes dans
+ * tous les espaces une fois connecté (toutes les tâches de la personne dans toute la suite, client/src/pages/MesTaches.tsx).
+ */
+export const VUES_TRONC = ['taches', 'approbations'] as const;
 
 // — Comptes et droits —
 /**

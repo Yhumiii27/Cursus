@@ -92,6 +92,8 @@ const ECRANS_MIGRES: { ecran: string; fichiers: string[] }[] = [
       'client/src/components/PieceJointe.tsx', 'client/src/components/controles.ts'],
   },
   { ecran: 'Confidentialité', fichiers: ['client/src/pages/Confidentialite.tsx'] },
+  // Norma 2.4 — tronc commun des menus : Mes tâches, Mes approbations, encart « À traiter » de l'accueil.
+  { ecran: 'Mes tâches', fichiers: ['client/src/pages/MesTaches.tsx', 'client/src/components/ATraiter.tsx', 'client/src/layout/tronc.ts'] },
   { ecran: 'Expositions (C2P)', fichiers: ['client/src/pages/Prevention.tsx'] },
   {
     // Sessions, renouvellements, listes d'attente, e-learning, passeport de prévention, évaluations ; dialogues de session

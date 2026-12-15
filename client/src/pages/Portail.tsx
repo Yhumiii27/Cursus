@@ -15,6 +15,7 @@ import { auteurDemande, demandeRetirable } from '../../../shared/rules/correctio
 import type { ModeNotification } from '../../../shared/types.ts';
 import { retraitDemande } from '../state/confirmations-corrections.ts';
 import { EnTetePage } from '../layout/Coque.tsx';
+import { ATraiter } from '../components/ATraiter.tsx';
 import { Bar, Btn, Chips, Empty, Fine, Kpi, Kpis, NoteAccent, Page, Panel, Seg, Tag } from '../components/ui.tsx';
 import { ContactUrgencePanel } from '../components/ContactUrgence.tsx';
 import { AgendaPortail } from '../components/AgendaPortail.tsx';
@@ -107,6 +108,8 @@ export function Portail() {
 
       {/* lot 12 — C6 (badgeage virtuel) : bouton « Pointer », pour un salarié d'une population badgée, le module activé. */}
       <BoutonPointer />
+      {/* Norma 2.4 — tâches et approbations ouvertes de toute la suite, vers « Mes tâches ». */}
+      <ATraiter />
 
       {nAFaire > 0 && (
         <Panel highlight title={t('To do')} aside={tn(nAFaire, 'action expected', 'actions expected')} style={{ gap: 'var(--space-2)' }}>

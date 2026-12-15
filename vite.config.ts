@@ -48,9 +48,19 @@ export function swCursus(source = new URL('./client/public/sw.js', import.meta.u
   };
 }
 
+/**
+ * Noms des outils en Next.js importés par les composants de la charte repris tels quels (Norma 2.4 : « Mes tâches »,
+ * « Mes approbations ») : leur traduction et `next/link` (aussi dans tsconfig.json et tests/outils/rendu.ts).
+ */
+export const ALIAS_CHARTE: Record<string, string> = {
+  '@/i18n/client': new URL('./client/src/i18n/charte.ts', import.meta.url).pathname,
+  'next/link': new URL('./client/src/charte/lien.tsx', import.meta.url).pathname,
+};
+
 export default defineConfig({
   root: 'client',
   plugins: [react(), swCursus()],
+  resolve: { alias: ALIAS_CHARTE },
   server: {
     port: 5173,
     // Nom d'hôte de la page transmis tel quel (comme le reverse proxy de production) : l'API refuse une requête qui

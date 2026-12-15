@@ -169,6 +169,14 @@ de `shared/rules/taches-publiees.ts` (dans la transaction des actions de `change
 requête de référence de `cursus.pub_taches` dans `server/src/publications.ts`, appliquée par Matrix
 (`docs/demandes/matrix-taches.md`) ; titres neutres, jamais une donnée de santé ni la nature d'une absence.
 
+Tronc commun des menus (Norma 2.4, `COQUE.md` § 2 bis) : bloc sans titre sous la recherche ⌘K (`client/src/layout/tronc.ts`,
+`baseNav` de la charte : Accueil, Mes tâches `/taches`, Mes approbations `/approbations`, Mes temps, Mes absences ; ces
+écrans quittent leur section, `sansReprises`) ; pages `pages/MesTaches.tsx` et encart « À traiter » (`components/ATraiter.tsx`)
+avec les composants `MyTasks` / `MyApprovals` de la charte, rendus par Vite grâce aux alias `@/i18n/client`
+(`i18n/charte.ts` : français de Norma `TACHES_FR` d'abord) et `next/link` (`charte/lien.tsx`). Données : `GET /api/taches`
+(`server/src/mes-taches.ts`) = tâches de Cursus + `matrix.pub_taches` (`server/src/integrations/matrix/taches.ts`,
+`CURSUS_SUITE_TASKS` off | simulation | views) ; décision seulement dans l'outil propriétaire (phase 1).
+
 ## Connexion par Clavis (24 novembre 2026)
 
 Décision du propriétaire : une seule base pour tous les outils. Avec `CURSUS_OIDC_EMETTEUR` (adresse de Clavis) la

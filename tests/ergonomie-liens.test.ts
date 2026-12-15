@@ -44,6 +44,7 @@ const UI: UiState = {
   orgSel: null, orgFiltre: 'tous', formOnglet: 'sessions', elFiltre: 'ouvertes',
   // lot 12 — C5 (planning d'équipe)
   planEquipe: null,
+  tachesVue: 'liste', tachesPortee: 'suite',
   // lot 12 — C6 (badgeage virtuel)
 };
 

@@ -4,6 +4,18 @@
 export const FR: Record<string, string> = {
   // Coque : menu (groupes et entrées), en-tête, barre latérale, notifications.
   'My space': 'Mon espace',
+  // Norma 2.4 — tronc commun des menus, Mes tâches, Mes approbations (layout/tronc.ts, pages/MesTaches.tsx ; le français
+  // des composants de la charte vient de norma/charte/ds/taches-fr.ts, i18n/charte.ts).
+  'Common menu': 'Menu commun',
+  'My tasks': 'Mes tâches',
+  'My approvals': 'Mes approbations',
+  'My time': 'Mes temps',
+  'My leave': 'Mes absences',
+  'Scope': 'Portée',
+  'Whole suite': 'Toute la suite',
+  'This tool': 'Cet outil',
+  'Tasks of the other tools simulated (demonstration data set)': 'Tâches des autres outils simulées (jeu de démonstration)',
+  'All my tasks': 'Toutes mes tâches',
   'Time & absences': 'Temps & absences',
   'Steering': 'Pilotage',
   'Dashboard': 'Tableau de bord',

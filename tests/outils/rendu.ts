@@ -18,9 +18,24 @@ if (!('happyDOM' in globalThis)) GlobalRegistrator.register({ url: 'http://local
 // Rendus enveloppés dans act() par Testing Library : React le vérifie avec ce drapeau.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
+const ALIAS: Record<string, string> = {
+  '@/i18n/client': new URL('../../client/src/i18n/charte.ts', import.meta.url).href,
+  'next/link': new URL('../../client/src/charte/lien.tsx', import.meta.url).href,
+};
+
 registerHooks({
   resolve(specifier, context, nextResolve) {
+    // Composants de la charte repris tels quels (Norma 2.4) : modules CSS (nom de classe = nom de la clé), traduction et
+    // `next/link` résolus comme par Vite (ALIAS_CHARTE de vite.config.ts).
+    if (specifier.endsWith('.module.css')) return { url: `data:text/javascript,${encodeURIComponent('export default new Proxy({}, { get: (_, k) => String(k) });')}`, shortCircuit: true };
+    if (Object.hasOwn(ALIAS, specifier)) return { url: ALIAS[specifier], shortCircuit: true };
     if (specifier.endsWith('.css')) return { url: 'data:text/javascript,', shortCircuit: true };
+    // Imports sans extension des composants de la charte (écrits pour Next.js) : .tsx, puis .ts.
+    if (specifier.startsWith('./') && !/\.\w+$/.test(specifier) && context.parentURL?.includes('/norma/charte/ds/')) {
+      for (const ext of ['.tsx', '.ts']) {
+        try { return nextResolve(specifier + ext, context); } catch { /* extension suivante */ }
+      }
+    }
     return nextResolve(specifier, context);
   },
   load(url, context, nextLoad) {

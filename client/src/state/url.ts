@@ -185,6 +185,12 @@ export const PARAMS_URL: Partial<Record<View, Param[]>> = {
       historique: 'historique' }),
     identifiant('fraisNote', 'note', d => d.notesFrais ?? []),
   ],
+  // Norma 2.4 — Mes tâches (COQUE.md § 2 bis.4) : vue (`?vue=liste|kanban|calendrier`, liste par défaut) et portée
+  // (`?portee=outil` : Cursus seul).
+  taches: [
+    choix('tachesVue', 'vue', 'liste', { kanban: 'kanban', calendrier: 'calendrier' }),
+    choix('tachesPortee', 'portee', 'suite', { outil: 'outil' }),
+  ],
 };
 
 /**

@@ -1,5 +1,5 @@
 // Barre d'onglets de l'application installée (lot 11, chantier C2, t196) : en mode standalone sur écran étroit, les
-// premières entrées du menu de l'espace (collaborateur : Accueil, Mes entretiens, Mes heures, Mes absences) restent sous
+// premières entrées du menu de l'espace (collaborateur : Accueil, Mes tâches, Mes temps, Mes absences, depuis le tronc commun de Norma 2.4) restent sous
 // le pouce, avec leurs pastilles, et « Menu » ouvre le tiroir pour le reste. Montrée par app.css seulement sous
 // html.standalone (pwa/enregistrement.ts) et à 1024 px et moins ; marges de sécurité de l'écran (env(safe-area-inset-bottom)).
 import { ListIcon } from '@phosphor-icons/react';

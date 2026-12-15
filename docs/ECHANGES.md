@@ -80,6 +80,10 @@ Norma 2.4 (3 décembre 2026) : `cursus.pub_taches` (contrat commun `norma/contra
 ouvertes de Cursus, lue par `matrix_app` pour `matrix.pub_taches` ; table `taches_publiees` (migration `0036_taches_publiees`),
 requête de référence `server/src/publications.ts` ; vue et lien à appliquer par Matrix (`docs/demandes/matrix-taches.md`,
 à valider). Aucun titre ne porte de donnée de santé ni la nature d'une absence.
+Lecture de la réunion (Norma 2.4, tronc commun des menus) : `matrix.pub_taches` et `matrix.pub_taches_sources` par
+`server/src/integrations/matrix/taches.ts` (`CURSUS_SUITE_TASKS` off | simulation | views ; filtre sur la personne Clavis
+et ses suppléances) pour « Mes tâches », « Mes approbations » et les pastilles ; liens `cursus_app` demandés dans la même
+note. Vue illisible : les tâches de Cursus restent (projection `taches_publiees`), bandeau « source indisponible ».
 
 La copie qualifiée `infra/postgres-partage/20-cursus.sql` (et le `partage/20-cursus.sql` de Matrix) n'est plus jouée une
 fois les vues reprises par Matrix (M-18) ; elle ne sert plus qu'au rejeu d'essai du socle. Toute évolution d'une vue se

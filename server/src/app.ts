@@ -43,6 +43,7 @@ import { routesFeedback360 } from './feedback360.ts';
 import { routesPlanningHistorique } from './planning-historique.ts';
 // lot 12 — C6 (badgeage virtuel)
 import { routesPointages } from './pointages.ts';
+import { routesTaches } from './mes-taches.ts';
 import { politiqueGeoloc } from './geolocalisation.ts';
 import { routesPieces } from './pieces-routes.ts';
 import { CLE_INVALIDE, CleReutilisee, empreinteCorps, garderReponse, lireCle, reponseGardee } from './idempotence.ts';
@@ -262,6 +263,8 @@ export function createApp(db: Db, options: OptionsApp = {}): Express {
   // lot 12 — C6 (badgeage virtuel) : pointages et état du jour, lus par fetch depuis l'écran (en-tête d'espace exigé).
   app.get('/api/pointages', exigerNavigationInterne('appel'));
   app.get('/api/pointages/etat', exigerNavigationInterne('appel'));
+  // Norma 2.4 — « Mes tâches » et « Mes approbations » (server/src/mes-taches.ts), lus par fetch depuis l'écran.
+  app.get('/api/taches', exigerNavigationInterne('appel'));
   // Journal des actions (consultation filtrée et paginée, export CSV, archive paie, exports de l'interface) et
   // données personnelles d'un salarié (export RH, téléchargement par l'intéressé) : server/src/journal.ts, donnees.ts.
   app.use(routesJournal(db));
@@ -304,6 +307,8 @@ export function createApp(db: Db, options: OptionsApp = {}): Express {
   // lot 12 — C6 (badgeage virtuel) : pointages bruts (6 semaines au plus) et état du jour, recalculés à chaque appel :
   // server/src/pointages.ts.
   app.use(routesPointages(db));
+  // Norma 2.4 — tâches et approbations de la personne dans toute la suite : server/src/mes-taches.ts.
+  app.use(routesTaches(db));
 
   // File d'envoi des messages sortants (Paramètres → Envois) : état de l'intégration et derniers messages.
   // Service RH et lecture seule (droit `consultation`) ; ni le référent HSE, ni la paie. La lecture seule ne lit pas le

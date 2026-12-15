@@ -12,7 +12,7 @@
 // Sélection et filtres de l'écran sont aussi dans l'adresse de la page (state/url.ts) : lus au chargement, à la
 // connexion et sur Précédent ; écrits à chaque changement (nouvelle entrée de l'historique pour l'ouverture d'une fiche).
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { VUES_COMMUNES, vuesDe, type ALLOWED_VIEWS, type HabMesureAction } from '../../../shared/constants.ts';
+import { VUES_COMMUNES, VUES_TRONC, vuesDe, type ALLOWED_VIEWS, type HabMesureAction } from '../../../shared/constants.ts';
 import { mondayOf } from '../../../shared/dates.ts';
 import { organigrammeOuvertA } from '../../../shared/rules/organigramme.ts';
 import type { FormaliteKind, UiIntent } from '../../../shared/domain.ts';
@@ -52,7 +52,7 @@ import { adresse, ecrireUrl, lireUrl, ouvreUneFiche, pageDeRetourClient } from '
 // lot 11 — pwa : saisie gardée hors ligne et rejouée (client/src/pwa/useHorsLigne.ts).
 import { type HorsLigne, useHorsLigne } from '../pwa/useHorsLigne.ts';
 
-export type View = (typeof ALLOWED_VIEWS)[Role][number] | (typeof VUES_COMMUNES)[number];
+export type View = (typeof ALLOWED_VIEWS)[Role][number] | (typeof VUES_COMMUNES)[number] | (typeof VUES_TRONC)[number];
 
 export interface UiState {
   horizon: number | null;
@@ -131,6 +131,9 @@ export interface UiState {
   /** Onglet Planning d'équipe de Temps de travail (components/planning/PlanningEquipe.tsx) : équipe affichée (null : la première). */
   planEquipe: string | null;
   // lot 12 — C6 (badgeage virtuel)
+  // Norma 2.4 — Mes tâches (pages/MesTaches.tsx) : vue (liste, tableau, calendrier) et portée (toute la suite, Cursus seul).
+  tachesVue: 'liste' | 'kanban' | 'calendrier';
+  tachesPortee: 'suite' | 'outil';
 }
 
 /** lot 11 — dossiers OPCO : filtre d'état de l'onglet « Dossiers OPCO ». */
@@ -163,6 +166,8 @@ const INITIAL_UI: UiState = {
   // lot 12 — C5 (planning d'équipe)
   planEquipe: null,
   // lot 12 — C6 (badgeage virtuel)
+  // Norma 2.4 — Mes tâches
+  tachesVue: 'liste', tachesPortee: 'suite',
 };
 
 /** Dialogues ouverts depuis plusieurs écrans — rendus par <DialogHost />. */
@@ -447,6 +452,8 @@ async function avecDonnees(s: SessionState): Promise<[SessionState, Dataset | nu
  */
 export function allowedView(role: Role, v: string, fallback?: string, profilRh?: ProfilRh): View {
   if ((VUES_COMMUNES as readonly string[]).includes(v)) return v as View;
+  // Norma 2.4 — Mes tâches, Mes approbations : tous les espaces et tous les profils.
+  if ((VUES_TRONC as readonly string[]).includes(v)) return v as View;
   const list = vuesDe(role, profilRh);
   if (list.includes(v)) return v as View;
   if (fallback && list.includes(fallback)) return fallback as View;

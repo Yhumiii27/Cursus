@@ -18,8 +18,11 @@ import type { ContenuReponse360 } from '../../shared/rules/feedback360.ts';
 export interface Commentaire360 { id: string; entretienId: number; empId: number; verbatim: string; statut: 'a_moderer' | 'retenu' | 'retire' | null }
 export type { EtatPointages, LecturePointages, PresencesPointages };
 import type { ZonePointage } from '../../shared/types.ts';
+import type { TaskRow } from '../../norma/charte/ds/task-rules.ts';
 
 /** Compte proposé à la connexion de démonstration (`id` : identifiant du compte). */
+/** Réponse de GET /api/taches (Norma 2.4) : jour métier, lignes au contrat de matrix.pub_taches, sources illisibles. */
+export interface TachesLues { aujourdhui: string; lignes: TaskRow[]; indisponibles: string[]; simulees: boolean }
 export interface LoginOption { id: number; nom: string }
 export interface SessionState {
   demo: boolean;
@@ -302,6 +305,8 @@ export const api = {
   /** Présences du jour du périmètre (manager, service RH), sans la nature d'une absence. */
   presencesPointages: () => request<PresencesPointages>('GET', '/api/pointages/etat?equipe=1', undefined, espaceOnglet),
   /** Étape 3 : zones de la géolocalisation au pointage (service RH), Paramètres → Badgeage. */
+  // Norma 2.4 — Mes tâches, Mes approbations : tâches de la personne dans toute la suite (server/src/mes-taches.ts).
+  taches: () => request<TachesLues>('GET', '/api/taches', undefined, espaceOnglet),
   zonesPointage: () => request<{ zones: ZonePointage[] }>('GET', '/api/pointages/zones', undefined, espaceOnglet),
   /**
    * `rejeu` (lot 11, file hors ligne : client/src/state/hors-ligne.ts) : clé d'idempotence de la saisie et marque du

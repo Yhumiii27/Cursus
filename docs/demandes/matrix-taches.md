@@ -58,8 +58,11 @@ Types : `personne_id` et `pour_le_compte_de` en `uuid` (identifiant Clavis du co
    `taches-v1` ; la colonne `taches_publiees.titre` n'est pas sensible.
 2. Lien du registre `matrix.liens` : lecteur `matrix_app`, objet `cursus.pub_taches`, nature `lecture`, raison « réunion
    des tâches de la suite dans `matrix.pub_taches` (Norma 2.4, TA-1) ».
-3. Ensuite, chaque outil lit `matrix.pub_taches` par son propre lien (déjà prévu par Matrix#119) ; Cursus demandera le sien
-   (`cursus_app` → `matrix.pub_taches`, lecture) quand ses écrans « Mes tâches » et « Mes approbations » liront la réunion.
+3. Ensuite, chaque outil lit `matrix.pub_taches` par son propre lien (déjà prévu par Matrix#119). Les écrans « Mes tâches »
+   et « Mes approbations » de Cursus lisent la réunion (`server/src/integrations/matrix/taches.ts`, `CURSUS_SUITE_TASKS=views`) :
+   liens `cursus_app` → `matrix.pub_taches` et `cursus_app` → `matrix.pub_taches_sources`, nature `lecture`, raison « Mes
+   tâches, Mes approbations et pastilles du tronc commun des menus (Norma 2.4, COQUE.md § 2 bis) ». Sans eux, Cursus montre
+   ses seules tâches et le bandeau « source indisponible ».
 
 ## Entrée prête à porter dans le `REQUESTS.md` de Matrix
 
@@ -68,3 +71,5 @@ Types : `personne_id` et `pour_le_compte_de` en `uuid` (identifiant Clavis du co
 > `server/src/publications.ts` (`pubTaches`, colonnes du contrat v1 dans l'ordre, testée sur PostgreSQL 16). À définir et
 > appliquer dans l'écran « Publications » ; lien `matrix_app` → `cursus.pub_taches`, nature `lecture`, pour la réunion
 > `matrix.pub_taches`. Aucune colonne sensible ; titres neutres, aucune donnée de santé.
+> Liens de lecture `cursus_app` → `matrix.pub_taches` et `matrix.pub_taches_sources` (« Mes tâches », « Mes approbations »
+> et pastilles du tronc commun de Cursus, `CURSUS_SUITE_TASKS=views`).

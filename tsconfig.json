@@ -16,7 +16,11 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
-    "types": ["node", "vite/client"]
+    "types": ["node", "vite/client"],
+    "paths": {
+      "@/i18n/client": ["./client/src/i18n/charte.ts"],
+      "next/link": ["./client/src/charte/lien.tsx"]
+    }
   },
   "include": ["shared", "server/src", "client/src", "tests", "e2e", "vite.config.ts", "playwright.config.ts"]
 }

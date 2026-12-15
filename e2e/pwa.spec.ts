@@ -120,7 +120,7 @@ test('application installée : barre d’onglets sur téléphone, raccourci « D
   const barre = page.getByRole('navigation', { name: 'Accès rapide' });
   if (!isMobile) { await expect(barre).toBeHidden(); return; }
   await expect(barre).toBeVisible();
-  await barre.getByRole('link', { name: /Mes heures/ }).click();
+  await barre.getByRole('link', { name: /Mes temps/ }).click();
   await expect(page.getByRole('heading', { name: 'Temps de travail' })).toBeVisible();
-  await expect(barre.getByRole('link', { name: /Mes heures/ })).toHaveAttribute('aria-current', 'page');
+  await expect(barre.getByRole('link', { name: /Mes temps/ })).toHaveAttribute('aria-current', 'page');
 });

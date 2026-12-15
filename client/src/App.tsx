@@ -66,6 +66,9 @@ const PAGES: Record<View, ComponentType> = {
   planning: aLaDemande(() => import('./pages/MonPlanning.tsx'), 'MonPlanning'),
   // lot 12 — C6 (badgeage virtuel) : pointages (bouton Pointer, corrections à valider, présences du jour), module activé.
   pointages: aLaDemande(() => import('./pages/Pointages.tsx'), 'Pointages'),
+  // Norma 2.4 — tronc commun des menus : « Mes tâches » et « Mes approbations » de toute la suite, tous les espaces.
+  taches: aLaDemande(() => import('./pages/MesTaches.tsx'), 'MesTaches'),
+  approbations: aLaDemande(() => import('./pages/MesTaches.tsx'), 'MesApprobations'),
 };
 
 /** Tous les dialogues (dialogs/DialogHost.tsx et ce qu'il importe) : un seul fichier, préchargé avec les données. */

@@ -1,6 +1,7 @@
 // Tableau de bord RH : conformité, échéances prioritaires, sessions et déplacements. Le référent HSE y traite les
 // formations et habilitations ; la lecture seule le consulte sans bouton d'action.
 import { useMemo } from 'react';
+import { ATraiter } from '../components/ATraiter.tsx';
 import { SESS_CLS, SESSION_PASSEE, TRIP_CLS, TRIP_LABEL } from '../../../shared/constants.ts';
 import { sessionActive, type Domain, type EchItem } from '../../../shared/domain.ts';
 import { parse } from '../../../shared/dates.ts';
@@ -125,6 +126,8 @@ export function Dashboard() {
           options={[[30, `30${t(' d#days')}`], [60, `60${t(' d#days')}`], [90, `90${t(' d#days')}`], [180, `180${t(' d#days')}`]]} />
       </>}
     >
+      {/* Norma 2.4 — tâches et approbations ouvertes de toute la suite, vers « Mes tâches ». */}
+      <ATraiter />
       <Kpis>
         <Kpi kicker={t('Compliance')} value={v.total ? `${Math.round(v.nonExp / v.total * 100)} %` : '—'} sub={`${v.nonExp}${t(' employees out of ')}${v.total}${t(' without an overdue date')}`} />
         <Kpi kicker={t('To renew')} value={v.due} sub={`${t('within #sous')}${horizon}${t(' days · ')}${tn(v.plannedCount, 'enrolment planned', 'enrolments planned')}`} />

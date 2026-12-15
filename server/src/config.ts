@@ -241,6 +241,30 @@ export function emetteurOidc(env: Env = process.env): string | null {
 /** Droits lus dans clavis.pub_acces (CURSUS_ACCES_CLAVIS=on) : connexion par Clavis, serveur PostgreSQL commun. */
 export const accesClavisActif = (env: Env = process.env) => (env.CURSUS_ACCES_CLAVIS ?? '').trim().toLowerCase() === 'on';
 
+/** Modes de lecture des tâches de toute la suite (matrix.pub_taches, Norma 2.4, contrat norma/contrats/taches-v1.md § 4). */
+export const MODES_TACHES_SUITE = ['off', 'simulation', 'views'] as const;
+export type ModeTachesSuite = (typeof MODES_TACHES_SUITE)[number];
+
+/**
+ * CURSUS_SUITE_TASKS : off (seules les tâches de Cursus), simulation (tâches fictives des autres outils, démonstration),
+ * views (matrix.pub_taches lue sur le serveur PostgreSQL commun, lien `lecture` accordé par Matrix). Par défaut : simulation
+ * en démonstration, off sinon. Une valeur illisible est refusée au démarrage (problemesTachesSuite).
+ */
+export function modeTachesSuite(env: Env = process.env): ModeTachesSuite {
+  const v = (env.CURSUS_SUITE_TASKS ?? '').trim().toLowerCase();
+  if ((MODES_TACHES_SUITE as readonly string[]).includes(v)) return v as ModeTachesSuite;
+  return demoActive(env) ? 'simulation' : 'off';
+}
+
+/** CURSUS_SUITE_TASKS illisible, ou `views` sans base PostgreSQL. */
+export function problemesTachesSuite(env: Env = process.env): string[] {
+  const v = (env.CURSUS_SUITE_TASKS ?? '').trim();
+  if (!v) return [];
+  if (!(MODES_TACHES_SUITE as readonly string[]).includes(v.toLowerCase())) return [`CURSUS_SUITE_TASKS vaut « ${v} » : indiquez off, simulation ou views.`];
+  if (v.toLowerCase() === 'views' && !(env.DATABASE_URL ?? '').trim()) return ['CURSUS_SUITE_TASKS=views lit matrix.pub_taches sur le serveur PostgreSQL commun : définissez la base PostgreSQL de Cursus.'];
+  return [];
+}
+
 /**
  * Problèmes de la configuration Microsoft 365 : tout ou rien, locataire désigné par son GUID, adresse publique en https.
  * CURSUS_PUBLIC_URL seule n'est pas une connexion Microsoft incomplète : depuis le lot 8, elle est exigée en production
@@ -553,6 +577,8 @@ export function problemesConfig(env: Env = process.env, opts: OptionsConfig = {}
     if (env.CURSUS_INSECURE_COOKIE === '1' && !local) out.push('CURSUS_INSECURE_COOKIE=1 retire l’attribut Secure du cookie de session : réservé à l’application de bureau (démonstration sur la boucle locale).');
   }
   out.push(...problemesOidc(env));
+  // Norma 2.4 — tâches de toute la suite (server/src/integrations/matrix/taches.ts).
+  out.push(...problemesTachesSuite(env));
   out.push(...problemesExpirationSecret(env));
   out.push(...problemesExpirationSecretEnvoi(env));
   out.push(...problemesMail(env));

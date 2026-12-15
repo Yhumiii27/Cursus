@@ -133,6 +133,103 @@
 .coque-who-role { font-size: 11px; color: var(--color-neutral-400); }
 .coque-user-caret { margin-left: auto; color: var(--color-neutral-500); flex: none; }
 
+/* ── 2 ter. Panneau de verre, rail d'icônes et déploiement au survol (Norma 3.3, COQUE.md § 2 ter) ── */
+/* > 1024 px seulement ; ≤ 1024 px le tiroir (§ 8) reste tel quel. La grille réserve la colonne du rail quand le mode n'est
+   pas « toujours déployée » (`.coque.is-rail`, posée par AppShell) ; la barre réduite porte `.is-narrow` (posée par
+   Sidebar) ; déployée au survol, elle passe par-dessus la page sans la décaler. Sans `.is-rail` (outil en HTML simple :
+   Matrix, Cursus), la barre est déployée, en verre. */
+.coque-brand .coque-pin-anchor { display: none; }
+@media (min-width: 1025px) {
+  .coque {
+    grid-template-columns: calc(var(--shell-sidebar-w) + var(--shell-float-gap)) minmax(0, 1fr);
+    background:
+      radial-gradient(1200px 600px at 70% -10%, var(--color-accent-900), transparent 60%),
+      radial-gradient(700px 520px at 0% 100%, var(--color-accent-2-900), transparent 70%),
+      var(--color-bg);
+  }
+  .coque.is-rail { grid-template-columns: calc(var(--shell-rail-w) + var(--shell-float-gap)) minmax(0, 1fr); }
+  .coque.is-rail > .coque-main { grid-column: 2; }
+
+  /* Panneau flottant : marge, grand rayon, fond translucide flouté, bord clair d'un pixel, reflet en haut, ombre. */
+  .coque-side {
+    z-index: 40;
+    align-self: start;
+    top: var(--shell-float-gap);
+    height: calc(100vh - 2 * var(--shell-float-gap));
+    margin: var(--shell-float-gap) 0 var(--shell-float-gap) var(--shell-float-gap);
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 1px solid var(--glass-edge);
+    border-radius: var(--radius-xl);
+    background: linear-gradient(160deg, var(--glass-edge) -40%, var(--glass-bg) 30%, var(--glass-low) 120%);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+    box-shadow: var(--glass-shade), inset 0 1px 0 var(--glass-edge), inset 0 -1px 0 var(--glass-sink);
+    transition: width 0.22s ease, padding 0.22s ease;
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .coque-side { background: var(--color-surface); }
+  }
+  .coque-side .coque-pagesearch .input { background: var(--glass-low); border-color: var(--glass-edge); border-radius: var(--radius-lg); }
+  .coque-side .coque-entry { border: 1px solid transparent; border-radius: var(--radius-lg); }
+  /* Entrée active : pastille de verre, texte du thème, icône en accent (contrastes AA des deux affichages). */
+  .coque-side .coque-entry[aria-current='page'] {
+    background: linear-gradient(180deg, var(--glass-edge), var(--glass-pill));
+    border-color: var(--glass-edge);
+    color: var(--color-text);
+    box-shadow: var(--glass-pill-shade), inset 0 1px 0 var(--glass-edge);
+  }
+  .coque-side .coque-entry[aria-current='page'] .coque-entry-icon { color: var(--color-accent); }
+  .coque-side .coque-user { background: var(--glass-low); border: 1px solid var(--glass-edge); border-radius: var(--radius-lg); }
+
+  /* Bouton épingle (réglage du comportement), en haut de la barre. */
+  .coque-brand .coque-pin-anchor { display: inline-block; margin-left: auto; flex: none; }
+  .coque-pin { color: var(--color-neutral-400); }
+  .coque-pin[aria-expanded='true'] { color: var(--color-accent); }
+
+  /* Rail : la barre sort de la grille (sa colonne reste réservée) pour se déployer par-dessus la page. */
+  .coque.is-rail .coque-side {
+    position: fixed;
+    top: var(--shell-float-gap);
+    left: var(--shell-float-gap);
+    margin: 0;
+    width: var(--shell-sidebar-w);
+  }
+  .coque.is-rail .coque-side.is-narrow { width: var(--shell-rail-w); }
+
+  /* Barre réduite : icônes centrées ; libellés lus seulement par les aides techniques ; compteur devenu un point ;
+     titres de section devenus un filet ; recherche réduite à la loupe (le champ reste focusable : le focus déploie). */
+  .coque-side.is-narrow { padding: 18px 10px; }
+  .coque-side.is-narrow .coque-brand { flex-direction: column; gap: 8px; padding: 0; }
+  .coque-side.is-narrow .coque-brand .coque-pin-anchor { margin-left: 0; }
+  .coque-side.is-narrow .coque-base-nav { border-bottom-color: transparent; }
+  .coque-side.is-narrow .coque-wordmark,
+  .coque-side.is-narrow .coque-kbd,
+  .coque-side.is-narrow .coque-sec-sub,
+  .coque-side.is-narrow .coque-sec-count,
+  .coque-side.is-narrow .coque-sec-badge,
+  .coque-side.is-narrow .coque-sec-head .coque-entry-icon,
+  .coque-side.is-narrow .coque-group,
+  .coque-side.is-narrow .coque-entry-section,
+  .coque-side.is-narrow .coque-user-caret { display: none; }
+  .coque-side.is-narrow .coque-entry-label,
+  .coque-side.is-narrow .coque-who {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .coque-side.is-narrow .coque-entry,
+  .coque-side.is-narrow .coque-entry.is-item { position: relative; justify-content: center; padding-left: 0; padding-right: 0; }
+  .coque-side.is-narrow .coque-entry .coque-badge {
+    position: absolute; top: 5px; right: 12px; width: 7px; height: 7px; padding: 0; border-radius: 50%;
+    font-size: 0; background: var(--color-accent);
+  }
+  .coque-side.is-narrow .coque-sec-head { justify-content: center; padding: 5px 6px; min-height: 24px; }
+  .coque-side.is-narrow .coque-sec-head::after { content: ''; flex: 1; height: 1px; background: var(--color-divider); }
+  .coque-side.is-narrow .coque-pagesearch .input { padding: 0; color: transparent; cursor: pointer; }
+  .coque-side.is-narrow .coque-pagesearch .input::placeholder { color: transparent; }
+  .coque-side.is-narrow .coque-pagesearch-icon { left: 50%; transform: translateX(-50%); }
+  .coque-side.is-narrow .coque-user { justify-content: center; padding: 8px 0; }
+}
+
 /* ── 3. En-tête de page ─────────────────────────────────────────────────── */
 /* Ordre fixe, de gauche à droite : [fil + titre] [recherche globale] [actions de la page] [outils] [langue / affichage].
    Norma 2.2 : `justify-content: flex-end` — quand l'en-tête passe à la ligne, la seconde ligne (outils, date, cloche, paire)
@@ -361,7 +458,7 @@ th[aria-sort='descending'] .coque-task-sort::after { content: ' ↓'; }
 .coque-cal-item {
   display: flex; align-items: center; gap: 4px; margin-top: 3px; padding: 2px 4px; border-radius: var(--radius-sm);
   background: var(--color-neutral-900); color: var(--color-text); font-size: var(--text-caption); text-decoration: none;
-  overflow: hidden;
+  overflow: hidden; min-height: 24px; /* WCAG 2.5.8 : cible d'au moins 24 px (axe-core target-size, Vigie). */
 }
 .coque-cal-item:hover { background: var(--color-accent-900); }
 .coque-cal-item .coque-task-src span { display: none; }
@@ -423,7 +520,7 @@ th[aria-sort='descending'] .coque-task-sort::after { content: ' ↓'; }
   .coque-cal-day { height: 72px; padding: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .coque-side, .coque-side.is-open, .coque-backdrop { transition: none; }
+  .coque-side, .coque-side.is-open, .coque-side.is-narrow, .coque-backdrop { transition: none; }
 }
 /* Cibles tactiles de 40 px (les deux sélecteurs langue / affichage gardent leur taille commune : 36 × 26, au-dessus du
    minimum de 24 px de WCAG 2.5.8). */

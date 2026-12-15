@@ -31,6 +31,9 @@ Inter reprise de Codex (`69e7aec`), servie depuis le dépôt.
   `HeaderTools`, `PrefsStack`… de `ds/`, classes de `coque.css` (à importer après `nocturne.css` et `touch.css`).
 - **Actions** : l'action principale en `primary` de l'en-tête, les autres en `actions` ; au-delà de trois, menu
   « Actions ». Filtres et navigation par période dans la barre d'outils (`toolbar`).
+- **Barre latérale** (Norma 3.3) : panneau de verre flottant, rail d'icônes déployé au survol, réglage de la personne
+  par le bouton épingle, gardé dans le cookie commun `atrium-nav` (`ds/nav-mode.ts`, `COQUE.md` § 2 ter) ; prop
+  facultative `nav` d'`AppShell` lue par le serveur (`navPrefFromCookies`), français dans `ds/coque-fr.ts`.
 - **Langue et affichage** : `PrefsStack` — FR | EN au-dessus de sombre | clair, même taille, dernier élément à droite de l'en-tête (COQUE.md § 4).
 - **Formulaires** : jamais ouverts dans la page ; un bouton ouvre un panneau latéral (`Drawer`), fermé au succès.
 - **État d'écran dans l'URL** : onglet, filtres, sélection (`?onglet=`, `?sel=`).

@@ -31,10 +31,17 @@ export const test = base.extend<{ erreurs: string[] }>({
 });
 export { expect };
 
-/** Écran étroit : la navigation et le sélecteur de vue sont dans le menu en tiroir. */
+/**
+ * Écran étroit : la navigation et le sélecteur de vue sont dans le menu en tiroir. Grand écran (Norma 3.3) : la barre est
+ * un rail d'icônes, déployé quand la souris s'y arrête (le sélecteur de vue n'apparaît que déployée).
+ */
 export async function ouvrirMenu(page: Page) {
-  const menu = page.getByRole('button', { name: 'Menu' });
-  if (await menu.isVisible()) await menu.click();
+  const menu = page.getByRole('button', { name: /^Menu\b/ });
+  if (await menu.isVisible()) { await menu.click(); return; }
+  const barre = page.locator('aside.coque-side');
+  if (!(await barre.evaluate(b => b.classList.contains('is-narrow')))) return;
+  await barre.hover({ position: { x: 36, y: 200 } });
+  await expect(barre).not.toHaveClass(/is-narrow/);
 }
 
 /** Passe à l'espace `vue` puis se connecte au compte de démonstration dont le libellé contient `compte`. */

@@ -1,0 +1,4586 @@
+{
+  "_lisezmoi": "Référentiel de démonstration unique de la suite Atrium (proposition). Entièrement fictif. Les dates sont relatives au jour métier de chaque outil (J = aujourd'hui) ; les numéros attribués par un outil (affaires, CAPEX, expéditions, événements, documents…) ne sont pas fixés ici : chaque objet a une clé stable (`cle`) et la forme du numéro que l'outil lui donnera. Mode d'emploi et ordre de chargement : demo/README.md.",
+  "version": 1,
+  "conventions": {
+    "dates": "« J » = jour métier de l'outil au chargement ; « J-30 » = 30 jours avant, « J+45 » = 45 jours après. Jamais de date absolue.",
+    "cles": "Chaque objet a une clé stable `<nature>.<nom>` (ex. `cpx.apm-ligne2`), utilisée pour les renvois entre outils dans ce fichier ; l'outil propriétaire attribue le numéro métier au chargement.",
+    "matricules": "EMP-#### : matricule RH publié par Cursus (cursus.pub_salaries), clé commune d'une personne avec l'adresse prenom.nom@atrium.example.",
+    "roles": "Clé de rôle exacte de chaque outil (son src/config/roles.ts ou équivalent) ; la clé lue dans Clavis est donnée par `catalogue_roles`.",
+    "montants": "k€ hors taxes sauf mention ; une filiale saisit dans sa devise (Arche, AR-039)."
+  },
+  "entreprise": {
+    "nom": "Orvane Industries",
+    "activite": "Groupe industriel fictif qui conçoit et fabrique des machines et des installations de procédé : unités fixes de fabrication (EMP), unités mobiles de fabrication (MEMU) et unités de stockage et de pompage (SPUR) de produits en vrac pour les mines et les carrières, et leurs pièces de rechange. Le siège de Lyon vend (Modulus), conçoit (Ingenium), exécute les projets de machines (Keystone), expédie (Vector) ; deux filiales industrielles exploitent des usines qui achètent leurs machines au groupe (CAPEX suivis dans Arche) ; une filiale tient le centre d'essais du groupe (Crucible).",
+    "siege": "lyon",
+    "domaine_email": "atrium.example",
+    "devise": "EUR"
+  },
+  "zones": [
+    {
+      "code": "AFN",
+      "libelle": "Afrique du Nord",
+      "responsable": "EMP-1038",
+      "etat": "existant (Matrix)"
+    },
+    {
+      "code": "AFO",
+      "libelle": "Afrique de l'Ouest",
+      "responsable": "EMP-1038",
+      "etat": "existant (Matrix)"
+    },
+    {
+      "code": "EUR",
+      "libelle": "Europe",
+      "responsable": null,
+      "etat": "à créer dans Matrix (Arche range déjà SMC dans EUR)"
+    }
+  ],
+  "filiales": [
+    {
+      "code": "APM",
+      "nom": "Atlas Process Maroc",
+      "pays": "MA",
+      "zone": "AFN",
+      "devise": "MAD",
+      "activite": "usine de production de produits en vrac à Kénitra",
+      "direction": "EMP-1039",
+      "sites": [
+        "kenitra"
+      ],
+      "etat": "existant (Matrix), nom gardé"
+    },
+    {
+      "code": "SAI",
+      "nom": "Sahel Applications Industrielles",
+      "pays": "SN",
+      "zone": "AFO",
+      "devise": "XOF",
+      "activite": "centre de production de Thiès et dépôt de Kaolack",
+      "direction": "EMP-1042",
+      "sites": [
+        "thies",
+        "kaolack"
+      ],
+      "etat": "existant (Matrix), nom à changer (« Sahel Agro Industries » : activité agricole sans lien avec les machines vendues)"
+    },
+    {
+      "code": "SMC",
+      "nom": "Sud Méditerranée Caractérisation",
+      "pays": "FR",
+      "zone": "EUR",
+      "devise": "EUR",
+      "activite": "centre d'essais du groupe (laboratoire 67, PDE)",
+      "direction": "EMP-1032",
+      "sites": [
+        "smc"
+      ],
+      "etat": "existant (Matrix, « Filiale partenaire »), nom et zone à changer : filiale du groupe, plus « partenaire » (voir README, décision DEMO-3)"
+    }
+  ],
+  "sites": [
+    {
+      "code": "lyon",
+      "libelle": "Lyon — siège, bureau d'études et atelier",
+      "ville": "Lyon",
+      "pays": "FR",
+      "filiale": null,
+      "actif": true
+    },
+    {
+      "code": "le_havre",
+      "libelle": "Le Havre — magasin et départ des expéditions",
+      "ville": "Le Havre",
+      "pays": "FR",
+      "filiale": null,
+      "actif": true
+    },
+    {
+      "code": "smc",
+      "libelle": "Saint-Martin-de-Crau — centre d'essais (laboratoire 67, PDE)",
+      "ville": "Saint-Martin-de-Crau",
+      "pays": "FR",
+      "filiale": "SMC",
+      "actif": true
+    },
+    {
+      "code": "kenitra",
+      "libelle": "Kénitra — usine (APM)",
+      "ville": "Kénitra",
+      "pays": "MA",
+      "filiale": "APM",
+      "actif": true
+    },
+    {
+      "code": "thies",
+      "libelle": "Thiès — centre de production (SAI)",
+      "ville": "Thiès",
+      "pays": "SN",
+      "filiale": "SAI",
+      "actif": true
+    },
+    {
+      "code": "kaolack",
+      "libelle": "Kaolack — dépôt de stockage et pompage (SAI)",
+      "ville": "Kaolack",
+      "pays": "SN",
+      "filiale": "SAI",
+      "actif": true
+    },
+    {
+      "code": "marseille",
+      "libelle": "Marseille — magasin",
+      "ville": "Marseille",
+      "pays": "FR",
+      "filiale": null,
+      "actif": false,
+      "note": "Gardé inactif : un code publié ne se retire pas ; aucun objet de la démo ne s'y rattache."
+    }
+  ],
+  "organigramme": {
+    "note": "Départements de matrix.pub_organigramme (inchangés) ; le responsable est renseigné. Les unités sont à ajouter (niveau unité).",
+    "departements": [
+      {
+        "code": "DIR",
+        "responsable": "EMP-1001"
+      },
+      {
+        "code": "COM",
+        "responsable": "EMP-1026"
+      },
+      {
+        "code": "PRJ",
+        "responsable": "EMP-1005"
+      },
+      {
+        "code": "ING",
+        "responsable": "EMP-1009"
+      },
+      {
+        "code": "MEP",
+        "responsable": null,
+        "note": "sans personne dans la démo"
+      },
+      {
+        "code": "CHA",
+        "responsable": "EMP-1018"
+      },
+      {
+        "code": "QUA",
+        "responsable": "EMP-1015"
+      },
+      {
+        "code": "HSE",
+        "responsable": "EMP-1004"
+      },
+      {
+        "code": "ACH",
+        "responsable": "EMP-1022"
+      },
+      {
+        "code": "RHU",
+        "responsable": "EMP-1021"
+      },
+      {
+        "code": "FIN",
+        "responsable": "EMP-1003"
+      },
+      {
+        "code": "JUR",
+        "responsable": null,
+        "note": "sans personne dans la démo"
+      },
+      {
+        "code": "DSI",
+        "responsable": "EMP-1029"
+      },
+      {
+        "code": "CMN",
+        "responsable": null,
+        "note": "sans personne dans la démo"
+      },
+      {
+        "code": "RDI",
+        "responsable": "EMP-1030"
+      }
+    ],
+    "unites": [
+      {
+        "code": "CHA-ATELIER",
+        "parent": "CHA",
+        "libelle": "Atelier de montage",
+        "site": "lyon",
+        "responsable": "EMP-1018"
+      },
+      {
+        "code": "ACH-LOG",
+        "parent": "ACH",
+        "libelle": "Magasin et expéditions",
+        "site": "le_havre",
+        "responsable": "EMP-1023"
+      },
+      {
+        "code": "RDI-ESSAIS",
+        "parent": "RDI",
+        "libelle": "Centre d'essais",
+        "site": "smc",
+        "responsable": "EMP-1032"
+      }
+    ]
+  },
+  "personnes": [
+    {
+      "matricule": "EMP-1001",
+      "prenom": "Hélène",
+      "nom": "Costa",
+      "email": "helene.costa@atrium.example",
+      "fonction": "Présidente-directrice générale",
+      "service": "DIR",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": null,
+      "profil_clavis": "direction",
+      "roles": {
+        "clavis": "user",
+        "keystone": "director",
+        "arche": {
+          "role": "ceo",
+          "perimetre": "groupe"
+        },
+        "modulus": "general_management",
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "direction",
+            "resp_departement:DIR"
+          ]
+        },
+        "vigie": {
+          "role": "Direction"
+        },
+        "cursus": "lecture_seule"
+      }
+    },
+    {
+      "matricule": "EMP-1002",
+      "prenom": "Claire",
+      "nom": "Morel",
+      "email": "claire.morel@atrium.example",
+      "fonction": "Directrice industrielle groupe",
+      "service": "DIR",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1001",
+      "profil_clavis": "direction",
+      "roles": {
+        "clavis": "user",
+        "matrix": "Matrix.Lecture",
+        "arche": {
+          "role": "dir_ig",
+          "perimetre": "groupe"
+        },
+        "modulus": "reader",
+        "ingenium": "reader",
+        "crucible": {
+          "role": "viewer",
+          "perimetre": "entite:ORV"
+        },
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "direction"
+          ]
+        },
+        "vigie": {
+          "role": "Direction"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1003",
+      "prenom": "Paul",
+      "nom": "Renaud",
+      "email": "paul.renaud@atrium.example",
+      "fonction": "Directeur administratif et financier groupe",
+      "service": "FIN",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1001",
+      "profil_clavis": "finance",
+      "roles": {
+        "clavis": "reader",
+        "matrix": "Matrix.Lecture",
+        "arche": {
+          "role": "group_cfo",
+          "perimetre": "groupe"
+        },
+        "modulus": "reader",
+        "vector": "reader",
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "resp_finance",
+            "resp_departement:FIN"
+          ]
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1004",
+      "prenom": "Sophie",
+      "nom": "Lambert",
+      "email": "sophie.lambert@atrium.example",
+      "fonction": "Directrice HSE groupe",
+      "service": "HSE",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1001",
+      "profil_clavis": "hse",
+      "roles": {
+        "clavis": "user",
+        "arche": {
+          "role": "group_hse",
+          "perimetre": "groupe"
+        },
+        "vigie": {
+          "role": "Direction"
+        },
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "resp_hse",
+            "resp_departement:HSE"
+          ]
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1005",
+      "prenom": "Marie",
+      "nom": "Lefebvre",
+      "email": "marie.lefebvre@atrium.example",
+      "fonction": "Directrice des projets",
+      "service": "PRJ",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1002",
+      "profil_clavis": "dept_manager",
+      "roles": {
+        "clavis": "user",
+        "keystone": "director",
+        "arche": {
+          "role": "copil_member",
+          "perimetre": "groupe"
+        },
+        "modulus": "portfolio_management",
+        "vector": "reader",
+        "ingenium": "reader",
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "resp_departement:PRJ",
+            "validation_client"
+          ]
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1006",
+      "prenom": "Romain",
+      "nom": "Aubert",
+      "email": "romain.aubert@atrium.example",
+      "fonction": "Chef de projet",
+      "service": "PRJ",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1005",
+      "profil_clavis": "project_coordinator",
+      "roles": {
+        "clavis": "user",
+        "keystone": "pm",
+        "arche": {
+          "role": "co_dig",
+          "perimetre": "capex:cpx.sai-thies"
+        },
+        "vector": "requester",
+        "ingenium": "reader",
+        "modulus": "reader",
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "chef_projet"
+          ]
+        },
+        "vigie": {
+          "role": "Chef de projet"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1007",
+      "prenom": "Sophie",
+      "nom": "Perrin",
+      "email": "sophie.perrin@atrium.example",
+      "fonction": "Cheffe de projet",
+      "service": "PRJ",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1005",
+      "profil_clavis": "project_coordinator",
+      "roles": {
+        "clavis": "user",
+        "keystone": "pm",
+        "vector": "requester",
+        "ingenium": "reader",
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "chef_projet"
+          ]
+        },
+        "vigie": {
+          "role": "Chef de projet"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1008",
+      "prenom": "Léa",
+      "nom": "Marchand",
+      "email": "lea.marchand@atrium.example",
+      "fonction": "Contrôleuse de gestion",
+      "service": "FIN",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1003",
+      "profil_clavis": "finance",
+      "roles": {
+        "clavis": "user",
+        "keystone": "finance",
+        "arche": {
+          "role": "controller",
+          "perimetre": "filiale:SMC"
+        },
+        "vector": "finance",
+        "cursus": "comptabilite",
+        "codex": {
+          "role": "collaborateur"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1009",
+      "prenom": "Marion",
+      "nom": "Kerviel",
+      "email": "marion.kerviel@atrium.example",
+      "fonction": "Responsable ingénierie",
+      "service": "ING",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1002",
+      "profil_clavis": "engineering_lead",
+      "roles": {
+        "clavis": "user",
+        "keystone": "depthead",
+        "ingenium": "engineering_lead",
+        "arche": {
+          "role": "engineering_pmo",
+          "perimetre": "capex:cpx.apm-ligne2, cpx.sai-thies, cpx.sai-kaolack"
+        },
+        "modulus": "reader",
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "resp_departement:ING",
+            "referent_ingenierie"
+          ]
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1010",
+      "prenom": "Antoine",
+      "nom": "Girard",
+      "email": "antoine.girard@atrium.example",
+      "fonction": "Ingénieur procédés, référent ingénierie",
+      "service": "ING",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1009",
+      "profil_clavis": "discipline_engineer",
+      "roles": {
+        "clavis": "user",
+        "keystone": "englead",
+        "ingenium": {
+          "role": "engineer",
+          "discipline": "process"
+        },
+        "modulus": "engineering",
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "referent_ingenierie:projets"
+          ]
+        },
+        "vigie": {
+          "role": "Chef de projet"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1011",
+      "prenom": "Julien",
+      "nom": "Wagner",
+      "email": "julien.wagner@atrium.example",
+      "fonction": "Ingénieur mécanique",
+      "service": "ING",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1009",
+      "profil_clavis": "discipline_engineer",
+      "roles": {
+        "clavis": "user",
+        "keystone": "member",
+        "ingenium": {
+          "role": "engineer",
+          "discipline": "mechanical"
+        },
+        "codex": {
+          "role": "collaborateur"
+        },
+        "vigie": {
+          "role": "Salarié"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1012",
+      "prenom": "Samir",
+      "nom": "Haddad",
+      "email": "samir.haddad@atrium.example",
+      "fonction": "Ingénieur électricité",
+      "service": "ING",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1009",
+      "profil_clavis": "discipline_engineer",
+      "roles": {
+        "clavis": "user",
+        "keystone": "member",
+        "ingenium": {
+          "role": "engineer",
+          "discipline": "electrical"
+        },
+        "codex": {
+          "role": "collaborateur"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1013",
+      "prenom": "Camille",
+      "nom": "Morvan",
+      "email": "camille.morvan@atrium.example",
+      "fonction": "Automaticienne",
+      "service": "ING",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1009",
+      "profil_clavis": "discipline_engineer",
+      "roles": {
+        "clavis": "user",
+        "keystone": "member",
+        "ingenium": {
+          "role": "engineer",
+          "discipline": "automation"
+        },
+        "codex": {
+          "role": "collaborateur"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1014",
+      "prenom": "Fabien",
+      "nom": "Bertrand",
+      "email": "fabien.bertrand@atrium.example",
+      "fonction": "Projeteur",
+      "service": "ING",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1009",
+      "profil_clavis": "designer",
+      "roles": {
+        "clavis": "user",
+        "keystone": "member",
+        "ingenium": "designer",
+        "codex": {
+          "role": "collaborateur"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1015",
+      "prenom": "Gabriel",
+      "nom": "Comte",
+      "email": "gabriel.comte@atrium.example",
+      "fonction": "Responsable qualité",
+      "service": "QUA",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1002",
+      "profil_clavis": "quality",
+      "roles": {
+        "clavis": "user",
+        "keystone": "quality",
+        "vector": "compliance",
+        "ingenium": "reader",
+        "arche": {
+          "role": "expert",
+          "perimetre": "capex:toutes (spécialité qualité)"
+        },
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "resp_qualite",
+            "resp_departement:QUA"
+          ]
+        },
+        "vigie": {
+          "role": "Chef de service"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1016",
+      "prenom": "Claire",
+      "nom": "Bardet",
+      "email": "claire.bardet@atrium.example",
+      "fonction": "Gestionnaire documentaire",
+      "service": "QUA",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1015",
+      "profil_clavis": "quality",
+      "roles": {
+        "clavis": "user",
+        "keystone": "member",
+        "ingenium": "document_controller",
+        "codex": {
+          "role": "gestionnaire"
+        },
+        "vigie": {
+          "role": "Salarié"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1017",
+      "prenom": "Céline",
+      "nom": "Lefèvre",
+      "email": "celine.lefevre@atrium.example",
+      "fonction": "Animatrice QHSE",
+      "service": "HSE",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1004",
+      "profil_clavis": "hse",
+      "roles": {
+        "clavis": "user",
+        "vigie": {
+          "role": "Animateur QHSE"
+        },
+        "cursus": "referent_hse",
+        "arche": {
+          "role": "expert",
+          "perimetre": "capex:toutes (spécialité HSE)"
+        },
+        "codex": {
+          "role": "collaborateur"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1018",
+      "prenom": "Olivier",
+      "nom": "Blanc",
+      "email": "olivier.blanc@atrium.example",
+      "fonction": "Responsable atelier et chantiers",
+      "service": "CHA",
+      "unite": "CHA-ATELIER",
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1002",
+      "profil_clavis": "dept_manager",
+      "roles": {
+        "clavis": "user",
+        "keystone": "depthead",
+        "arche": {
+          "role": "expert",
+          "perimetre": "capex:toutes (spécialité opérations)"
+        },
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "resp_departement:CHA",
+            "resp_chantier"
+          ]
+        },
+        "vigie": {
+          "role": "Chef de service"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1019",
+      "prenom": "Lucas",
+      "nom": "Fabre",
+      "email": "lucas.fabre@atrium.example",
+      "fonction": "Responsable de chantier",
+      "service": "CHA",
+      "unite": "CHA-ATELIER",
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1018",
+      "profil_clavis": "industry_technician",
+      "roles": {
+        "clavis": "user",
+        "keystone": "member",
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "resp_chantier:projets"
+          ]
+        },
+        "vigie": {
+          "role": "Chef de projet"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1020",
+      "prenom": "Thierry",
+      "nom": "Nguyen",
+      "email": "thierry.nguyen@atrium.example",
+      "fonction": "Monteur-ajusteur",
+      "service": "CHA",
+      "unite": "CHA-ATELIER",
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1018",
+      "profil_clavis": "industry_technician",
+      "roles": {
+        "clavis": "user",
+        "keystone": "member",
+        "vigie": {
+          "role": "Salarié",
+          "cse": true
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1021",
+      "prenom": "Nadia",
+      "nom": "Ferrand",
+      "email": "nadia.ferrand@atrium.example",
+      "fonction": "Responsable ressources humaines",
+      "service": "RHU",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1001",
+      "profil_clavis": "hr",
+      "roles": {
+        "clavis": {
+          "role": "access_manager",
+          "perimetre": "sites:kenitra, thies, kaolack, smc"
+        },
+        "cursus": "rh_admin",
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "resp_rh",
+            "resp_departement:RHU",
+            "lecteur_dossier_personnel"
+          ]
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1022",
+      "prenom": "Mathieu",
+      "nom": "Roussel",
+      "email": "mathieu.roussel@atrium.example",
+      "fonction": "Responsable achats et logistique",
+      "service": "ACH",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1003",
+      "profil_clavis": "purchasing",
+      "roles": {
+        "clavis": "user",
+        "keystone": "procurement",
+        "ingenium": "reader",
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "resp_achats",
+            "resp_departement:ACH"
+          ]
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1023",
+      "prenom": "Élise",
+      "nom": "Garnier",
+      "email": "elise.garnier@atrium.example",
+      "fonction": "Responsable des expéditions",
+      "service": "ACH",
+      "unite": "ACH-LOG",
+      "site": "le_havre",
+      "employeur": "groupe",
+      "manager": "EMP-1022",
+      "profil_clavis": "logistics",
+      "roles": {
+        "clavis": "user",
+        "vector": "manager",
+        "keystone": "logistics",
+        "codex": {
+          "role": "collaborateur"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1024",
+      "prenom": "Hugo",
+      "nom": "Leclerc",
+      "email": "hugo.leclerc@atrium.example",
+      "fonction": "Coordinateur logistique",
+      "service": "ACH",
+      "unite": "ACH-LOG",
+      "site": "le_havre",
+      "employeur": "groupe",
+      "manager": "EMP-1023",
+      "profil_clavis": "logistics",
+      "roles": {
+        "clavis": "user",
+        "vector": "coordinator",
+        "keystone": "logistics",
+        "vigie": {
+          "role": "Salarié"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1025",
+      "prenom": "Léo",
+      "nom": "Martin",
+      "email": "leo.martin@atrium.example",
+      "fonction": "Magasinier-emballeur",
+      "service": "ACH",
+      "unite": "ACH-LOG",
+      "site": "le_havre",
+      "employeur": "groupe",
+      "manager": "EMP-1023",
+      "profil_clavis": "logistics",
+      "roles": {
+        "clavis": "user",
+        "vector": "packing",
+        "vigie": {
+          "role": "Salarié",
+          "cse": true
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1026",
+      "prenom": "Sophie",
+      "nom": "Vidal",
+      "email": "sophie.vidal@atrium.example",
+      "fonction": "Directrice commerciale",
+      "service": "COM",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1001",
+      "profil_clavis": "dept_manager",
+      "roles": {
+        "clavis": "user",
+        "modulus": "sales_director",
+        "arche": {
+          "role": "copil_member",
+          "perimetre": "groupe"
+        },
+        "vector": "reader",
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "resp_departement:COM"
+          ]
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1027",
+      "prenom": "Julien",
+      "nom": "Faure",
+      "email": "julien.faure@atrium.example",
+      "fonction": "Chargé d'affaires",
+      "service": "COM",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1026",
+      "profil_clavis": "account_manager",
+      "roles": {
+        "clavis": "user",
+        "modulus": "sales",
+        "vector": "requester",
+        "keystone": "member",
+        "codex": {
+          "role": "collaborateur"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1028",
+      "prenom": "Camille",
+      "nom": "Arnaud",
+      "email": "camille.arnaud@atrium.example",
+      "fonction": "Chiffreuse",
+      "service": "COM",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1026",
+      "profil_clavis": "account_manager",
+      "roles": {
+        "clavis": "user",
+        "modulus": "estimator",
+        "codex": {
+          "role": "collaborateur"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1029",
+      "prenom": "Marc",
+      "nom": "Delorme",
+      "email": "marc.delorme@atrium.example",
+      "fonction": "Responsable des systèmes d'information",
+      "service": "DSI",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1003",
+      "profil_clavis": "it_admin",
+      "roles": {
+        "clavis": "admin",
+        "matrix": "Matrix.Administrateur",
+        "keystone": "director",
+        "arche": {
+          "role": "admin",
+          "perimetre": "groupe"
+        },
+        "crucible": {
+          "role": "admin",
+          "perimetre": "global"
+        },
+        "modulus": "admin",
+        "vector": "admin",
+        "ingenium": "admin",
+        "codex": {
+          "role": "gestionnaire",
+          "fonctions": [
+            "resp_si",
+            "resp_departement:DSI"
+          ]
+        },
+        "vigie": {
+          "role": "Direction"
+        },
+        "cursus": "rh_admin"
+      }
+    },
+    {
+      "matricule": "EMP-1030",
+      "prenom": "Yasmine",
+      "nom": "Aït-Saïd",
+      "email": "yasmine.ait-said@atrium.example",
+      "fonction": "Directrice R&D",
+      "service": "RDI",
+      "unite": null,
+      "site": "lyon",
+      "employeur": "groupe",
+      "manager": "EMP-1001",
+      "profil_clavis": "rd_manager",
+      "roles": {
+        "clavis": "user",
+        "crucible": {
+          "role": "rd_director",
+          "perimetre": "global"
+        },
+        "keystone": "depthead",
+        "ingenium": "reader",
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "resp_recherche",
+            "resp_departement:RDI"
+          ]
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1031",
+      "prenom": "Mehdi",
+      "nom": "Kaci",
+      "email": "mehdi.kaci@atrium.example",
+      "fonction": "Chef de projet R&D",
+      "service": "RDI",
+      "unite": "RDI-ESSAIS",
+      "site": "smc",
+      "employeur": "groupe",
+      "manager": "EMP-1030",
+      "profil_clavis": "rd_engineer",
+      "roles": {
+        "clavis": "user",
+        "keystone": "pm",
+        "crucible": {
+          "role": "project_lead",
+          "perimetre": "projet:SMC-004"
+        },
+        "codex": {
+          "role": "validateur",
+          "fonctions": [
+            "chef_projet",
+            "resp_programme"
+          ]
+        },
+        "vigie": {
+          "role": "Chef de projet"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1032",
+      "prenom": "Hélène",
+      "nom": "Marchal",
+      "email": "helene.marchal@atrium.example",
+      "fonction": "Directrice générale de SMC",
+      "service": "DIR",
+      "unite": null,
+      "site": "smc",
+      "employeur": "SMC",
+      "manager": "EMP-1002",
+      "profil_clavis": "direction",
+      "roles": {
+        "clavis": "user",
+        "arche": {
+          "role": "sponsor",
+          "perimetre": "filiale:SMC"
+        },
+        "crucible": {
+          "role": "viewer",
+          "perimetre": "entite:SMC"
+        },
+        "codex": {
+          "role": "validateur",
+          "fonctions": []
+        },
+        "vigie": {
+          "role": "Direction"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1033",
+      "prenom": "Antoine",
+      "nom": "Leroy",
+      "email": "antoine.leroy@atrium.example",
+      "fonction": "Coordinateur des moyens d'essais",
+      "service": "RDI",
+      "unite": "RDI-ESSAIS",
+      "site": "smc",
+      "employeur": "SMC",
+      "manager": "EMP-1032",
+      "profil_clavis": "project_coordinator",
+      "roles": {
+        "clavis": "user",
+        "crucible": {
+          "role": "coordinator",
+          "perimetre": "installations:LAB67, PDE"
+        },
+        "arche": {
+          "role": "project_lead",
+          "perimetre": "capex:cpx.smc-hall, cpx.smc-pde"
+        },
+        "codex": {
+          "role": "collaborateur"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1034",
+      "prenom": "Sandrine",
+      "nom": "Roux",
+      "email": "sandrine.roux@atrium.example",
+      "fonction": "Responsable du laboratoire 67",
+      "service": "RDI",
+      "unite": "RDI-ESSAIS",
+      "site": "smc",
+      "employeur": "SMC",
+      "manager": "EMP-1032",
+      "profil_clavis": "rd_manager",
+      "roles": {
+        "clavis": "user",
+        "crucible": {
+          "role": "facility_manager",
+          "perimetre": "installation:LAB67"
+        },
+        "codex": {
+          "role": "collaborateur"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1035",
+      "prenom": "Damien",
+      "nom": "Petit",
+      "email": "damien.petit@atrium.example",
+      "fonction": "Responsable du PDE",
+      "service": "RDI",
+      "unite": "RDI-ESSAIS",
+      "site": "smc",
+      "employeur": "SMC",
+      "manager": "EMP-1032",
+      "profil_clavis": "rd_manager",
+      "roles": {
+        "clavis": "user",
+        "crucible": {
+          "role": "facility_manager",
+          "perimetre": "installation:PDE"
+        },
+        "vigie": {
+          "role": "Chef de service"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1036",
+      "prenom": "Nathalie",
+      "nom": "Perret",
+      "email": "nathalie.perret@atrium.example",
+      "fonction": "Responsable sécurité pyrotechnique",
+      "service": "HSE",
+      "unite": null,
+      "site": "smc",
+      "employeur": "SMC",
+      "manager": "EMP-1032",
+      "profil_clavis": "hse",
+      "roles": {
+        "clavis": "user",
+        "crucible": {
+          "role": "safety",
+          "perimetre": "global"
+        },
+        "vigie": {
+          "role": "Animateur QHSE"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1037",
+      "prenom": "Julien",
+      "nom": "Masson",
+      "email": "julien.masson@atrium.example",
+      "fonction": "Technicien d'essais",
+      "service": "RDI",
+      "unite": "RDI-ESSAIS",
+      "site": "smc",
+      "employeur": "SMC",
+      "manager": "EMP-1035",
+      "profil_clavis": "rd_technician",
+      "roles": {
+        "clavis": "user",
+        "crucible": {
+          "role": "technician",
+          "perimetre": "installations:LAB67, PDE"
+        },
+        "vigie": {
+          "role": "Salarié"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1038",
+      "prenom": "Youssef",
+      "nom": "El Amrani",
+      "email": "youssef.el-amrani@atrium.example",
+      "fonction": "Directeur des zones Afrique",
+      "service": "DIR",
+      "unite": null,
+      "site": "kenitra",
+      "employeur": "groupe",
+      "manager": "EMP-1002",
+      "profil_clavis": "direction",
+      "roles": {
+        "clavis": "user",
+        "arche": {
+          "role": "zone_director",
+          "perimetre": "zones:AFN, AFO"
+        },
+        "modulus": "reader"
+      }
+    },
+    {
+      "matricule": "EMP-1039",
+      "prenom": "Karim",
+      "nom": "Benali",
+      "email": "karim.benali@atrium.example",
+      "fonction": "Directeur général d'APM",
+      "service": "DIR",
+      "unite": null,
+      "site": "kenitra",
+      "employeur": "APM",
+      "manager": "EMP-1038",
+      "profil_clavis": "direction",
+      "roles": {
+        "clavis": "user",
+        "arche": {
+          "role": "sponsor",
+          "perimetre": "filiale:APM"
+        },
+        "vigie": {
+          "role": "Chef de service"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1040",
+      "prenom": "Leïla",
+      "nom": "Bennani",
+      "email": "leila.bennani@atrium.example",
+      "fonction": "Cheffe de projet CAPEX",
+      "service": "PRJ",
+      "unite": null,
+      "site": "kenitra",
+      "employeur": "APM",
+      "manager": "EMP-1039",
+      "profil_clavis": "project_coordinator",
+      "roles": {
+        "clavis": "user",
+        "arche": {
+          "role": "project_lead",
+          "perimetre": "capex:cpx.apm-ligne1, cpx.apm-ligne2, cpx.apm-entrepot"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1041",
+      "prenom": "Salma",
+      "nom": "Tazi",
+      "email": "salma.tazi@atrium.example",
+      "fonction": "Contrôleuse de gestion",
+      "service": "FIN",
+      "unite": null,
+      "site": "kenitra",
+      "employeur": "APM",
+      "manager": "EMP-1039",
+      "profil_clavis": "finance",
+      "roles": {
+        "clavis": "user",
+        "arche": {
+          "role": "controller",
+          "perimetre": "filiale:APM"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1042",
+      "prenom": "Moussa",
+      "nom": "Ndiaye",
+      "email": "moussa.ndiaye@atrium.example",
+      "fonction": "Directeur général de SAI",
+      "service": "DIR",
+      "unite": null,
+      "site": "thies",
+      "employeur": "SAI",
+      "manager": "EMP-1038",
+      "profil_clavis": "direction",
+      "roles": {
+        "clavis": "user",
+        "arche": {
+          "role": "sponsor",
+          "perimetre": "filiale:SAI"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1043",
+      "prenom": "Fatou",
+      "nom": "Sarr",
+      "email": "fatou.sarr@atrium.example",
+      "fonction": "Cheffe de projet CAPEX",
+      "service": "PRJ",
+      "unite": null,
+      "site": "thies",
+      "employeur": "SAI",
+      "manager": "EMP-1042",
+      "profil_clavis": "project_coordinator",
+      "roles": {
+        "clavis": "user",
+        "arche": {
+          "role": "project_lead",
+          "perimetre": "capex:cpx.sai-thies, cpx.sai-kaolack"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1044",
+      "prenom": "Ibrahima",
+      "nom": "Fall",
+      "email": "ibrahima.fall@atrium.example",
+      "fonction": "Contrôleur de gestion",
+      "service": "FIN",
+      "unite": null,
+      "site": "thies",
+      "employeur": "SAI",
+      "manager": "EMP-1042",
+      "profil_clavis": "finance",
+      "roles": {
+        "clavis": "user",
+        "arche": {
+          "role": "controller",
+          "perimetre": "filiale:SAI"
+        }
+      }
+    },
+    {
+      "matricule": "EMP-1045",
+      "prenom": "Aminata",
+      "nom": "Diop",
+      "email": "aminata.diop@atrium.example",
+      "fonction": "Responsable HSE",
+      "service": "HSE",
+      "unite": null,
+      "site": "kaolack",
+      "employeur": "SAI",
+      "manager": "EMP-1042",
+      "profil_clavis": "hse",
+      "roles": {
+        "clavis": "user",
+        "arche": {
+          "role": "expert",
+          "perimetre": "capex:cpx.sai-thies, cpx.sai-kaolack (spécialité HSE)"
+        },
+        "vigie": {
+          "role": "Animateur QHSE"
+        }
+      }
+    }
+  ],
+  "personnes_exterieures": [
+    {
+      "cle": "ext.nereis-fournier",
+      "prenom": "Isabelle",
+      "nom": "Fournier",
+      "email": "isabelle.fournier@nereis-composites.example",
+      "fonction": "Responsable essais du partenaire",
+      "entite": "NEREIS",
+      "roles": {
+        "clavis": "user",
+        "crucible": {
+          "role": "partner",
+          "perimetre": "entite:NEREIS"
+        }
+      },
+      "note": "Compte Clavis sans matricule ni fiche Cursus (personne extérieure) ; seul accès : Crucible."
+    }
+  ],
+  "personnes_hors_annuaire": [
+    {
+      "cle": "int.chraibi",
+      "nom": "Rachid Chraibi",
+      "matricule_site": "I00101",
+      "categorie": "intérimaire",
+      "site": "lyon",
+      "note": "Publié par Cursus (matricule EMP attribué par Cursus au chargement, `matricule_site` I00101) ; sans compte Clavis. Poste de garde de Vigie."
+    },
+    {
+      "cle": "ext.levage-dubreuil",
+      "nom": "Franck Dubreuil",
+      "matricule_site": "E00201",
+      "categorie": "extérieur",
+      "entreprise": "ee.levage",
+      "site": "lyon",
+      "note": "Intervenant de l'entreprise extérieure du plan de prévention ; publié par Cursus, sans compte Clavis."
+    }
+  ],
+  "catalogue_roles": {
+    "_note": "role = clé de l'outil ; clavis = clé que Clavis publie (clavis.pub_acces.role) ; au_catalogue_clavis = présente dans ROLE_CATALOGUE de Clavis (src/domain/app-roles.ts).",
+    "clavis": [
+      {
+        "role": "admin",
+        "clavis": "admin",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "access_manager",
+        "clavis": "access_manager",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "reader",
+        "clavis": "reader",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "user",
+        "clavis": "user",
+        "au_catalogue_clavis": true
+      }
+    ],
+    "matrix": [
+      {
+        "role": "Matrix.Administrateur",
+        "clavis": "Matrix.Administrateur",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "Matrix.Lecture",
+        "clavis": "Matrix.Lecture",
+        "au_catalogue_clavis": true
+      }
+    ],
+    "keystone": [
+      {
+        "role": "director",
+        "clavis": "director",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "pm",
+        "clavis": "pm",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "depthead",
+        "clavis": "depthead",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "member",
+        "clavis": "member",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "englead",
+        "clavis": "englead",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "quality",
+        "clavis": "quality",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "procurement",
+        "clavis": "procurement",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "finance",
+        "clavis": "finance",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "logistics",
+        "clavis": "logistics",
+        "au_catalogue_clavis": true
+      }
+    ],
+    "arche": [
+      {
+        "role": "ceo",
+        "clavis": "ceo",
+        "au_catalogue_clavis": false
+      },
+      {
+        "role": "dir_ig",
+        "clavis": "dir_ig",
+        "au_catalogue_clavis": false
+      },
+      {
+        "role": "group_cfo",
+        "clavis": "group_cfo",
+        "au_catalogue_clavis": false
+      },
+      {
+        "role": "group_hse",
+        "clavis": "group_hse",
+        "au_catalogue_clavis": false
+      },
+      {
+        "role": "copil_member",
+        "clavis": "copil_member",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "zone_director",
+        "clavis": "zone_director",
+        "au_catalogue_clavis": false
+      },
+      {
+        "role": "sponsor",
+        "clavis": "sponsor",
+        "au_catalogue_clavis": false
+      },
+      {
+        "role": "project_lead",
+        "clavis": "project_lead",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "controller",
+        "clavis": "controller",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "co_dig",
+        "clavis": "co_dig",
+        "au_catalogue_clavis": false
+      },
+      {
+        "role": "engineering_pmo",
+        "clavis": "engineering_pmo",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "expert",
+        "clavis": "expert",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "admin",
+        "clavis": "admin",
+        "au_catalogue_clavis": true
+      }
+    ],
+    "crucible": [
+      {
+        "role": "rd_director",
+        "clavis": "rd_director",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "coordinator",
+        "clavis": "coordinator",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "safety",
+        "clavis": "safety",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "facility_manager",
+        "clavis": "facility_manager",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "project_lead",
+        "clavis": "project_lead",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "technician",
+        "clavis": "technician",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "partner",
+        "clavis": "partner",
+        "au_catalogue_clavis": false
+      },
+      {
+        "role": "viewer",
+        "clavis": "viewer",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "admin",
+        "clavis": "admin",
+        "au_catalogue_clavis": true
+      }
+    ],
+    "modulus": [
+      {
+        "role": "sales_director",
+        "clavis": "Modulus.SalesDirector",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "general_management",
+        "clavis": "Modulus.GeneralManagement",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "portfolio_management",
+        "clavis": "Modulus.PortfolioManagement",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "estimator",
+        "clavis": "Modulus.Estimator",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "engineering",
+        "clavis": "Modulus.Engineering",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "sales",
+        "clavis": "Modulus.Sales",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "admin",
+        "clavis": "Modulus.Admin",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "reader",
+        "clavis": "Modulus.Reader",
+        "au_catalogue_clavis": true
+      }
+    ],
+    "vector": [
+      {
+        "role": "manager",
+        "clavis": "Vector.Manager",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "admin",
+        "clavis": "Vector.Admin",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "coordinator",
+        "clavis": "Vector.Coordinator",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "compliance",
+        "clavis": "Vector.Compliance",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "finance",
+        "clavis": "Vector.Finance",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "packing",
+        "clavis": "Vector.Packing",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "requester",
+        "clavis": "Vector.Requester",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "reader",
+        "clavis": "Vector.Reader",
+        "au_catalogue_clavis": true
+      }
+    ],
+    "ingenium": [
+      {
+        "role": "engineering_lead",
+        "clavis": "Ingenium.EngineeringLead",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "engineer",
+        "clavis": "Ingenium.Engineer",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "designer",
+        "clavis": "Ingenium.Designer",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "document_controller",
+        "clavis": "Ingenium.DocumentController",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "admin",
+        "clavis": "Ingenium.Admin",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "reader",
+        "clavis": "Ingenium.Reader",
+        "au_catalogue_clavis": true
+      }
+    ],
+    "codex": [
+      {
+        "role": "collaborateur",
+        "clavis": "collaborateur",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "validateur",
+        "clavis": "validateur",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "auditeur",
+        "clavis": "auditeur",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "gestionnaire",
+        "clavis": "gestionnaire",
+        "au_catalogue_clavis": true
+      }
+    ],
+    "vigie": [
+      {
+        "role": "Animateur QHSE",
+        "clavis": "Vigie.AnimateurQHSE",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "Direction",
+        "clavis": "Vigie.Direction",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "Chef de service",
+        "clavis": "Vigie.ChefService",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "Chef de projet",
+        "clavis": "Vigie.ChefProjet",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "Salarié",
+        "clavis": "Vigie.Salarie",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "CSE",
+        "clavis": "Vigie.CSE",
+        "au_catalogue_clavis": true
+      }
+    ],
+    "cursus": [
+      {
+        "role": "rh_admin",
+        "clavis": "rh_admin",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "rh_gestionnaire",
+        "clavis": "rh_gestionnaire",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "referent_hse",
+        "clavis": "referent_hse",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "comptabilite",
+        "clavis": "comptabilite",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "lecture_seule",
+        "clavis": "lecture_seule",
+        "au_catalogue_clavis": true
+      },
+      {
+        "role": "aucun",
+        "clavis": "aucun",
+        "au_catalogue_clavis": true
+      }
+    ]
+  },
+  "roles_de_validation": [
+    {
+      "outil": "keystone",
+      "workflow": "keystone.project / change-request / deliverable / eco-ncr / purchasing / itp",
+      "roles": [
+        "director",
+        "pm",
+        "member",
+        "quality",
+        "englead",
+        "procurement"
+      ]
+    },
+    {
+      "outil": "arche",
+      "workflow": "arche.capex_opening / budget_typology / dossier_gate / machine_needs / execution_closure / portfolio",
+      "roles": [
+        "sponsor",
+        "zone_director",
+        "dir_ig",
+        "ceo",
+        "project_lead",
+        "controller",
+        "group_cfo",
+        "group_hse",
+        "copil_member",
+        "expert"
+      ]
+    },
+    {
+      "outil": "crucible",
+      "workflow": "booking / exclusion_rule / substitution / engine_proposals / conflict_arbitration / incident_recovery",
+      "roles": [
+        "rd_director",
+        "coordinator",
+        "safety",
+        "facility_manager",
+        "project_lead",
+        "technician",
+        "partner"
+      ]
+    },
+    {
+      "outil": "modulus",
+      "workflow": "customer / catalogue / pricing / deal-offer / order",
+      "roles": [
+        "sales_director",
+        "general_management",
+        "engineering",
+        "sales"
+      ]
+    },
+    {
+      "outil": "vector",
+      "workflow": "request / shipment / rfq / documents / incident / costs",
+      "roles": [
+        "manager",
+        "coordinator",
+        "compliance",
+        "requester",
+        "finance"
+      ]
+    },
+    {
+      "outil": "ingenium",
+      "workflow": "switchover / deliverable / pid / part / bom / ce / review",
+      "roles": [
+        "admin",
+        "engineering_lead",
+        "engineer",
+        "document_controller"
+      ]
+    },
+    {
+      "outil": "codex",
+      "workflow": "document / revision / retention",
+      "roles": [
+        "collaborateur",
+        "validateur",
+        "gestionnaire"
+      ]
+    },
+    {
+      "outil": "vigie",
+      "workflow": "event / action / prevention / duerp / audit-review / eco / process-safety",
+      "roles": [
+        "Animateur QHSE",
+        "Direction",
+        "Chef de service",
+        "Chef de projet",
+        "Salarié",
+        "CSE"
+      ]
+    },
+    {
+      "outil": "cursus",
+      "workflow": "absence / timesheet / training / habilitation / expenses",
+      "roles": [
+        "rh_admin",
+        "referent_hse",
+        "comptabilite"
+      ],
+      "note": "« manager » et « collaborateur » viennent de la fiche (équipes), pas d'un profil : chaque salarié a un manager dans `personnes`."
+    },
+    {
+      "outil": "clavis",
+      "workflow": "arrival / right / request / review / departure",
+      "roles": [
+        "admin",
+        "access_manager"
+      ],
+      "note": "« manager » = le manager direct de la fiche (manager_id)."
+    },
+    {
+      "outil": "matrix",
+      "workflow": "referentials / publication / link",
+      "roles": [
+        "Matrix.Administrateur"
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "code": "APM",
+      "code3": "APM",
+      "nom": "Atlas Process Maroc",
+      "type": "subsidiary",
+      "filiale": "APM",
+      "pays": "MA",
+      "statut": "client",
+      "segment": "explosives",
+      "responsable": "EMP-1027",
+      "sites": [
+        {
+          "code": "KENITRA",
+          "nom": "Usine de Kénitra",
+          "type": "plant",
+          "pays": "MA",
+          "site_matrix": "kenitra"
+        }
+      ]
+    },
+    {
+      "code": "SAI",
+      "code3": "SAI",
+      "nom": "Sahel Applications Industrielles",
+      "type": "subsidiary",
+      "filiale": "SAI",
+      "pays": "SN",
+      "statut": "client",
+      "segment": "explosives",
+      "responsable": "EMP-1027",
+      "sites": [
+        {
+          "code": "THIES",
+          "nom": "Centre de production de Thiès",
+          "type": "plant",
+          "pays": "SN",
+          "site_matrix": "thies"
+        },
+        {
+          "code": "KAOLACK",
+          "nom": "Dépôt de Kaolack",
+          "type": "depot",
+          "pays": "SN",
+          "site_matrix": "kaolack"
+        }
+      ]
+    },
+    {
+      "code": "SMC",
+      "code3": "SMC",
+      "nom": "Sud Méditerranée Caractérisation",
+      "type": "subsidiary",
+      "filiale": "SMC",
+      "pays": "FR",
+      "statut": "client",
+      "segment": "other",
+      "responsable": "EMP-1027",
+      "sites": [
+        {
+          "code": "SMC",
+          "nom": "Centre d'essais",
+          "type": "plant",
+          "pays": "FR",
+          "site_matrix": "smc"
+        }
+      ],
+      "note": "Client interne du projet R&D confidentiel."
+    },
+    {
+      "code": "KRB",
+      "code3": "KRB",
+      "nom": "Kereba Mining",
+      "type": "mining_site",
+      "pays": "GH",
+      "statut": "client",
+      "segment": "open_pit",
+      "responsable": "EMP-1027",
+      "sites": [
+        {
+          "code": "KRB-NORD",
+          "nom": "Fosse nord de Kereba",
+          "type": "open_pit_mine",
+          "pays": "GH"
+        }
+      ]
+    },
+    {
+      "code": "VDO",
+      "code3": "VDO",
+      "nom": "Carrières du Val d'Orme",
+      "type": "external",
+      "pays": "FR",
+      "statut": "client",
+      "segment": "quarry",
+      "responsable": "EMP-1027",
+      "sites": [
+        {
+          "code": "VDO-CARRIERE",
+          "nom": "Carrière du Val d'Orme",
+          "type": "quarry",
+          "pays": "FR"
+        }
+      ]
+    },
+    {
+      "code": "ELA",
+      "code3": "ELA",
+      "nom": "Industries de la Lagune",
+      "type": "external",
+      "pays": "CI",
+      "statut": "client",
+      "segment": "explosives",
+      "responsable": "EMP-1027",
+      "sites": [
+        {
+          "code": "LAGUNE-NORD",
+          "nom": "Usine Lagune-Nord",
+          "type": "plant",
+          "pays": "CI"
+        }
+      ]
+    },
+    {
+      "code": "VLD",
+      "code3": "VLD",
+      "nom": "Veldspar Mining",
+      "type": "mining_site",
+      "pays": "ZA",
+      "statut": "client",
+      "segment": "underground",
+      "responsable": "EMP-1027",
+      "sites": [
+        {
+          "code": "VLD-PUITS-2",
+          "nom": "Puits 2 de Veldspar",
+          "type": "underground_mine",
+          "pays": "ZA"
+        }
+      ],
+      "note": "Exploite une unité EMP-200 livrée avant la démo (parc installé) : client des pièces de rechange."
+    },
+    {
+      "code": "PNV",
+      "code3": "PNV",
+      "nom": "Minera Puna Verde",
+      "type": "mining_site",
+      "pays": "BR",
+      "statut": "prospect",
+      "segment": "open_pit",
+      "responsable": "EMP-1027",
+      "sites": [
+        {
+          "code": "PNV-FOSSE",
+          "nom": "Fosse de Puna Verde",
+          "type": "open_pit_mine",
+          "pays": "BR"
+        }
+      ],
+      "note": "Offre perdue (savoir-faire « chiffré »)."
+    },
+    {
+      "code": "TRL",
+      "code3": "TRL",
+      "nom": "Terralba Resources",
+      "type": "mining_site",
+      "pays": "AU",
+      "statut": "prospect",
+      "segment": "open_pit",
+      "responsable": "EMP-1027",
+      "sites": [
+        {
+          "code": "TRL-EST",
+          "nom": "Mine est de Terralba",
+          "type": "open_pit_mine",
+          "pays": "AU"
+        }
+      ]
+    },
+    {
+      "code": "NRD",
+      "code3": "NRD",
+      "nom": "Mines du Nordet",
+      "type": "mining_site",
+      "pays": "CA",
+      "statut": "prospect",
+      "segment": "underground",
+      "responsable": "EMP-1027",
+      "sites": [
+        {
+          "code": "NRD-SUD",
+          "nom": "Mine sud du Nordet",
+          "type": "underground_mine",
+          "pays": "CA"
+        }
+      ],
+      "note": "Prospect sans affaire (registre CRM, activités seulement)."
+    },
+    {
+      "code": "MKR",
+      "code3": "MKR",
+      "nom": "Makora Minerals",
+      "type": "mining_site",
+      "pays": "KE",
+      "statut": "prospect",
+      "segment": "quarry",
+      "responsable": "EMP-1027",
+      "sites": [
+        {
+          "code": "MKR-CARRIERE",
+          "nom": "Carrière de Makora",
+          "type": "quarry",
+          "pays": "KE"
+        }
+      ],
+      "note": "Prospect sans affaire."
+    },
+    {
+      "code": "QBI",
+      "code3": "QBI",
+      "nom": "Cave di Quarzo Bianco",
+      "type": "external",
+      "pays": "IT",
+      "statut": "prospect",
+      "segment": "quarry",
+      "responsable": "EMP-1027",
+      "sites": [
+        {
+          "code": "QBI-CAVA",
+          "nom": "Carrière de quartz",
+          "type": "quarry",
+          "pays": "IT"
+        }
+      ],
+      "archive": true,
+      "note": "Prospect archivé avec motif (archivage par la direction commerciale)."
+    }
+  ],
+  "contacts_clients": [
+    {
+      "client": "KRB",
+      "nom": "Kwame Asante-Boadu",
+      "fonction": "Directeur de la fosse",
+      "email": "k.asante-boadu@kereba-mining.example"
+    },
+    {
+      "client": "VDO",
+      "nom": "Bernard Lagarde",
+      "fonction": "Directeur d'exploitation",
+      "email": "b.lagarde@val-dorme.example"
+    },
+    {
+      "client": "ELA",
+      "nom": "Aya Kouassi",
+      "fonction": "Responsable des achats",
+      "email": "a.kouassi@industries-lagune.example"
+    },
+    {
+      "client": "VLD",
+      "nom": "Pieter van der Berg",
+      "fonction": "Responsable maintenance",
+      "email": "p.vanderberg@veldspar.example"
+    },
+    {
+      "client": "TRL",
+      "nom": "Grace Whitfield",
+      "fonction": "Ingénieure procédés",
+      "email": "g.whitfield@terralba.example"
+    }
+  ],
+  "catalogue": {
+    "source": "Modulus (catalogue unique ; le catalogue de Keystone prend les mêmes codes, décision DEMO-5)",
+    "types": [
+      {
+        "code": "EMP",
+        "libelle": "Unité fixe de fabrication"
+      },
+      {
+        "code": "MEMU",
+        "libelle": "Unité mobile de fabrication"
+      },
+      {
+        "code": "SPUR",
+        "libelle": "Unité de stockage et de pompage"
+      }
+    ],
+    "machines": [
+      {
+        "code": "EMP-200",
+        "type": "EMP",
+        "libelle": "Unité fixe 20 t/h",
+        "etat": "publiée",
+        "prix_vente_keur": 900,
+        "budget_keur": 640
+      },
+      {
+        "code": "EMP-400",
+        "type": "EMP",
+        "libelle": "Unité fixe 40 t/h",
+        "etat": "publiée (nouvelle version en brouillon après l'ECO de la pompe)",
+        "prix_vente_keur": 1350,
+        "budget_keur": 960
+      },
+      {
+        "code": "MEMU-50",
+        "type": "MEMU",
+        "libelle": "Unité mobile, charge utile 5 t",
+        "etat": "publiée",
+        "prix_vente_keur": 450,
+        "budget_keur": 320
+      },
+      {
+        "code": "MEMU-80",
+        "type": "MEMU",
+        "libelle": "Unité mobile, charge utile 8 t",
+        "etat": "publiée",
+        "prix_vente_keur": 600,
+        "budget_keur": 430
+      },
+      {
+        "code": "SPUR-30",
+        "type": "SPUR",
+        "libelle": "Stockage et pompage 30 m³",
+        "etat": "publiée",
+        "prix_vente_keur": 250,
+        "budget_keur": 175
+      },
+      {
+        "code": "MEMU-120",
+        "type": "MEMU",
+        "libelle": "Unité mobile, charge utile 12 t",
+        "etat": "brouillon",
+        "prix_vente_keur": 780,
+        "budget_keur": 560
+      }
+    ],
+    "options": [
+      {
+        "code": "OPT-AUT-01",
+        "libelle": "Supervision à distance"
+      },
+      {
+        "code": "OPT-AUT-02",
+        "libelle": "Interface Profinet vers l'automate client"
+      },
+      {
+        "code": "OPT-SEC-01",
+        "libelle": "Détection incendie renforcée"
+      },
+      {
+        "code": "OPT-ENV-02",
+        "libelle": "Kit climat tropical"
+      },
+      {
+        "code": "OPT-SRV-01",
+        "libelle": "Pack pièces de rechange 2 ans"
+      }
+    ],
+    "grilles_prix": [
+      {
+        "code": "GRILLE-{A}",
+        "etat": "publiée",
+        "note": "{A} = année du jour métier"
+      },
+      {
+        "code": "GRILLE-{A+1}",
+        "etat": "à valider (DG)",
+        "note": "remise maximale au-delà du seuil : confirmation de la direction générale"
+      }
+    ],
+    "articles": [
+      {
+        "code": "ART-101118",
+        "designation": "Pompe volumétrique 15 kW",
+        "machines": [
+          "EMP-200"
+        ],
+        "ingenium": "validé"
+      },
+      {
+        "code": "ART-102507",
+        "designation": "Débitmètre massique DN50",
+        "machines": [
+          "EMP-200"
+        ],
+        "ingenium": "validé"
+      },
+      {
+        "code": "ART-201118",
+        "designation": "Pompe volumétrique 15 kW",
+        "machines": [
+          "EMP-400"
+        ],
+        "ingenium": "obsolète après ECO (remplacé par ART-201119)"
+      },
+      {
+        "code": "ART-201119",
+        "designation": "Pompe volumétrique 18,5 kW",
+        "machines": [
+          "EMP-400"
+        ],
+        "ingenium": "à valider (créé par l'ECO)"
+      },
+      {
+        "code": "ART-200210",
+        "designation": "Châssis mécano-soudé",
+        "machines": [
+          "EMP-400"
+        ],
+        "ingenium": "validé"
+      },
+      {
+        "code": "ART-402015",
+        "designation": "Automate et armoire de commande",
+        "machines": [
+          "MEMU-80"
+        ],
+        "ingenium": "validé"
+      },
+      {
+        "code": "ART-500780",
+        "designation": "Cuve produit 10 m³",
+        "machines": [
+          "SPUR-30"
+        ],
+        "ingenium": "validé"
+      },
+      {
+        "code": "ART-800250",
+        "designation": "Groupe froid 15 kW (kit climat tropical)",
+        "machines": [],
+        "ingenium": "validé"
+      }
+    ],
+    "note_articles": "Forme ART-<chiffre de la machine><article de base> de la démo de Modulus ; l'article appartient au référentiel technique d'Ingenium (une seule source)."
+  },
+  "projets": [
+    {
+      "cle": "prj.apm-ligne1",
+      "code_attendu": "APM-001",
+      "nom": "Unité fixe 20 t/h — ligne 1 de Kénitra",
+      "client": "APM",
+      "site_client": "KENITRA",
+      "equipements": [
+        {
+          "ref": "EQ-01",
+          "machine": "EMP-200",
+          "quantite": 1,
+          "options": [
+            "OPT-ENV-02"
+          ]
+        }
+      ],
+      "affaire": "af.apm-ligne1",
+      "capex": "cpx.apm-ligne1",
+      "besoin": "cpx.apm-ligne1/B01",
+      "phase": "garantie",
+      "cree": "J-560",
+      "jalons": {
+        "FAT": "J-250",
+        "livraison": "J-180",
+        "mise_en_service": "J-75",
+        "fin_garantie": "J+290"
+      },
+      "confidentiel": false,
+      "equipe": {
+        "pm": "EMP-1007",
+        "referent_ingenierie": "EMP-1010",
+        "process": "EMP-1010",
+        "mecanique": "EMP-1011",
+        "electricite": "EMP-1012",
+        "automatisme": "EMP-1013",
+        "projeteur": "EMP-1014",
+        "qualite": "EMP-1015",
+        "achats": "EMP-1022",
+        "logistique": "EMP-1024",
+        "chantier": "EMP-1019"
+      }
+    },
+    {
+      "cle": "prj.krb-memu",
+      "code_attendu": "KRB-002",
+      "nom": "Trois unités mobiles 5 t — fosse nord de Kereba",
+      "client": "KRB",
+      "site_client": "KRB-NORD",
+      "equipements": [
+        {
+          "ref": "EQ-01",
+          "machine": "MEMU-50",
+          "quantite": 3,
+          "options": [
+            "OPT-SRV-01"
+          ]
+        }
+      ],
+      "affaire": "af.krb-memu",
+      "capex": null,
+      "phase": "chantier",
+      "cree": "J-420",
+      "jalons": {
+        "FAT": "J-95",
+        "livraison": "J-20",
+        "mise_en_service": "J+25"
+      },
+      "confidentiel": false,
+      "equipe": {
+        "pm": "EMP-1006",
+        "referent_ingenierie": "EMP-1010",
+        "process": "EMP-1010",
+        "mecanique": "EMP-1011",
+        "electricite": "EMP-1012",
+        "automatisme": "EMP-1013",
+        "projeteur": "EMP-1014",
+        "qualite": "EMP-1015",
+        "achats": "EMP-1022",
+        "logistique": "EMP-1024",
+        "chantier": "EMP-1019"
+      }
+    },
+    {
+      "cle": "prj.vdo-emp",
+      "code_attendu": "VDO-003",
+      "nom": "Unité fixe 20 t/h — carrière du Val d'Orme",
+      "client": "VDO",
+      "site_client": "VDO-CARRIERE",
+      "equipements": [
+        {
+          "ref": "EQ-01",
+          "machine": "EMP-200",
+          "quantite": 1,
+          "options": [
+            "OPT-AUT-02"
+          ]
+        }
+      ],
+      "affaire": "af.vdo-emp",
+      "capex": null,
+      "phase": "fat",
+      "cree": "J-300",
+      "jalons": {
+        "FAT": "J+5",
+        "livraison": "J+20",
+        "mise_en_service": "J+50"
+      },
+      "confidentiel": false,
+      "equipe": {
+        "pm": "EMP-1007",
+        "referent_ingenierie": "EMP-1010",
+        "process": "EMP-1010",
+        "mecanique": "EMP-1011",
+        "electricite": "EMP-1012",
+        "automatisme": "EMP-1013",
+        "projeteur": "EMP-1014",
+        "qualite": "EMP-1015",
+        "achats": "EMP-1022",
+        "logistique": "EMP-1024",
+        "chantier": "EMP-1019"
+      }
+    },
+    {
+      "cle": "prj.smc-hybride",
+      "code_attendu": "SMC-004",
+      "nom": "Prototype d'unité mobile hybride",
+      "client": "SMC",
+      "site_client": "SMC",
+      "equipements": [
+        {
+          "ref": "EQ-01",
+          "machine": null,
+          "quantite": 1,
+          "options": [],
+          "note": "prototype hors catalogue (base MEMU-80)"
+        }
+      ],
+      "affaire": null,
+      "capex": null,
+      "phase": "etudes",
+      "cree": "J-200",
+      "jalons": {
+        "gel_conception": "J+20",
+        "essais_qualification": "J+75"
+      },
+      "confidentiel": true,
+      "equipe": {
+        "pm": "EMP-1031",
+        "referent_ingenierie": "EMP-1010",
+        "automatisme": "EMP-1013",
+        "directrice_rd": "EMP-1030",
+        "essais": "EMP-1033"
+      },
+      "note": "Projet R&D confidentiel : vu par son équipe seule (et le directeur de portefeuille de Keystone, CF-1) ; ses réservations dans Crucible sont masquées hors équipe."
+    },
+    {
+      "cle": "prj.apm-ligne2",
+      "code_attendu": "APM-005",
+      "nom": "Unité fixe 40 t/h — ligne 2 de Kénitra",
+      "client": "APM",
+      "site_client": "KENITRA",
+      "equipements": [
+        {
+          "ref": "EQ-01",
+          "machine": "EMP-400",
+          "quantite": 1,
+          "options": [
+            "OPT-SEC-01",
+            "OPT-ENV-02"
+          ]
+        }
+      ],
+      "affaire": "af.apm-ligne2",
+      "capex": "cpx.apm-ligne2",
+      "besoin": "cpx.apm-ligne2/B01",
+      "phase": "fabrication_assemblage",
+      "cree": "J-140",
+      "jalons": {
+        "FAT": "J+40",
+        "livraison": "J+75",
+        "mise_en_service": "J+130"
+      },
+      "confidentiel": false,
+      "equipe": {
+        "pm": "EMP-1006",
+        "referent_ingenierie": "EMP-1010",
+        "process": "EMP-1010",
+        "mecanique": "EMP-1011",
+        "electricite": "EMP-1012",
+        "automatisme": "EMP-1013",
+        "projeteur": "EMP-1014",
+        "qualite": "EMP-1015",
+        "achats": "EMP-1022",
+        "logistique": "EMP-1024",
+        "chantier": "EMP-1019"
+      }
+    },
+    {
+      "cle": "prj.sai-memu",
+      "code_attendu": "SAI-006",
+      "nom": "Deux unités mobiles 8 t — Thiès",
+      "client": "SAI",
+      "site_client": "THIES",
+      "equipements": [
+        {
+          "ref": "EQ-01",
+          "machine": "MEMU-80",
+          "quantite": 1,
+          "options": [
+            "OPT-ENV-02"
+          ]
+        },
+        {
+          "ref": "EQ-02",
+          "machine": "MEMU-80",
+          "quantite": 1,
+          "options": [
+            "OPT-ENV-02"
+          ]
+        }
+      ],
+      "affaire": "af.sai-thies-memu",
+      "capex": "cpx.sai-thies",
+      "besoin": "cpx.sai-thies/B01",
+      "phase": "approvisionnements",
+      "cree": "J-80",
+      "jalons": {
+        "FAT": "J+90",
+        "livraison": "J+120"
+      },
+      "confidentiel": false,
+      "equipe": {
+        "pm": "EMP-1006",
+        "referent_ingenierie": "EMP-1010",
+        "process": "EMP-1010",
+        "mecanique": "EMP-1011",
+        "electricite": "EMP-1012",
+        "automatisme": "EMP-1013",
+        "projeteur": "EMP-1014",
+        "qualite": "EMP-1015",
+        "achats": "EMP-1022",
+        "logistique": "EMP-1024",
+        "chantier": "EMP-1019"
+      }
+    },
+    {
+      "cle": "prj.sai-spur",
+      "code_attendu": "SAI-007",
+      "nom": "Unité de stockage et pompage 30 m³ — Thiès",
+      "client": "SAI",
+      "site_client": "THIES",
+      "equipements": [
+        {
+          "ref": "EQ-01",
+          "machine": "SPUR-30",
+          "quantite": 1,
+          "options": []
+        }
+      ],
+      "affaire": "af.sai-thies-spur",
+      "capex": "cpx.sai-thies",
+      "besoin": "cpx.sai-thies/B02",
+      "phase": "etudes",
+      "cree": "J-80",
+      "jalons": {
+        "FAT": "J+110",
+        "livraison": "J+140"
+      },
+      "confidentiel": false,
+      "equipe": {
+        "pm": "EMP-1007",
+        "referent_ingenierie": "EMP-1010",
+        "process": "EMP-1010",
+        "mecanique": "EMP-1011",
+        "electricite": "EMP-1012",
+        "automatisme": "EMP-1013",
+        "projeteur": "EMP-1014",
+        "qualite": "EMP-1015",
+        "achats": "EMP-1022",
+        "logistique": "EMP-1024",
+        "chantier": "EMP-1019"
+      }
+    },
+    {
+      "cle": "prj.ela-lagune",
+      "code_attendu": "ELA-008",
+      "nom": "Unité fixe 40 t/h et deux stockages — Lagune-Nord",
+      "client": "ELA",
+      "site_client": "LAGUNE-NORD",
+      "equipements": [
+        {
+          "ref": "EQ-01",
+          "machine": "EMP-400",
+          "quantite": 1,
+          "options": [
+            "OPT-AUT-01",
+            "OPT-ENV-02"
+          ]
+        },
+        {
+          "ref": "EQ-02",
+          "machine": "SPUR-30",
+          "quantite": 2,
+          "options": []
+        }
+      ],
+      "affaire": "af.ela-lagune",
+      "capex": null,
+      "phase": "etudes",
+      "cree": "J-45",
+      "jalons": {
+        "FAT": "J+160",
+        "livraison": "J+200"
+      },
+      "confidentiel": false,
+      "equipe": {
+        "pm": "EMP-1007",
+        "referent_ingenierie": "EMP-1010",
+        "process": "EMP-1010",
+        "mecanique": "EMP-1011",
+        "electricite": "EMP-1012",
+        "automatisme": "EMP-1013",
+        "projeteur": "EMP-1014",
+        "qualite": "EMP-1015",
+        "achats": "EMP-1022",
+        "logistique": "EMP-1024",
+        "chantier": "EMP-1019"
+      },
+      "note": "Projet à plusieurs équipements (R-185)."
+    }
+  ],
+  "numeros_reserves": [
+    {
+      "cle": "chrono.vld-pieces",
+      "numero_attendu": "VLD-009",
+      "par": "modulus",
+      "via": "POST /api/v1/project-numbers de Keystone (DK-3)",
+      "affaire": "af.vld-pieces",
+      "quand": "J-12",
+      "note": "Numéro du chrono sans projet Keystone (pièces de rechange)."
+    }
+  ],
+  "affaires": [
+    {
+      "cle": "af.apm-ligne1",
+      "numero": "AF-AAAA-NNNN (attribué par Modulus)",
+      "client": "APM",
+      "site": "KENITRA",
+      "nature": "machines",
+      "lignes": [
+        {
+          "machine": "EMP-200",
+          "quantite": 1,
+          "options": [
+            "OPT-ENV-02"
+          ]
+        }
+      ],
+      "etat": "commandée",
+      "charge_affaires": "EMP-1027",
+      "besoin": "cpx.apm-ligne1/B01",
+      "offre": {
+        "envoyee": "J-575",
+        "revue": {
+          "demandeur": "EMP-1027",
+          "valideur": "EMP-1026"
+        }
+      },
+      "commande": "J-565",
+      "projet": "prj.apm-ligne1"
+    },
+    {
+      "cle": "af.krb-memu",
+      "numero": "AF-AAAA-NNNN (attribué par Modulus)",
+      "client": "KRB",
+      "site": "KRB-NORD",
+      "nature": "machines",
+      "lignes": [
+        {
+          "machine": "MEMU-50",
+          "quantite": 3,
+          "options": [
+            "OPT-SRV-01"
+          ]
+        }
+      ],
+      "etat": "commandée",
+      "charge_affaires": "EMP-1027",
+      "offre": {
+        "envoyee": "J-440",
+        "revue": {
+          "demandeur": "EMP-1027",
+          "valideur": "EMP-1026"
+        }
+      },
+      "commande": "J-425",
+      "projet": "prj.krb-memu"
+    },
+    {
+      "cle": "af.vdo-emp",
+      "numero": "AF-AAAA-NNNN (attribué par Modulus)",
+      "client": "VDO",
+      "site": "VDO-CARRIERE",
+      "nature": "machines",
+      "lignes": [
+        {
+          "machine": "EMP-200",
+          "quantite": 1,
+          "options": [
+            "OPT-AUT-02"
+          ]
+        }
+      ],
+      "etat": "commandée",
+      "charge_affaires": "EMP-1027",
+      "offre": {
+        "envoyee": "J-320",
+        "revue": {
+          "demandeur": "EMP-1027",
+          "valideur": "EMP-1026"
+        }
+      },
+      "commande": "J-305",
+      "projet": "prj.vdo-emp"
+    },
+    {
+      "cle": "af.apm-ligne2",
+      "numero": "AF-AAAA-NNNN (attribué par Modulus)",
+      "client": "APM",
+      "site": "KENITRA",
+      "nature": "machines",
+      "lignes": [
+        {
+          "machine": "EMP-400",
+          "quantite": 1,
+          "options": [
+            "OPT-SEC-01",
+            "OPT-ENV-02"
+          ]
+        }
+      ],
+      "etat": "commandée",
+      "charge_affaires": "EMP-1027",
+      "besoin": "cpx.apm-ligne2/B01",
+      "offre": {
+        "envoyee": "J-175",
+        "remise_pct": 8,
+        "revue": {
+          "demandeur": "EMP-1027",
+          "valideur": "EMP-1026",
+          "confirmation_dg": "EMP-1001"
+        }
+      },
+      "commande": "J-142",
+      "projet": "prj.apm-ligne2",
+      "note": "Remise au-delà du seuil : revue d'offre par la direction commerciale puis la direction générale."
+    },
+    {
+      "cle": "af.sai-thies-memu",
+      "numero": "AF-AAAA-NNNN (attribué par Modulus)",
+      "client": "SAI",
+      "site": "THIES",
+      "nature": "machines",
+      "lignes": [
+        {
+          "machine": "MEMU-80",
+          "quantite": 2,
+          "options": [
+            "OPT-ENV-02"
+          ]
+        }
+      ],
+      "etat": "commandée",
+      "charge_affaires": "EMP-1027",
+      "besoin": "cpx.sai-thies/B01",
+      "offre": {
+        "envoyee": "J-110",
+        "revue": {
+          "demandeur": "EMP-1027",
+          "valideur": "EMP-1026"
+        }
+      },
+      "commande": "J-82",
+      "projet": "prj.sai-memu"
+    },
+    {
+      "cle": "af.sai-thies-spur",
+      "numero": "AF-AAAA-NNNN (attribué par Modulus)",
+      "client": "SAI",
+      "site": "THIES",
+      "nature": "machines",
+      "lignes": [
+        {
+          "machine": "SPUR-30",
+          "quantite": 1,
+          "options": []
+        }
+      ],
+      "etat": "commandée",
+      "charge_affaires": "EMP-1027",
+      "besoin": "cpx.sai-thies/B02",
+      "offre": {
+        "envoyee": "J-108",
+        "revue": {
+          "demandeur": "EMP-1027",
+          "valideur": "EMP-1026"
+        }
+      },
+      "commande": "J-82",
+      "projet": "prj.sai-spur"
+    },
+    {
+      "cle": "af.ela-lagune",
+      "numero": "AF-AAAA-NNNN (attribué par Modulus)",
+      "client": "ELA",
+      "site": "LAGUNE-NORD",
+      "nature": "machines",
+      "lignes": [
+        {
+          "machine": "EMP-400",
+          "quantite": 1,
+          "options": [
+            "OPT-AUT-01",
+            "OPT-ENV-02"
+          ]
+        },
+        {
+          "machine": "SPUR-30",
+          "quantite": 2,
+          "options": []
+        }
+      ],
+      "etat": "commandée",
+      "charge_affaires": "EMP-1027",
+      "offre": {
+        "envoyee": "J-70",
+        "revue": {
+          "demandeur": "EMP-1027",
+          "valideur": "EMP-1026"
+        }
+      },
+      "commande": "J-48",
+      "projet": "prj.ela-lagune",
+      "cotation": {
+        "numero": "DC-AAAA-NNNN",
+        "objet": "Implantation des deux SPUR-30 sur dalle existante",
+        "chiffreur": "EMP-1028",
+        "etat": "répondue",
+        "quand": "J-85"
+      }
+    },
+    {
+      "cle": "af.sai-kaolack",
+      "numero": "AF-AAAA-NNNN (attribué par Modulus)",
+      "client": "SAI",
+      "site": "KAOLACK",
+      "nature": "machines",
+      "lignes": [
+        {
+          "machine": "SPUR-30",
+          "quantite": 1,
+          "options": [
+            "OPT-ENV-02"
+          ]
+        }
+      ],
+      "etat": "offre envoyée",
+      "charge_affaires": "EMP-1027",
+      "besoin": "cpx.sai-kaolack/B01",
+      "offre": {
+        "envoyee": "J-20",
+        "valide_jusqu_a": "J+70",
+        "ferme": true,
+        "revue": {
+          "demandeur": "EMP-1027",
+          "valideur": "EMP-1026"
+        }
+      },
+      "note": "Offre ferme valide : critère G2 « offre ferme pour chaque besoin » rempli dans Arche ; commande attendue après la G2 (J+40)."
+    },
+    {
+      "cle": "af.trl-memu120",
+      "numero": "AF-AAAA-NNNN (attribué par Modulus)",
+      "client": "TRL",
+      "site": "TRL-EST",
+      "nature": "machines",
+      "lignes": [
+        {
+          "machine": "MEMU-120",
+          "quantite": 2,
+          "options": []
+        }
+      ],
+      "etat": "en cotation",
+      "charge_affaires": "EMP-1027",
+      "cotation": {
+        "numero": "DC-AAAA-NNNN",
+        "objet": "Charge utile 12 t sur châssis imposé",
+        "chiffreur": "EMP-1028",
+        "etat": "en cours",
+        "quand": "J-6"
+      },
+      "note": "Machine en brouillon au catalogue : savoir-faire « jamais fait »."
+    },
+    {
+      "cle": "af.pnv-perdue",
+      "numero": "AF-AAAA-NNNN (attribué par Modulus)",
+      "client": "PNV",
+      "site": "PNV-FOSSE",
+      "nature": "machines",
+      "lignes": [
+        {
+          "machine": "EMP-400",
+          "quantite": 1,
+          "options": []
+        }
+      ],
+      "etat": "perdue",
+      "charge_affaires": "EMP-1027",
+      "offre": {
+        "envoyee": "J-120",
+        "revue": {
+          "demandeur": "EMP-1027",
+          "valideur": "EMP-1026"
+        }
+      },
+      "perdue": "J-90"
+    },
+    {
+      "cle": "af.vld-pieces",
+      "numero": "AF-AAAA-NNNN (attribué par Modulus)",
+      "client": "VLD",
+      "site": "VLD-PUITS-2",
+      "nature": "spare_parts",
+      "lignes": [
+        {
+          "article": "ART-101118",
+          "quantite": 2
+        },
+        {
+          "article": "ART-102507",
+          "quantite": 3
+        }
+      ],
+      "etat": "commandée",
+      "charge_affaires": "EMP-1027",
+      "offre": {
+        "envoyee": "J-20",
+        "revue": {
+          "demandeur": "EMP-1027",
+          "valideur": "EMP-1026"
+        }
+      },
+      "commande": "J-12",
+      "chrono": "chrono.vld-pieces",
+      "expedition": "sr.vld-pieces",
+      "note": "La commande réserve le numéro du chrono (DK-3) et dépose la demande d'expédition dans Vector (DV-1)."
+    }
+  ],
+  "idees": [
+    {
+      "cle": "idee.apm-entrepot",
+      "filiale": "APM",
+      "titre": "Extension de l'entrepôt de produits finis",
+      "proposee_par": "EMP-1040",
+      "decision": "retenue",
+      "decidee_par": "EMP-1038",
+      "quand": "J-25",
+      "capex": "cpx.apm-entrepot"
+    },
+    {
+      "cle": "idee.smc-pde",
+      "filiale": "SMC",
+      "titre": "Seconde zone pilote au PDE",
+      "proposee_par": "EMP-1033",
+      "decision": "retenue",
+      "decidee_par": "EMP-1002",
+      "quand": "J-45",
+      "capex": "cpx.smc-pde",
+      "note": "Zone EUR sans directeur de zone : décidée par la direction industrielle."
+    },
+    {
+      "cle": "idee.sai-solaire",
+      "filiale": "SAI",
+      "titre": "Toiture photovoltaïque du centre de Thiès",
+      "proposee_par": "EMP-1043",
+      "decision": "qualifiée",
+      "decidee_par": "EMP-1038",
+      "quand": "J-15"
+    },
+    {
+      "cle": "idee.sai-futs",
+      "filiale": "SAI",
+      "titre": "Remplissage en fûts à Kaolack",
+      "proposee_par": "EMP-1045",
+      "decision": "rejetée",
+      "decidee_par": "EMP-1038",
+      "quand": "J-60",
+      "motif": "Volume insuffisant"
+    }
+  ],
+  "capex": [
+    {
+      "cle": "cpx.smc-hall",
+      "code": "CPX-SMC-AAAA-NN (attribué par Arche)",
+      "filiale": "SMC",
+      "site": "smc",
+      "titre": "Hall d'essais climatiques du laboratoire 67",
+      "statut": "closed",
+      "phase": "demarrage",
+      "ouvert": "J-900",
+      "budget_keur": 1200,
+      "devise": "EUR",
+      "sponsor": "EMP-1032",
+      "chef_projet": "EMP-1033",
+      "controleur": "EMP-1008",
+      "gates": [
+        {
+          "gate": "G1",
+          "quand": "J-820",
+          "decision": "go",
+          "decideur": "EMP-1002",
+          "soumise_par": "EMP-1033"
+        },
+        {
+          "gate": "G2",
+          "quand": "J-700",
+          "decision": "go",
+          "decideur": "EMP-1001",
+          "soumise_par": "EMP-1033"
+        },
+        {
+          "gate": "K3",
+          "quand": "J-300",
+          "decision": "go",
+          "decideur": "EMP-1002",
+          "soumise_par": "EMP-1033"
+        },
+        {
+          "gate": "G3",
+          "quand": "J-150",
+          "decision": "go",
+          "decideur": "EMP-1002",
+          "soumise_par": "EMP-1033"
+        }
+      ],
+      "cloture": "J-120",
+      "post_audit": "J-30",
+      "besoins": [],
+      "note": "Bâtiment et enceinte achetés hors du groupe : pas de besoin machine. La ressource LAB67-CLIM de Crucible en est issue ; REX publié."
+    },
+    {
+      "cle": "cpx.apm-ligne1",
+      "code": "CPX-APM-AAAA-NN (attribué par Arche)",
+      "filiale": "APM",
+      "site": "kenitra",
+      "titre": "Ligne de production 1 — unité fixe 20 t/h",
+      "statut": "active",
+      "phase": "demarrage",
+      "ouvert": "J-640",
+      "budget_keur": 1300,
+      "devise": "MAD",
+      "sponsor": "EMP-1039",
+      "chef_projet": "EMP-1040",
+      "controleur": "EMP-1041",
+      "gates": [
+        {
+          "gate": "G1",
+          "quand": "J-600",
+          "decision": "go",
+          "decideur": "EMP-1002",
+          "soumise_par": "EMP-1040"
+        },
+        {
+          "gate": "G2",
+          "quand": "J-570",
+          "decision": "go",
+          "decideur": "EMP-1001",
+          "soumise_par": "EMP-1040"
+        },
+        {
+          "gate": "K3",
+          "quand": "J-70",
+          "decision": "go_with_conditions",
+          "decideur": "EMP-1002",
+          "soumise_par": "EMP-1040"
+        },
+        {
+          "gate": "G3",
+          "quand": "J+60",
+          "decision": "à décider",
+          "decideur": "EMP-1002",
+          "soumise_par": "EMP-1040"
+        }
+      ],
+      "besoins": [
+        {
+          "cle": "cpx.apm-ligne1/B01",
+          "machine": "EMP-200",
+          "quantite": 1,
+          "reponse_keystone": "RB-nnn",
+          "affaire": "af.apm-ligne1",
+          "projet": "prj.apm-ligne1",
+          "etat": "commandé"
+        }
+      ],
+      "montee_en_cadence": "suivi quotidien depuis J-60 (ligne LIG-1)",
+      "etudes": [
+        "es.apm1-pssr"
+      ],
+      "note": "G3 : quitus PSSR par la HSE groupe (EMP-1004), attestation de clôture par le contrôleur."
+    },
+    {
+      "cle": "cpx.apm-ligne2",
+      "code": "CPX-APM-AAAA-NN (attribué par Arche)",
+      "filiale": "APM",
+      "site": "kenitra",
+      "titre": "Ligne 2 — unité fixe 40 t/h",
+      "statut": "active",
+      "phase": "execution",
+      "ouvert": "J-330",
+      "budget_keur": 1900,
+      "devise": "MAD",
+      "sponsor": "EMP-1039",
+      "chef_projet": "EMP-1040",
+      "controleur": "EMP-1041",
+      "gates": [
+        {
+          "gate": "G1",
+          "quand": "J-290",
+          "decision": "go",
+          "decideur": "EMP-1002",
+          "soumise_par": "EMP-1040"
+        },
+        {
+          "gate": "G2",
+          "quand": "J-150",
+          "decision": "go",
+          "decideur": "EMP-1001",
+          "soumise_par": "EMP-1040"
+        }
+      ],
+      "besoins": [
+        {
+          "cle": "cpx.apm-ligne2/B01",
+          "machine": "EMP-400",
+          "quantite": 1,
+          "reponse_keystone": "RB-nnn",
+          "affaire": "af.apm-ligne2",
+          "projet": "prj.apm-ligne2",
+          "etat": "commandé"
+        }
+      ],
+      "etudes": [
+        "es.apm2-hazid",
+        "es.apm2-hazop"
+      ],
+      "budget": {
+        "version_validee": "V2",
+        "soumise_par": "EMP-1040",
+        "validee_par": "EMP-1041"
+      }
+    },
+    {
+      "cle": "cpx.sai-thies",
+      "code": "CPX-SAI-AAAA-NN (attribué par Arche)",
+      "filiale": "SAI",
+      "site": "thies",
+      "titre": "Centre de production de Thiès — unités mobiles et stockage",
+      "statut": "active",
+      "phase": "execution",
+      "ouvert": "J-260",
+      "budget_keur": 2100,
+      "devise": "XOF",
+      "sponsor": "EMP-1042",
+      "chef_projet": "EMP-1043",
+      "controleur": "EMP-1044",
+      "co_dig": "EMP-1006",
+      "gates": [
+        {
+          "gate": "G1",
+          "quand": "J-200",
+          "decision": "go",
+          "decideur": "EMP-1002",
+          "soumise_par": "EMP-1043"
+        },
+        {
+          "gate": "G2",
+          "quand": "J-85",
+          "decision": "go",
+          "decideur": "EMP-1001",
+          "soumise_par": "EMP-1043"
+        }
+      ],
+      "besoins": [
+        {
+          "cle": "cpx.sai-thies/B01",
+          "machine": "MEMU-80",
+          "quantite": 2,
+          "reponse_keystone": "RB-nnn",
+          "affaire": "af.sai-thies-memu",
+          "projet": "prj.sai-memu",
+          "etat": "commandé"
+        },
+        {
+          "cle": "cpx.sai-thies/B02",
+          "machine": "SPUR-30",
+          "quantite": 1,
+          "reponse_keystone": "RB-nnn",
+          "affaire": "af.sai-thies-spur",
+          "projet": "prj.sai-spur",
+          "etat": "commandé"
+        }
+      ],
+      "etudes": [
+        "es.sai-thies-hazid",
+        "es.sai-thies-hazop"
+      ]
+    },
+    {
+      "cle": "cpx.sai-kaolack",
+      "code": "CPX-SAI-AAAA-NN (attribué par Arche)",
+      "filiale": "SAI",
+      "site": "kaolack",
+      "titre": "Dépôt de stockage et pompage de Kaolack",
+      "statut": "active",
+      "phase": "avant_projet",
+      "ouvert": "J-150",
+      "budget_keur": 420,
+      "devise": "XOF",
+      "sponsor": "EMP-1042",
+      "chef_projet": "EMP-1043",
+      "controleur": "EMP-1044",
+      "gates": [
+        {
+          "gate": "G1",
+          "quand": "J-60",
+          "decision": "go",
+          "decideur": "EMP-1002",
+          "soumise_par": "EMP-1043"
+        },
+        {
+          "gate": "G2",
+          "quand": "J+40",
+          "decision": "à décider",
+          "decideur": "EMP-1001",
+          "soumise_par": "EMP-1043"
+        }
+      ],
+      "besoins": [
+        {
+          "cle": "cpx.sai-kaolack/B01",
+          "machine": "SPUR-30",
+          "quantite": 1,
+          "reponse_keystone": "RB-nnn",
+          "affaire": "af.sai-kaolack",
+          "projet": null,
+          "etat": "offre ferme reçue"
+        }
+      ],
+      "etudes": [
+        "es.sai-kaolack-hazid",
+        "es.sai-kaolack-hazop"
+      ]
+    },
+    {
+      "cle": "cpx.smc-pde",
+      "code": "CPX-SMC-AAAA-NN (attribué par Arche)",
+      "filiale": "SMC",
+      "site": "smc",
+      "titre": "Seconde zone pilote au PDE",
+      "statut": "active",
+      "phase": "cadrage",
+      "ouvert": "J-35",
+      "budget_keur": 650,
+      "devise": "EUR",
+      "idee": "idee.smc-pde",
+      "sponsor": "EMP-1032",
+      "chef_projet": "EMP-1033",
+      "controleur": "EMP-1008",
+      "gates": [
+        {
+          "gate": "G1",
+          "quand": "J+30",
+          "decision": "à décider",
+          "decideur": "EMP-1002",
+          "soumise_par": "EMP-1033"
+        }
+      ],
+      "besoins": []
+    },
+    {
+      "cle": "cpx.apm-entrepot",
+      "code": "CPX-APM-AAAA-NN (attribué par Arche)",
+      "filiale": "APM",
+      "site": "kenitra",
+      "titre": "Extension de l'entrepôt de produits finis",
+      "statut": "draft",
+      "phase": null,
+      "ouvert": null,
+      "cree": "J-10",
+      "budget_keur": 300,
+      "devise": "MAD",
+      "idee": "idee.apm-entrepot",
+      "sponsor": "EMP-1039",
+      "chef_projet": "EMP-1040",
+      "controleur": "EMP-1041",
+      "gates": [],
+      "besoins": [],
+      "note": "Brouillon ouvert depuis l'idée (/open?idea=)."
+    }
+  ],
+  "livrables_ingenierie": [
+    {
+      "projet": "prj.apm-ligne2",
+      "numero_ingenium": "PFD-APM-005",
+      "type_codex": "PFD",
+      "codex_attendu": "PFD-APM-005-001",
+      "discipline": "process",
+      "auteur": "EMP-1010",
+      "etat": "diffusé B"
+    },
+    {
+      "projet": "prj.apm-ligne2",
+      "numero_ingenium": "PID-APM-005",
+      "type_codex": "PID",
+      "codex_attendu": "PID-APM-005-001",
+      "discipline": "process",
+      "auteur": "EMP-1010",
+      "etat": "diffusé C (diffusé pour construction)"
+    },
+    {
+      "projet": "prj.apm-ligne2",
+      "numero_ingenium": "BOM-MEC-005",
+      "type_codex": "BOM",
+      "codex_attendu": "BOM-APM-005-001",
+      "discipline": "mechanical",
+      "auteur": "EMP-1011",
+      "etat": "B diffusée, C en revue (ECO de la pompe)"
+    },
+    {
+      "projet": "prj.apm-ligne2",
+      "numero_ingenium": "SCH-ELE-005",
+      "type_codex": "SCH",
+      "codex_attendu": "SCH-APM-005-001",
+      "discipline": "electrical",
+      "auteur": "EMP-1012",
+      "etat": "diffusé A"
+    },
+    {
+      "projet": "prj.apm-ligne2",
+      "numero_ingenium": "VAR-AUT-005",
+      "type_codex": "VAR",
+      "codex_attendu": "VAR-APM-005-001",
+      "discipline": "automation",
+      "auteur": "EMP-1013",
+      "etat": "brouillon"
+    },
+    {
+      "projet": "prj.apm-ligne2",
+      "numero_ingenium": "GA-APM-005",
+      "type_codex": "GA",
+      "codex_attendu": "GA-APM-005-001",
+      "discipline": "mechanical",
+      "auteur": "EMP-1014",
+      "etat": "diffusé B"
+    },
+    {
+      "projet": "prj.ela-lagune",
+      "numero_ingenium": "PFD-ELA-008",
+      "type_codex": "PFD",
+      "codex_attendu": "PFD-ELA-008-001",
+      "discipline": "process",
+      "auteur": "EMP-1010",
+      "etat": "en revue A"
+    },
+    {
+      "projet": "prj.ela-lagune",
+      "numero_ingenium": "PID-ELA-008",
+      "type_codex": "PID",
+      "codex_attendu": "PID-ELA-008-001",
+      "discipline": "process",
+      "auteur": "EMP-1010",
+      "etat": "brouillon"
+    },
+    {
+      "projet": "prj.sai-memu",
+      "numero_ingenium": "BOM-MEC-006",
+      "type_codex": "BOM",
+      "codex_attendu": "BOM-SAI-006-001",
+      "discipline": "mechanical",
+      "auteur": "EMP-1011",
+      "etat": "diffusée A"
+    },
+    {
+      "projet": "prj.smc-hybride",
+      "numero_ingenium": "FDS-SMC-004",
+      "type_codex": "FDS",
+      "codex_attendu": "FDS-SMC-004-001",
+      "discipline": "automation",
+      "auteur": "EMP-1013",
+      "etat": "en revue A",
+      "confidentiel": true
+    }
+  ],
+  "ingenium": {
+    "bascule": "Tous les objets sont basculés dans Ingenium avant la démo (registre, P&ID, articles, nomenclatures, plans) : Keystone, remis à zéro, n'a rien à reprendre (décision DEMO-6).",
+    "pid": [
+      {
+        "projet": "prj.apm-ligne2",
+        "feuille": "PID-APM-005 f.1",
+        "repères": 24,
+        "couverts": 22,
+        "etat": "diffusé pour construction",
+        "revue_par": "EMP-1009",
+        "etapes_par": "EMP-1010"
+      },
+      {
+        "projet": "prj.ela-lagune",
+        "feuille": "PID-ELA-008 f.1",
+        "repères": 31,
+        "couverts": 12,
+        "etat": "mapping"
+      }
+    ],
+    "nomenclatures": [
+      {
+        "projet": "prj.apm-ligne2",
+        "equipement": "EQ-01",
+        "revision": "B diffusée, C en préparation",
+        "ecart_vendu": "pompe 18,5 kW (ECO) au lieu de 15 kW"
+      },
+      {
+        "projet": "prj.sai-memu",
+        "equipement": "EQ-01 et EQ-02",
+        "revision": "A diffusée"
+      }
+    ],
+    "articles_a_valider": [
+      {
+        "article": "ART-201119",
+        "propose_par": "EMP-1011",
+        "valideur": "EMP-1009"
+      }
+    ],
+    "dossier_ce": [
+      {
+        "projet": "prj.apm-ligne1",
+        "etat": "déclaration UE enregistrée (référence Codex)",
+        "par": "EMP-1009"
+      }
+    ]
+  },
+  "documents": {
+    "regle": "Identifiant TYPE-CONTEXTE-SEQ attribué par Codex ; un document d'un livrable d'Ingenium garde le numéro d'Ingenium en alias (« numero_ingenium »).",
+    "projets": "voir `livrables_ingenierie` (codex_attendu, numéro de séquence 001 si Codex est vide)",
+    "autres": [
+      {
+        "cle": "doc.proc-levage",
+        "type": "PRO",
+        "contexte": "HSE",
+        "titre": "Procédure de levage en atelier",
+        "etat": "en vigueur B",
+        "proprietaire": "EMP-1017",
+        "valideurs": [
+          "EMP-1004"
+        ]
+      },
+      {
+        "cle": "doc.proc-doc",
+        "type": "PRO",
+        "contexte": "QUA",
+        "titre": "Maîtrise des documents",
+        "etat": "en vigueur A",
+        "proprietaire": "EMP-1016",
+        "valideurs": [
+          "EMP-1015"
+        ]
+      },
+      {
+        "cle": "doc.modele-pv",
+        "type": "FRM",
+        "contexte": "QMS",
+        "titre": "Modèle de procès-verbal de réception",
+        "etat": "en vigueur A",
+        "proprietaire": "EMP-1015",
+        "valideurs": [
+          "EMP-1005"
+        ]
+      },
+      {
+        "cle": "doc.pv-fat-vdo",
+        "type": "PV",
+        "contexte": "prj.vdo-emp",
+        "titre": "PV de FAT — unité fixe 20 t/h Val d'Orme",
+        "etat": "brouillon (FAT J+5)",
+        "proprietaire": "EMP-1007"
+      },
+      {
+        "cle": "doc.asbuilt-apm1",
+        "type": "MAN",
+        "contexte": "prj.apm-ligne1",
+        "titre": "Dossier as-built de la ligne 1",
+        "etat": "en vigueur A",
+        "proprietaire": "EMP-1007",
+        "valideurs": [
+          "EMP-1009"
+        ]
+      },
+      {
+        "cle": "doc.g2-apm2",
+        "type": "DEF",
+        "sous_type": "Dossier de jalon G2",
+        "contexte": "cpx.apm-ligne2",
+        "titre": "Dossier de jalon G2 — ligne 2",
+        "etat": "version figée déposée par Arche",
+        "proprietaire": "EMP-1040"
+      },
+      {
+        "cle": "doc.g2-sai-thies",
+        "type": "DEF",
+        "sous_type": "Dossier de jalon G2",
+        "contexte": "cpx.sai-thies",
+        "titre": "Dossier de jalon G2 — Thiès",
+        "etat": "version figée déposée par Arche",
+        "proprietaire": "EMP-1043"
+      },
+      {
+        "cle": "doc.hazop-apm2",
+        "type": "RSQ",
+        "contexte": "cpx.apm-ligne2",
+        "titre": "Rapport HazOp — ligne 2 de Kénitra",
+        "etat": "en vigueur A",
+        "proprietaire": "EMP-1017",
+        "etude": "es.apm2-hazop"
+      },
+      {
+        "cle": "doc.pssr-apm1",
+        "type": "RSQ",
+        "contexte": "cpx.apm-ligne1",
+        "titre": "Rapport PSSR — ligne 1 de Kénitra",
+        "etat": "en vigueur A",
+        "proprietaire": "EMP-1017",
+        "etude": "es.apm1-pssr"
+      },
+      {
+        "cle": "doc.pod-krb",
+        "type": "PV",
+        "contexte": "prj.krb-memu",
+        "titre": "Preuve de livraison — trois unités mobiles",
+        "etat": "en vigueur A",
+        "proprietaire": "EMP-1024",
+        "expedition": "sh.krb-memu"
+      },
+      {
+        "cle": "doc.protocole-vieillissement",
+        "type": "PRT",
+        "contexte": "prj.smc-hybride",
+        "titre": "Protocole d'essai de vieillissement",
+        "etat": "en vigueur A",
+        "proprietaire": "EMP-1031",
+        "confidentiel": true
+      },
+      {
+        "cle": "doc.attestation-sst-fabre",
+        "type": "DPE",
+        "contexte": "RHU",
+        "titre": "Attestation de formation SST",
+        "personne": "EMP-1019",
+        "etat": "en vigueur",
+        "note": "Déposée par Cursus (lot 16), confidentialité très élevée."
+      }
+    ]
+  },
+  "partenaires_transport": [
+    {
+      "cle": "tr.alpha",
+      "nom": "Transports Alpha",
+      "mode": "route",
+      "pays": "FR"
+    },
+    {
+      "cle": "tr.delta",
+      "nom": "Delta Lines Maritime",
+      "mode": "mer",
+      "pays": "FR"
+    },
+    {
+      "cle": "tr.boreal",
+      "nom": "Fret Boréal",
+      "mode": "air",
+      "pays": "FR"
+    },
+    {
+      "cle": "tr.atlantique",
+      "nom": "Transit Atlantique",
+      "mode": "commissionnaire",
+      "pays": "FR"
+    }
+  ],
+  "expeditions": [
+    {
+      "cle": "sr.apm-ligne1",
+      "demande": "SR-AAAA-NNNN",
+      "expedition": "SH-AAAA-NNNN",
+      "projet": "prj.apm-ligne1",
+      "demandeur": "EMP-1007",
+      "depart": "le_havre",
+      "arrivee": {
+        "client": "APM",
+        "site": "KENITRA",
+        "pays": "MA"
+      },
+      "mode": "mer",
+      "transporteur": "tr.delta",
+      "etat": "clôturée",
+      "livree": "J-180",
+      "colis": 6
+    },
+    {
+      "cle": "sr.krb-memu",
+      "demande": "SR-AAAA-NNNN",
+      "expedition": "SH-AAAA-NNNN",
+      "cle_expedition": "sh.krb-memu",
+      "projet": "prj.krb-memu",
+      "demandeur": "EMP-1006",
+      "depart": "le_havre",
+      "arrivee": {
+        "client": "KRB",
+        "site": "KRB-NORD",
+        "pays": "GH"
+      },
+      "mode": "mer",
+      "transporteur": "tr.delta",
+      "etat": "livrée",
+      "livree": "J-20",
+      "colis": 9,
+      "incident": {
+        "cle": "inc.krb-caisse",
+        "objet": "Caisse d'une unité mobile enfoncée au déchargement",
+        "reclamation": "ouverte",
+        "evenement_vigie": "ev.krb-reclamation"
+      },
+      "preuve_livraison": "doc.pod-krb",
+      "validations": {
+        "colisage": "EMP-1024",
+        "conformite_export": "EMP-1015",
+        "reservation": "EMP-1024"
+      }
+    },
+    {
+      "cle": "sr.vdo-emp",
+      "demande": "SR-AAAA-NNNN",
+      "expedition": "SH-AAAA-NNNN",
+      "projet": "prj.vdo-emp",
+      "demandeur": "EMP-1007",
+      "depart": "lyon",
+      "arrivee": {
+        "client": "VDO",
+        "site": "VDO-CARRIERE",
+        "pays": "FR"
+      },
+      "mode": "route",
+      "transporteur": "tr.alpha",
+      "etat": "planifiée",
+      "depart_prevu": "J+12",
+      "rfq": {
+        "offres": [
+          "tr.alpha",
+          "tr.atlantique"
+        ],
+        "attribuee_a": "tr.alpha",
+        "par": "EMP-1024"
+      }
+    },
+    {
+      "cle": "sr.vld-pieces",
+      "demande": "SR-AAAA-NNNN (créée par l'API, source modulus)",
+      "expedition": "SH-AAAA-NNNN",
+      "affaire": "af.vld-pieces",
+      "chrono": "chrono.vld-pieces",
+      "demandeur": "EMP-1027",
+      "depart": "le_havre",
+      "arrivee": {
+        "client": "VLD",
+        "site": "VLD-PUITS-2",
+        "pays": "ZA"
+      },
+      "mode": "air",
+      "transporteur": "tr.boreal",
+      "etat": "en transit",
+      "eta": "J+4",
+      "colis": 2,
+      "validations": {
+        "triage": "EMP-1024",
+        "conformite_export": "EMP-1015",
+        "facture": "EMP-1008"
+      }
+    },
+    {
+      "cle": "sr.ela-echantillons",
+      "demande": "SR-AAAA-NNNN",
+      "expedition": null,
+      "projet": "prj.ela-lagune",
+      "demandeur": "EMP-1007",
+      "depart": "lyon",
+      "arrivee": {
+        "client": "ELA",
+        "site": "LAGUNE-NORD",
+        "pays": "CI"
+      },
+      "mode": "air",
+      "etat": "soumise (à trier)",
+      "soumise": "J-2"
+    }
+  ],
+  "vigie": {
+    "entreprises_exterieures": [
+      {
+        "cle": "ee.levage",
+        "nom": "Levage et Manutention du Rhône",
+        "intervention": "levage du châssis EMP-400 à l'atelier"
+      },
+      {
+        "cle": "ee.montage-sebou",
+        "nom": "Montages Industriels du Sebou",
+        "intervention": "montage de la ligne 2 à Kénitra (à venir)"
+      }
+    ],
+    "plans_prevention": [
+      {
+        "cle": "pp.lyon-levage",
+        "site": "lyon",
+        "entreprise": "ee.levage",
+        "projet": "prj.apm-ligne2",
+        "debut": "J-3",
+        "fin": "J+10",
+        "signatures": {
+          "EU": "EMP-1018",
+          "EE": "ext.levage-dubreuil"
+        },
+        "permis": [
+          {
+            "type": "feu",
+            "delivre_par": "EMP-1018",
+            "quand": "J+2"
+          }
+        ]
+      }
+    ],
+    "evenements": [
+      {
+        "cle": "ev.atelier-levage",
+        "type": "PA",
+        "site": "lyon",
+        "projet": "prj.apm-ligne2",
+        "quand": "J-25",
+        "titre": "Charge en balancement au levage d'un châssis",
+        "declare_par": "EMP-1020",
+        "qualifie_par": "EMP-1017",
+        "etape": "Actions",
+        "actions": [
+          "ac.elingues",
+          "ac.zone-levage"
+        ]
+      },
+      {
+        "cle": "ev.apm2-soudure",
+        "type": "NC",
+        "site": "lyon",
+        "projet": "prj.apm-ligne2",
+        "quand": "J-18",
+        "titre": "Cordons de soudure du châssis hors tolérance",
+        "declare_par": "EMP-1015",
+        "qualifie_par": "EMP-1017",
+        "etape": "Analyse",
+        "avancement_keystone": "demande d'étape suivante par Keystone (pub_signaler_avancement_nc)",
+        "actions": [
+          "ac.reprise-soudure"
+        ]
+      },
+      {
+        "cle": "ev.havre-coupure",
+        "type": "AT",
+        "site": "le_havre",
+        "quand": "J-40",
+        "titre": "Coupure à la main lors du cerclage d'une caisse",
+        "victime": "EMP-1025",
+        "gravite": "bénin (registre des accidents bénins)",
+        "declare_par": "EMP-1024",
+        "qualifie_par": "EMP-1017",
+        "etape": "Clôture",
+        "cloture": "J-10",
+        "actions": [
+          "ac.gants-cerclage"
+        ]
+      },
+      {
+        "cle": "ev.kenitra-huile",
+        "type": "ENV",
+        "site": "kenitra",
+        "projet": "prj.apm-ligne1",
+        "quand": "J-70",
+        "titre": "Égouttures d'huile hydraulique sur l'aire de mise en service",
+        "declare_par": "EMP-1040",
+        "qualifie_par": "EMP-1017",
+        "etape": "Efficacité vérifiée",
+        "actions": [
+          "ac.bac-retention"
+        ]
+      },
+      {
+        "cle": "ev.smc-porte",
+        "type": "SD",
+        "site": "smc",
+        "quand": "J-9",
+        "titre": "Porte coupe-feu du PDE maintenue ouverte",
+        "declare_par": "EMP-1037",
+        "qualifie_par": "EMP-1036",
+        "etape": "Qualification"
+      },
+      {
+        "cle": "ev.krb-reclamation",
+        "type": "RC",
+        "site": "le_havre",
+        "projet": "prj.krb-memu",
+        "quand": "J-18",
+        "titre": "Caisse endommagée à la livraison chez le client",
+        "declare_par": "EMP-1006",
+        "qualifie_par": "EMP-1017",
+        "etape": "Analyse",
+        "lien_vector": "inc.krb-caisse"
+      }
+    ],
+    "actions": [
+      {
+        "cle": "ac.elingues",
+        "titre": "Contrôle des élingues avant chaque levage",
+        "responsable": "EMP-1018",
+        "echeance": "J+5",
+        "avancement": "En cours"
+      },
+      {
+        "cle": "ac.zone-levage",
+        "titre": "Balisage de la zone de levage",
+        "responsable": "EMP-1019",
+        "echeance": "J-2",
+        "avancement": "En retard"
+      },
+      {
+        "cle": "ac.reprise-soudure",
+        "titre": "Reprise et contrôle des cordons",
+        "responsable": "EMP-1015",
+        "echeance": "J+10",
+        "avancement": "À faire"
+      },
+      {
+        "cle": "ac.gants-cerclage",
+        "titre": "Gants anticoupure au poste de cerclage",
+        "responsable": "EMP-1023",
+        "echeance": "J-20",
+        "avancement": "Vérifiée",
+        "verifiee_par": "EMP-1017"
+      },
+      {
+        "cle": "ac.bac-retention",
+        "titre": "Bac de rétention sous le groupe hydraulique",
+        "responsable": "EMP-1040",
+        "echeance": "J-40",
+        "avancement": "Vérifiée",
+        "verifiee_par": "EMP-1017"
+      },
+      {
+        "cle": "ac.hazop-apm2-r1",
+        "titre": "Recommandation HazOp : soupape sur la ligne de recirculation",
+        "responsable": "EMP-1010",
+        "echeance": "J-60",
+        "avancement": "Vérifiée",
+        "verifiee_par": "EMP-1017",
+        "etude": "es.apm2-hazop",
+        "bloquante": true
+      }
+    ],
+    "etudes_securite": [
+      {
+        "cle": "es.apm1-pssr",
+        "capex": "cpx.apm-ligne1",
+        "projet": "prj.apm-ligne1",
+        "site": "kenitra",
+        "type": "pssr",
+        "jalon": "PSSR",
+        "etat": "validée",
+        "conclusion": "favorable",
+        "seance": "J-95",
+        "animee_par": "EMP-1017",
+        "validee_par": "EMP-1004",
+        "rapport": "doc.pssr-apm1"
+      },
+      {
+        "cle": "es.apm2-hazid",
+        "capex": "cpx.apm-ligne2",
+        "site": "kenitra",
+        "type": "hazid",
+        "jalon": "HS2",
+        "etat": "validée",
+        "conclusion": "favorable",
+        "seance": "J-260",
+        "animee_par": "EMP-1017",
+        "validee_par": "EMP-1004"
+      },
+      {
+        "cle": "es.apm2-hazop",
+        "capex": "cpx.apm-ligne2",
+        "projet": "prj.apm-ligne2",
+        "site": "kenitra",
+        "type": "hazop",
+        "jalon": "HS3",
+        "etat": "validée",
+        "conclusion": "réserves (levées)",
+        "seance": "J-170",
+        "animee_par": "EMP-1017",
+        "validee_par": "EMP-1004",
+        "recommandations": [
+          "ac.hazop-apm2-r1"
+        ],
+        "rapport": "doc.hazop-apm2"
+      },
+      {
+        "cle": "es.sai-thies-hazid",
+        "capex": "cpx.sai-thies",
+        "site": "thies",
+        "type": "hazid",
+        "jalon": "HS2",
+        "etat": "validée",
+        "conclusion": "favorable",
+        "seance": "J-190",
+        "animee_par": "EMP-1045",
+        "validee_par": "EMP-1004"
+      },
+      {
+        "cle": "es.sai-thies-hazop",
+        "capex": "cpx.sai-thies",
+        "site": "thies",
+        "type": "hazop",
+        "jalon": "HS3",
+        "etat": "validée",
+        "conclusion": "favorable",
+        "seance": "J-100",
+        "animee_par": "EMP-1045",
+        "validee_par": "EMP-1004"
+      },
+      {
+        "cle": "es.sai-kaolack-hazid",
+        "capex": "cpx.sai-kaolack",
+        "site": "kaolack",
+        "type": "hazid",
+        "jalon": "HS2",
+        "etat": "validée",
+        "conclusion": "favorable",
+        "seance": "J-40",
+        "animee_par": "EMP-1045",
+        "validee_par": "EMP-1004"
+      },
+      {
+        "cle": "es.sai-kaolack-hazop",
+        "capex": "cpx.sai-kaolack",
+        "site": "kaolack",
+        "type": "hazop",
+        "jalon": "HS3",
+        "etat": "planifiée",
+        "seance": "J+15",
+        "animee_par": "EMP-1045"
+      }
+    ],
+    "modifications_techniques": [
+      {
+        "cle": "ecr.pompe-emp400",
+        "demande": "ECR-AAAA-NNN",
+        "ordre": "ECO-AAAA-NNN",
+        "objet": "Pompe 18,5 kW à la place de 15 kW sur l'EMP-400",
+        "demandeur": "EMP-1009",
+        "origine": "ingenium (fonction vigie.pub_creer_demande_modification)",
+        "projets": [
+          "prj.apm-ligne2"
+        ],
+        "articles": [
+          "ART-201118",
+          "ART-201119"
+        ],
+        "cles_approbation": {
+          "englead": "EMP-1010",
+          "quality": "EMP-1015",
+          "pm": "EMP-1006"
+        },
+        "etat": "ordre approuvé, effectivité APM-005 en cours",
+        "suite_modulus": "nouvelle version d'EMP-400 en brouillon"
+      }
+    ]
+  },
+  "cursus": {
+    "organismes": [
+      {
+        "cle": "org.forma-rhone",
+        "nom": "Forma-Prévention Rhône",
+        "note": "organisme fictif"
+      },
+      {
+        "cle": "org.ctsi-med",
+        "nom": "Centre Technique de Sécurité Industrielle Méditerranée",
+        "note": "organisme fictif"
+      },
+      {
+        "cle": "org.interne-hse",
+        "nom": "Interne — service HSE"
+      }
+    ],
+    "titres": [
+      {
+        "id": "formation.sst",
+        "libelle": "Sauveteur secouriste du travail",
+        "validite_mois": 24,
+        "organisme": "org.forma-rhone"
+      },
+      {
+        "id": "formation.elec",
+        "libelle": "Préparation à l'habilitation électrique B1V-BR",
+        "validite_mois": 36,
+        "organisme": "org.forma-rhone"
+      },
+      {
+        "id": "habilitation.he",
+        "libelle": "Habilitation électrique B1V-BR",
+        "validite_mois": 36,
+        "prerequis": [
+          "formation.elec"
+        ],
+        "signataire": "EMP-1018"
+      },
+      {
+        "id": "formation.hauteur",
+        "libelle": "Travail en hauteur et port du harnais",
+        "validite_mois": 36,
+        "organisme": "org.forma-rhone"
+      },
+      {
+        "id": "habilitation.hauteur",
+        "libelle": "Autorisation de travaux en hauteur",
+        "validite_mois": 36,
+        "prerequis": [
+          "formation.hauteur"
+        ],
+        "signataire": "EMP-1018"
+      },
+      {
+        "id": "formation.caces489",
+        "libelle": "Conduite de chariots élévateurs (catégorie 3)",
+        "validite_mois": 60,
+        "organisme": "org.forma-rhone"
+      },
+      {
+        "id": "habilitation.ac489",
+        "libelle": "Autorisation de conduite — chariots",
+        "validite_mois": 60,
+        "prerequis": [
+          "formation.caces489"
+        ],
+        "signataire": "EMP-1022"
+      },
+      {
+        "id": "formation.pyro",
+        "libelle": "Sécurité pyrotechnique — opérateur",
+        "validite_mois": 36,
+        "organisme": "org.ctsi-med"
+      },
+      {
+        "id": "habilitation.pyro",
+        "libelle": "Habilitation pyrotechnique",
+        "validite_mois": 36,
+        "prerequis": [
+          "formation.pyro"
+        ],
+        "signataire": "EMP-1036",
+        "note": "Lue par Crucible comme compétence PYRO."
+      },
+      {
+        "id": "formation.epi",
+        "libelle": "Équipier de première intervention incendie",
+        "validite_mois": 12,
+        "organisme": "org.interne-hse"
+      }
+    ],
+    "titres_detenus": [
+      {
+        "personne": "EMP-1020",
+        "titre": "formation.sst",
+        "expire": "J+200"
+      },
+      {
+        "personne": "EMP-1020",
+        "titre": "habilitation.he",
+        "expire": "J+25",
+        "note": "renouvellement à prévoir (alerte)"
+      },
+      {
+        "personne": "EMP-1020",
+        "titre": "habilitation.hauteur",
+        "expire": "J+400"
+      },
+      {
+        "personne": "EMP-1019",
+        "titre": "formation.sst",
+        "expire": "J-12",
+        "note": "expiré : session de recyclage J+20"
+      },
+      {
+        "personne": "EMP-1019",
+        "titre": "habilitation.hauteur",
+        "expire": "J+300"
+      },
+      {
+        "personne": "EMP-1025",
+        "titre": "habilitation.ac489",
+        "expire": "J+900"
+      },
+      {
+        "personne": "EMP-1024",
+        "titre": "habilitation.ac489",
+        "expire": "J+600"
+      },
+      {
+        "personne": "EMP-1037",
+        "titre": "habilitation.pyro",
+        "expire": "J+60"
+      },
+      {
+        "personne": "EMP-1035",
+        "titre": "habilitation.pyro",
+        "expire": "J+500"
+      },
+      {
+        "personne": "EMP-1018",
+        "titre": "formation.sst",
+        "expire": "J+150"
+      },
+      {
+        "personne": "EMP-1017",
+        "titre": "formation.epi",
+        "expire": "J+90"
+      }
+    ],
+    "sessions": [
+      {
+        "titre": "formation.sst",
+        "quand": "J+20",
+        "organisme": "org.forma-rhone",
+        "inscrits": [
+          "EMP-1019",
+          "EMP-1011"
+        ],
+        "demandee_par": "EMP-1019",
+        "acceptee_par": "EMP-1021"
+      }
+    ],
+    "absences": [
+      {
+        "personne": "EMP-1037",
+        "du": "J+3",
+        "au": "J+4",
+        "nature": "congés",
+        "validee_par": "EMP-1035",
+        "note": "lue par Crucible (indisponibilité du technicien)"
+      },
+      {
+        "personne": "EMP-1006",
+        "du": "J+10",
+        "au": "J+14",
+        "nature": "congés",
+        "validee_par": "EMP-1005"
+      }
+    ],
+    "presences_prevues": [
+      {
+        "personne": "ext.levage-dubreuil",
+        "site": "lyon",
+        "du": "J+1",
+        "au": "J+5",
+        "plan": "pp.lyon-levage"
+      },
+      {
+        "personne": "int.chraibi",
+        "site": "lyon",
+        "du": "J-10",
+        "au": "J+20"
+      }
+    ],
+    "_affectations": "voir `affectations` (créées dans Keystone)"
+  },
+  "affectations": {
+    "proprietaire": "keystone (planning, keystone.pub_affectations) ; lues par Cursus et Vigie (alertes d'habilitation)",
+    "liste": [
+      {
+        "personne": "EMP-1019",
+        "projet": "prj.krb-memu",
+        "du": "J-15",
+        "au": "J+30",
+        "titres_requis": [
+          "formation.sst",
+          "habilitation.hauteur"
+        ],
+        "note": "SST expiré : l'alerte d'habilitation de Keystone et de Vigie doit apparaître."
+      },
+      {
+        "personne": "EMP-1020",
+        "projet": "prj.krb-memu",
+        "du": "J-15",
+        "au": "J+30",
+        "titres_requis": [
+          "habilitation.he"
+        ]
+      }
+    ]
+  },
+  "crucible": {
+    "entites": [
+      {
+        "code": "ORV",
+        "nom": "Orvane Industries — siège",
+        "type": "internal",
+        "filiale_matrix": null
+      },
+      {
+        "code": "SMC",
+        "nom": "Sud Méditerranée Caractérisation",
+        "type": "internal",
+        "filiale_matrix": "SMC"
+      },
+      {
+        "code": "NEREIS",
+        "nom": "Néréis Composites",
+        "type": "partner",
+        "filiale_matrix": null,
+        "note": "partenaire extérieur fictif (accord LAB67)"
+      }
+    ],
+    "site": {
+      "code": "SMC",
+      "site_matrix": "smc"
+    },
+    "installations": [
+      {
+        "code": "LAB67",
+        "nom": "Laboratoire 67",
+        "exploitant": "SMC",
+        "responsable": "EMP-1034",
+        "partagee_avec": "NEREIS",
+        "accord": "4 jours par mois, préavis 10 jours ouvrés"
+      },
+      {
+        "code": "PDE",
+        "nom": "PDE",
+        "exploitant": "SMC",
+        "responsable": "EMP-1035",
+        "regle": "PDE-ONE-ZONE"
+      }
+    ],
+    "ressources": [
+      "LAB67-ANA",
+      "LAB67-CLIM (issue de cpx.smc-hall)",
+      "LAB67-TRAC",
+      "PDE-ATM",
+      "PDE-LAB",
+      "PDE-PIL"
+    ],
+    "regles": [
+      {
+        "code": "PDE-ONE-ZONE",
+        "objet": "une seule zone du PDE en activité à la fois",
+        "proposee_par": "EMP-1035",
+        "validee_par": "EMP-1036",
+        "quand": "J-120"
+      }
+    ],
+    "types_essais": [
+      "FIRING",
+      "MACHINING",
+      "FORMULATION",
+      "TENSILE",
+      "AGEING"
+    ],
+    "projets": [
+      {
+        "code": "SMC-004",
+        "keystone": "prj.smc-hybride",
+        "nom": "Prototype d'unité mobile hybride",
+        "confidentiel": true,
+        "chef": "EMP-1031",
+        "priorite": "P1",
+        "jalons_keystone": [
+          "gel_conception J+20",
+          "essais_qualification J+75"
+        ]
+      },
+      {
+        "code": "NER-CAMPAGNE",
+        "keystone": null,
+        "nom": "Campagne d'essais du partenaire",
+        "entite": "NEREIS",
+        "chef": "ext.nereis-fournier",
+        "priorite": "P2"
+      }
+    ],
+    "besoins": [
+      {
+        "cle": "n.hybride-vieillissement",
+        "numero": "N-AAAA-NNNN",
+        "projet": "SMC-004",
+        "type": "AGEING",
+        "ressource": "LAB67-CLIM",
+        "du": "J+25",
+        "duree_j": 10,
+        "niveau": "demande"
+      },
+      {
+        "cle": "n.hybride-tirs",
+        "numero": "N-AAAA-NNNN",
+        "projet": "SMC-004",
+        "type": "FIRING",
+        "ressource": "PDE-PIL",
+        "du": "J+45",
+        "duree_j": 3,
+        "niveau": "demande"
+      },
+      {
+        "cle": "n.hybride-traction",
+        "numero": "N-AAAA-NNNN",
+        "projet": "SMC-004",
+        "type": "TENSILE",
+        "ressource": "LAB67-TRAC",
+        "du": "J+60",
+        "duree_j": 2,
+        "niveau": "prévision"
+      },
+      {
+        "cle": "n.nereis-climat",
+        "numero": "N-AAAA-NNNN",
+        "projet": "NER-CAMPAGNE",
+        "type": "AGEING",
+        "ressource": "LAB67-CLIM",
+        "du": "J+28",
+        "duree_j": 4,
+        "niveau": "demande",
+        "note": "Recouvre la demande de SMC-004 : conflit à arbitrer (coordinateur, veto possible de la sécurité)."
+      }
+    ],
+    "reservations": [
+      {
+        "projet": "SMC-004",
+        "ressource": "PDE-PIL",
+        "du": "J-30",
+        "duree_j": 2,
+        "etat": "faite",
+        "demandee_par": "EMP-1031",
+        "confirmee_par": "EMP-1035",
+        "demarree_par": "EMP-1037",
+        "resultat": "enregistré"
+      },
+      {
+        "projet": "SMC-004",
+        "ressource": "LAB67-ANA",
+        "du": "J-8",
+        "duree_j": 1,
+        "etat": "faite",
+        "demandee_par": "EMP-1031",
+        "confirmee_par": "EMP-1034"
+      },
+      {
+        "projet": "NER-CAMPAGNE",
+        "ressource": "LAB67-TRAC",
+        "du": "J+6",
+        "duree_j": 2,
+        "etat": "confirmée",
+        "demandee_par": "ext.nereis-fournier",
+        "confirmee_par": "EMP-1034"
+      },
+      {
+        "projet": "SMC-004",
+        "ressource": "PDE-LAB",
+        "du": "J+4",
+        "duree_j": 1,
+        "etat": "confirmée",
+        "demandee_par": "EMP-1031",
+        "confirmee_par": "EMP-1035",
+        "note": "Technicien absent J+3–J+4 (Cursus) : alerte."
+      },
+      {
+        "projet": "SMC-004",
+        "ressource": "LAB67-CLIM",
+        "du": "J+25",
+        "duree_j": 10,
+        "etat": "demandée",
+        "demandee_par": "EMP-1031"
+      }
+    ],
+    "incident": {
+      "ressource": "PDE-PIL",
+      "quand": "J-5",
+      "nature": "panne",
+      "scenario": "reprise proposée, acceptée par EMP-1033"
+    },
+    "maintenance": [
+      {
+        "ressource": "LAB67-CLIM",
+        "plan": "étalonnage annuel",
+        "echeance": "J+10",
+        "bloquant": true
+      }
+    ]
+  },
+  "separation_des_taches": [
+    {
+      "outil": "arche",
+      "objet": "gates",
+      "demandeur": "soumise_par",
+      "valideur": "decideur",
+      "source": "capex[].gates"
+    },
+    {
+      "outil": "modulus",
+      "objet": "revue d'offre",
+      "demandeur": "offre.revue.demandeur",
+      "valideur": "offre.revue.valideur",
+      "source": "affaires"
+    },
+    {
+      "outil": "vigie",
+      "objet": "études de sécurité",
+      "demandeur": "animee_par",
+      "valideur": "validee_par",
+      "source": "vigie.etudes_securite"
+    },
+    {
+      "outil": "vigie",
+      "objet": "actions vérifiées",
+      "demandeur": "responsable",
+      "valideur": "verifiee_par",
+      "source": "vigie.actions"
+    },
+    {
+      "outil": "vigie",
+      "objet": "ordre de modification",
+      "demandeur": "demandeur",
+      "valideur": "cles_approbation",
+      "source": "vigie.modifications_techniques"
+    },
+    {
+      "outil": "crucible",
+      "objet": "règles d'exclusion",
+      "demandeur": "proposee_par",
+      "valideur": "validee_par",
+      "source": "crucible.regles"
+    },
+    {
+      "outil": "crucible",
+      "objet": "réservations",
+      "demandeur": "demandee_par",
+      "valideur": "confirmee_par",
+      "source": "crucible.reservations"
+    },
+    {
+      "outil": "arche",
+      "objet": "idées",
+      "demandeur": "proposee_par",
+      "valideur": "decidee_par",
+      "source": "idees"
+    },
+    {
+      "outil": "cursus",
+      "objet": "absences et formations",
+      "demandeur": "personne / demandee_par",
+      "valideur": "validee_par / acceptee_par",
+      "source": "cursus.absences, cursus.sessions"
+    },
+    {
+      "outil": "ingenium",
+      "objet": "articles",
+      "demandeur": "propose_par",
+      "valideur": "valideur",
+      "source": "ingenium.articles_a_valider"
+    }
+  ]
+}

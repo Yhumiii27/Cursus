@@ -1,4 +1,4 @@
-# Coque commune des outils (Norma 2.0, tronc commun des menus 2.4)
+# Coque commune des outils (Norma 2.0, tronc commun des menus 2.4, barre en verre 3.3)
 
 Demande du propriétaire (24 novembre 2026) : « ce qui est commun à tous les outils doit se retrouver à la même place dans
 toutes les pages » — affichage clair / sombre, changement de langue, et plus largement le genre d'affichage, les polices,
@@ -11,10 +11,11 @@ outils communs (§ 3). L'audit qui a mené à ce contrat : `AUDIT-2026-11-24.md`
 
 | Fichier | Contenu |
 | --- | --- |
-| `nocturne.css` | jetons ajoutés en 2.0 : échelle des textes `--text-*`, mesures de la coque `--shell-*`, `--control-h`, `--touch-target`, `--pref-*`, `--panel-w*` |
+| `nocturne.css` | jetons ajoutés en 2.0 : échelle des textes `--text-*`, mesures de la coque `--shell-*`, `--control-h`, `--touch-target`, `--pref-*`, `--panel-w*` ; en 3.3 : verre `--glass-*`, `--radius-xl`, `--shell-rail-w`, `--shell-float-gap` |
 | `coque.css` | **toutes les classes de la coque** (`.coque-…`), en CSS simple : la source du rendu |
-| `ds/AppShell.tsx` | `AppShell` (grille, lien d'évitement, tiroir), `MobileTopBar`, `useCoque` |
-| `ds/Sidebar.tsx` | `Sidebar`, `PageSearch` (⌘K), `NavList`, `NavSections`, `NavSection`, `NavGroup`, `NavEntry` |
+| `ds/AppShell.tsx` | `AppShell` (grille, lien d'évitement, tiroir, préférence de la barre), `MobileTopBar`, `useCoque` |
+| `ds/Sidebar.tsx` | `Sidebar` (rail, survol, épingle), `PageSearch` (⌘K), `NavList`, `NavSections`, `NavSection`, `NavGroup`, `NavEntry` |
+| `ds/nav-mode.ts`, `ds/coque-fr.ts` | comportement de la barre (Norma 3.3, § 2 ter) : règles pures et cookie `atrium-nav` ; français des chaînes de la coque |
 | `ds/PageHeader.tsx` | `PageHeader` |
 | `ds/HeaderActions.tsx` | `HeaderActions` (menu « Actions » au-delà de trois), `HeaderMenuContext` |
 | `ds/HeaderTools.tsx` | `HeaderTools`, `PrefsStack`, `LangSwitch`, `ThemeSwitch`, `StatusDate` |
@@ -42,7 +43,9 @@ import '@norma/charte/touch.css'; import '@norma/charte/coque.css';` dans la mis
 ```
 
 - Application à **barre latérale fixe + colonne de contenu** (`.coque`, grille `var(--shell-sidebar-w) minmax(0,1fr)`), fond
-  `--color-bg` avec le halo d'accent en haut à droite. Pas de barre d'en-tête globale au-dessus des pages : **chaque page
+  `--color-bg` avec le halo d'accent en haut à droite. Depuis Norma 3.3 (> 1024 px), la barre est un panneau de verre
+  flottant : la colonne vaut sa largeur plus `--shell-float-gap`, et seulement `--shell-rail-w` + l'écart quand la barre
+  est en rail (§ 2 ter). Pas de barre d'en-tête globale au-dessus des pages : **chaque page
   porte son en-tête** (`PageHeader`), qui porte les outils communs.
 - Contenu `.coque-main` : colonne, `gap: var(--shell-gap)` (18 px), marges `var(--shell-main-pad)` (20 / 28 / 40 px), largeur
   libre (pas de `max-width` de page).
@@ -53,18 +56,21 @@ import '@norma/charte/touch.css'; import '@norma/charte/coque.css';` dans la mis
 
 ## 2. Barre latérale (`Sidebar`)
 
-De haut en bas, padding 18 / 14 px, gap 14 px, bordure droite `--color-neutral-900` :
+De haut en bas, padding 18 / 14 px, gap 14 px ; > 1024 px un panneau de verre flottant (§ 2 ter), ≤ 1024 px le tiroir
+(§ 8) :
 
 1. **Marque** (`.coque-brand`) : le **logo de l'outil** en 26 px (`<Sidebar logo={<ToolLogo code="…" />}>`, tuile
    `.coque-logo-mark`, Norma 2.3), puis le nom de l'outil, 16 px (`--text-brand`), poids 500. ≤ 1024 px : bouton × « Fermer
-   le menu » à droite. (Sans `logo`, l'ancien carré de 26 px à bord d'accent et glyphe Phosphor de 15 px reste possible.)
+   le menu » à droite ; > 1024 px, le bouton épingle du réglage (§ 2 ter). (Sans `logo`, l'ancien carré de 26 px à bord
+   d'accent et glyphe Phosphor de 15 px reste possible.)
 2. **Recherche de pages ⌘K** (`PageSearch`, `.coque-pagesearch`) : champ 32 px, 12,5 px, loupe à gauche, `⌘K` à droite
    (`--color-neutral-400`, contraste AA dans les deux affichages, Norma 2.2) ;
    ⌘K / Ctrl+K y met le focus, Entrée ouvre la première page trouvée, Échap vide ; pendant la saisie les résultats
    (page + section) remplacent le menu. **Toujours juste sous la marque.**
 3. **Tronc commun des menus** (`BaseNav`, § 2 bis : Accueil, Mes tâches, Mes approbations, une ou deux entrées métier ;
    `NavList` + `NavEntry` pour une entrée fixe de plus) — 13 px, padding 7 / 8 px, rayon 8, icône 16 px,
-   `--color-neutral-300` ; page courante `aria-current="page"` : fond `--color-accent-900`, texte `--color-accent-300` ;
+   `--color-neutral-300` ; page courante `aria-current="page"` : fond `--color-accent-900`, texte `--color-accent-300`
+   (> 1024 px : pastille de verre, § 2 ter) ;
    pastille de compte `--color-accent-800` / `--color-accent-100`, 11 px.
 4. **Sections par thème** (`NavSections` + `NavSection`) : titre en capitales 10,5 px (`--text-eyebrow`, `--tracking-caps`),
    `--color-neutral-500` (plus clair, `bright`, quand la page courante y est), chevron 11 px, compte et pastille ; ligne de
@@ -76,6 +82,52 @@ De haut en bas, padding 18 / 14 px, gap 14 px, bordure droite `--color-neutral-9
 
 Sélecteurs propres à un outil (site de Vigie, CAPEX d'Arche, projet de Keystone) : dans la section qu'ils concernent ou sous
 le fil d'Ariane de l'en-tête, jamais à la place des éléments ci-dessus.
+
+## 2 ter. Panneau de verre, rail d'icônes et survol (Norma 3.3)
+
+Validé par le propriétaire le 15 décembre 2026 (maquette « Barre latérale verre liquide ») : « un survol rapide puis un
+clic directement sur un des logos ouvre la page liée, un survol avec un arrêt sur le logo pendant un temps court fait le
+déploiement automatique. Quand la souris quitte le menu sans cliquer le menu se replie. Globalement ce que je viens de
+décrire est le fonctionnement normal, il doit être personnalisable par l'utilisateur. »
+
+**Au-delà de 1024 px seulement** ; ≤ 1024 px, le tiroir du § 8 ne change pas.
+
+- **Panneau de verre** (`coque.css` § 2 ter) : la barre flotte à `--shell-float-gap` (12 px) des bords, rayon
+  `--radius-xl` (22 px), fond translucide en dégradé (`--glass-edge` → `--glass-bg` → `--glass-low`) flouté
+  (`backdrop-filter: blur(var(--glass-blur)) saturate(170%)`), bord clair d'un pixel (`--glass-edge`), reflet en haut et
+  filet bas (`--glass-sink`), ombre `--glass-shade`. Sans `backdrop-filter`, fond opaque `--color-surface`. Champ de
+  recherche et pied en verre (`--glass-low`). Un second halo, en bas à gauche, donne au verre de quoi réfracter.
+- **Entrée active** : pastille de verre (`--glass-pill`, bord `--glass-edge`, ombre `--glass-pill-shade`), texte
+  `--color-text`, icône `--color-accent` : contrastes AA gardés dans les deux affichages.
+- **Rail d'icônes** (mode réduit) : `AppShell` pose `.coque.is-rail` (colonne `--shell-rail-w`, 72 px, + l'écart) quand le
+  mode n'est pas « toujours déployée » ; `Sidebar` pose `.coque-side.is-narrow` quand la barre est réduite. Réduite :
+  icônes centrées ; libellés et nom de la personne lus seulement par les aides techniques (jamais `display: none`) et
+  donnés en infobulle (`title` de `NavEntry`) ; compteur devenu un point d'accent ; titres de section devenus un filet
+  fin ; ligne de contexte, sous-groupes, nom de l'outil et `⌘K` masqués ; recherche réduite à la loupe (le champ reste
+  focusable : le focus déploie). Une entrée du rail doit donc avoir une icône.
+- **Déploiement** : la barre prend `--shell-sidebar-w` **par-dessus la page** (position fixe, au-dessus du contenu, sous
+  les panneaux latéraux) : le contenu ne bouge pas. Transition de largeur, coupée sous `prefers-reduced-motion`.
+- **Comportement** (mode « automatique au survol », le défaut) :
+  - souris arrêtée sur la barre pendant le délai (moyen : 450 ms) → déploiement ; souris qui sort → annulation et repli ;
+  - survol rapide puis clic sur une icône → la page s'ouvre sans déploiement (l'appui sur un lien annule l'attente, et
+    rien ne se déploie avant que la souris quitte la barre) ;
+  - écran tactile : pas de survol, un toucher ouvre la page ; l'épingle ouvre le réglage ;
+  - clavier : un focus visible dans la barre la déploie, un focus sorti la replie, Échap la replie.
+- **Réglage de la personne** : bouton épingle `.coque-pin` en haut de la barre (nommé « Comportement du menu »,
+  `aria-expanded`), qui ouvre un menu (`Popover`, `MenuHeader`, `MenuItem`) : « Comportement du menu » — Automatique au
+  survol / Toujours déployé / Toujours réduit — et « Délai avant déploiement » — Court (250 ms) / Moyen (450 ms) / Long
+  (800 ms). Le choix est gardé dans le cookie **commun à la suite** `atrium-nav` (valeur `<mode>.<délai>`, ex. `auto.450`,
+  un an, `path=/`), comme `atrium-theme` : le réglage vaut dans tous les outils.
+- **Règles pures** `ds/nav-mode.ts` (sans React) : `NavMode` (`auto` | `open` | `rail`), `NAV_DELAYS`, `NAV_COOKIE`,
+  `navPrefOf`, `navPrefFromCookies`, `navPrefFromCookieHeader`, `navPrefCookie`, `isRail`, `isNarrow` ; une valeur inconnue
+  donne le défaut. État partagé par `useCoque()` : `navPref`, `setNavPref`, `peek`.
+- **Côté outil, rien d'obligatoire** : un outil reprend la copie de Norma et c'est tout. Pour éviter un saut au premier
+  rendu, le serveur lit le cookie et le passe à `AppShell` :
+  `<AppShell nav={navPrefFromCookies((n) => cookieStore.get(n)?.value)} …>` (sans `nav`, le navigateur lit le cookie après
+  le premier rendu). Les chaînes nouvelles ont leur français dans `ds/coque-fr.ts` (`COQUE_FR`), à reporter dans le
+  dictionnaire de l'outil comme `TACHES_FR`.
+- **Outil en HTML simple** (Matrix, Cursus sans les composants) : sans la classe `is-rail`, la barre reste déployée, en
+  verre ; le rail et le survol demandent d'écrire les classes `is-rail` / `is-narrow` et le même comportement.
 
 ## 2 bis. Tronc commun des menus (Norma 2.4)
 
@@ -308,8 +360,8 @@ Sous l'en-tête, une seule ligne `.coque-toolbar` (gap 12 px, passe à la ligne)
   est masquée (`coque.css` : `.coque:has(.coque-topbar .coque-bell) .coque-header .coque-bell { display: none }`) ; un outil
   qui pose sa propre cloche lui donne la classe `.coque-bell` dans les deux places. Sans cloche dans la barre supérieure,
   celle de l'en-tête reste.
-- Le bouton ouvre la barre latérale en tiroir (300 px, ombre `lg`, voile) ; la page derrière est inerte ; Échap, le voile, ×
-  et tout lien suivi le ferment ; le focus revient au bouton. Élargir la fenêtre le ferme.
+- Le bouton ouvre la barre latérale en tiroir (300 px, ombre `lg`, voile ; ni rail, ni survol, ni épingle : § 2 ter) ;
+  la page derrière est inerte ; Échap, le voile, × et tout lien suivi le ferment ; le focus revient au bouton. Élargir la fenêtre le ferme.
 
 ## 8 bis. Logos des outils (Norma 2.3)
 

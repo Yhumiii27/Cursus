@@ -1,5 +1,76 @@
 # Norma — journal des versions
 
+## 3.3.3 — 15 décembre 2026
+
+- **Rail de la barre latérale** (`coque.css` § 2 ter) : le titre de section réduit à un filet (`.coque-side.is-narrow
+  .coque-sec-head`) garde une hauteur d'au moins 24 px ; il en faisait 11, sous le seuil d'axe-core (`target-size`, WCAG
+  2.5.8), relevé par les contrôles d'accessibilité de Vigie sur ~80 écrans.
+
+## 3.3.2 — 15 décembre 2026
+
+- **Tiroir de la barre latérale** (`charte/ds/Sidebar.tsx`) : la classe `is-open` (et le fond `is-on`) ne suit l'état de
+  la coque qu'une fois la barre hydratée. Rendue dans sa propre `Suspense`, la barre pouvait s'hydrater après la coque : un
+  appui sur « Menu » entre les deux ouvrait le tiroir pour React, mais le DOM gardait la classe du serveur (React ne corrige
+  pas une classe à l'hydratation) — tiroir caché, page derrière inerte. Relevé par le parcours téléphone de Crucible ; aucun
+  changement de code dans les outils.
+
+## 3.3.1 — 15 décembre 2026
+
+- **Calendrier de « Mes tâches »** : chaque tâche d'une journée (`.coque-cal-item`) fait au moins 24 px de haut ; les
+  tâches d'un même jour étaient trop serrées pour axe-core (`target-size`, WCAG 2.5.8), relevé par les parcours de Vigie.
+
+## 3.3.0 — 15 décembre 2026
+
+Décision du propriétaire du même jour (maquette « Barre latérale verre liquide » validée) : « un survol rapide puis un clic
+directement sur un des logos ouvre la page liée, un survol avec un arrêt sur le logo pendant un temps court fait le
+déploiement automatique. Quand la souris quitte le menu sans cliquer le menu se replie. Globalement ce que je viens de
+décrire est le fonctionnement normal, il doit être personnalisable par l'utilisateur. »
+
+- **Barre latérale en verre** (`charte/COQUE.md` § 2 ter, `coque.css`, > 1024 px seulement ; le tiroir ≤ 1024 px ne
+  change pas) : panneau flottant (marge 12 px, rayon 22 px), fond translucide flouté, bord clair, reflet, ombre ; repli
+  opaque sans `backdrop-filter` ; entrée active en pastille de verre, icône en accent.
+- **Rail d'icônes** (72 px) déployé par-dessus la page sans la décaler : `.coque.is-rail` (posée par `AppShell`),
+  `.coque-side.is-narrow` (posée par `Sidebar`) ; libellés lus par les aides techniques et donnés en infobulle, compteurs en
+  point, titres de section en filet, recherche réduite à la loupe.
+- **Comportement** : survol arrêté pendant le délai → déploiement ; sortie → repli ; clic direct sur une icône → page
+  ouverte sans déploiement ; focus clavier → déploiement, Échap → repli ; tactile : un toucher ouvre la page.
+- **Réglage de la personne** : bouton épingle `.coque-pin` et son menu (Automatique au survol / Toujours déployé /
+  Toujours réduit ; délai Court 250 / Moyen 450 / Long 800 ms), gardé dans le cookie commun à la suite `atrium-nav`.
+  Règles pures `charte/ds/nav-mode.ts` (même modèle que `theme.ts`) ; `useCoque()` expose `navPref`, `setNavPref`, `peek`.
+- **Jetons** (`nocturne.css`, sombre et clair) : `--glass-bg`, `--glass-edge`, `--glass-low`, `--glass-sink`,
+  `--glass-pill`, `--glass-pill-shade`, `--glass-shade`, `--glass-blur`, `--radius-xl`, `--shell-rail-w`,
+  `--shell-float-gap`.
+- **Français** de la coque : `charte/ds/coque-fr.ts` (`COQUE_FR`, à reporter dans le dictionnaire de l'outil comme
+  `TACHES_FR`). Contrôles `test/coque-verre.test.mjs`.
+- **Version mineure** : aucun outil n'a à changer son code ; il reprend la copie. Facultatif : passer
+  `nav={navPrefFromCookies(…)}` à `AppShell` pour éviter un saut au premier rendu. Un outil qui recopie `nocturne.css`
+  (Vigie, Codex) reprend aussi les nouveaux jetons.
+
+## 3.2.0 — 1er décembre 2026
+
+Décision du propriétaire du même jour : recréer une démonstration fictive cohérente pour toute la suite, de taille moyenne,
+construite par les vrais flux entre outils ; remise à zéro des outils métier, réécriture des seuls référentiels dans Matrix
+et des seules personnes fictives dans Clavis.
+
+- **Démonstration commune** (`demo/`, proposition) : référentiel unique `demo/orvane.json` — Orvane Industries, 3 zones,
+  3 filiales, 6 sites actifs, 45 personnes (matricule `EMP-10xx` et adresse `@atrium.example` communs, un rôle par outil
+  avec la clé exacte de l'outil, chaque rôle de validation tenu, valideur distinct du demandeur), 12 clients, catalogue de
+  Modulus, 8 projets Keystone (dont 1 confidentiel), 11 affaires, 7 CAPEX à tous les stades, livrables et documents Codex,
+  expéditions, événements et études de sécurité, titres de Cursus, essais de Crucible ; dates relatives au jour métier,
+  numéros attribués par l'outil propriétaire (clé stable `cle` pour les renvois). `demo/README.md` : principes, ordre de
+  chargement par les flux (Arche, Modulus et Keystone en deux temps), contenu du jeu de chaque outil, flux non rejouables
+  (F1 à F17) et leur remplacement. Contrôles `test/demo.test.mjs`.
+- `demo` est distribué aux outils (`DISTRIBUE` de `outils/norma.mjs`) : les jeux de démonstration liront
+  `norma/demo/orvane.json` au lieu d'en recopier le contenu.
+- **Suivi** : questions `norma:DEMO-1` à `DEMO-9` (`decisions/norma.json`), point `NO-013` (`reste-a-faire/norma.json`).
+- **Version mineure** : aucun outil ne change son code tant que DEMO-1 n'est pas répondue.
+
+## 3.1.1 — 27 novembre 2026
+
+- **Filiale partenaire** (décision du propriétaire du même jour) : la filiale partenaire de Crucible s'appelle partout
+  « Filiale partenaire », comme dans Matrix et Crucible ; « l'entité partenaire » est remplacé dans `decisions/crucible.json`
+  et `reste-a-faire/crucible.json`.
+
 ## 3.1.0 — 27 novembre 2026
 
 Décisions du propriétaire du même jour : l'outil des équipes d'ingénierie, construit en sortant des éléments d'ingénierie de

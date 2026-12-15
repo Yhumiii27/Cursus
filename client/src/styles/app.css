@@ -53,6 +53,12 @@ input[type='date'].input { color-scheme: dark; }
 .coque-user-actions .btn-icon { width: 30px; height: 30px; color: inherit; }
 .coque-badge { line-height: 1.45; }
 .installer-menu { width: 100%; }
+/* Rail d'icônes (Norma 3.3, COQUE.md § 2 ter ; au-delà de 1024 px) : l'espace et les actions de la personne (mot de passe,
+   déconnexion) n'ont pas d'icône seule à montrer dans 72 px, ils reviennent avec la barre déployée (survol, focus). */
+@media (min-width: 1025px) {
+  .coque-side.is-narrow .side-block,
+  .coque-side.is-narrow .coque-user-actions { display: none; }
+}
 /* Bouton « Menu » de la barre supérieure, pastille des entrées à traiter. */
 .coque-menu-btn .coque-badge { margin-left: 2px; }
 

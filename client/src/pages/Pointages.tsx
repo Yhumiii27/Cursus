@@ -12,6 +12,7 @@ import { fmt, fmtShort } from '../../../shared/format.ts';
 import { BoutonPointer } from '../components/BoutonPointer.tsx';
 import { CorrectionsAValider, PointagesSemaine, PresencesDuJour } from '../components/temps/Pointages.tsx';
 import { pointe } from '../components/temps/pointage-etat.ts';
+import { OngletsMesTemps } from '../components/temps/OngletsMesTemps.tsx';
 import { Empty, Fine, Page } from '../components/ui.tsx';
 import { useDomain, useRole } from '../state/derived.ts';
 import { useStore } from '../state/store.tsx';
@@ -35,6 +36,8 @@ export function Pointages() {
           <button type="button" className="btn btn-ghost btn-icon plain" aria-label={t('Next week')} title={t('Next week')} disabled={addD(wk, 7) > d.ds.today} onClick={() => setUi({ weekStart: addD(wk, 7) })}><CaretRightIcon size={14} /></button>
         </div>
       ) : undefined}>
+      {/* Norma 3.4 : onglet de Mes temps (la page a quitté la barre latérale). */}
+      <OngletsMesTemps actif="pointages" />
       <BoutonPointer />
       {(manager || rh) && <CorrectionsAValider />}
       {(manager || rh) && <PresencesDuJour />}

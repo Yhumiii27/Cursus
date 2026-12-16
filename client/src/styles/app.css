@@ -45,19 +45,14 @@ input[type='date'].input { color-scheme: dark; }
 .seg-espace { display: flex; align-self: stretch; }
 .seg-espace .seg-opt { flex: 1; justify-content: center; }
 .coque-side:focus { outline: none; }
-/* Personne connectée : un bloc (pas un bouton), ses actions à droite (mot de passe, déconnexion). */
-.coque-user { cursor: default; padding-right: 4px; }
-.coque-user:hover { background: var(--color-surface); }
+/* Personne connectée (Norma 3.4) : un bouton qui ouvre son menu (mot de passe, Confidentialité, Aide, Installer, déconnexion). */
 .coque-user .avatar { width: 28px; height: 28px; font-size: 11px; flex: none; }
-.coque-user-actions { margin-left: auto; display: flex; flex: none; }
-.coque-user-actions .btn-icon { width: 30px; height: 30px; color: inherit; }
 .coque-badge { line-height: 1.45; }
 .installer-menu { width: 100%; }
-/* Rail d'icônes (Norma 3.3, COQUE.md § 2 ter ; au-delà de 1024 px) : l'espace et les actions de la personne (mot de passe,
-   déconnexion) n'ont pas d'icône seule à montrer dans 72 px, ils reviennent avec la barre déployée (survol, focus). */
+/* Rail d'icônes (Norma 3.3, COQUE.md § 2 ter ; au-delà de 1024 px) : l'espace n'a pas d'icône seule à montrer dans 72 px, il
+   revient avec la barre déployée (survol, focus) ; la personne garde son avatar, qui ouvre son menu. */
 @media (min-width: 1025px) {
-  .coque-side.is-narrow .side-block,
-  .coque-side.is-narrow .coque-user-actions { display: none; }
+  .coque-side.is-narrow .side-block { display: none; }
 }
 /* Bouton « Menu » de la barre supérieure, pastille des entrées à traiter. */
 .coque-menu-btn .coque-badge { margin-left: 2px; }

@@ -72,3 +72,8 @@ export {
 } from './nav-mode';
 export type { NavMode, NavDelay, NavDelayName, NavPref } from './nav-mode';
 export { COQUE_FR } from './coque-fr';
+// Norma 3.4 — barre à un niveau : une icône par section, volet, accordéon, onglets d'un objet (COQUE.md § 2 quater).
+export { RailSections, RailSection, ObjectTabs } from './RailNav';
+export type { RailSectionProps, ObjectTabsProps } from './RailNav';
+export { RAIL_MAX_ROWS, railRows, railProblem, activeObjectTab } from './coque-rules';
+export type { RailShape, ObjectTab, ObjectTabGroup } from './coque-rules';

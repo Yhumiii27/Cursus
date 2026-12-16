@@ -1,6 +1,6 @@
 // Connexion par compte Cursus (compte local) : l'administrateur RH crée le compte d'une personne, le mot de passe
 // provisoire s'affiche une seule fois ; la personne se connecte avec lui et doit le remplacer avant d'entrer.
-import { dialogue, expect, ouvrirMenu, test } from './outils.ts';
+import { dialogue, expect, menuPersonne, test } from './outils.ts';
 
 test('compte local : mot de passe provisoire, changement obligatoire à la première connexion', async ({ page }) => {
   await page.goto('/parametres');
@@ -23,8 +23,7 @@ test('compte local : mot de passe provisoire, changement obligatoire à la premi
   await mdp.getByRole('button', { name: 'J’ai transmis le mot de passe' }).click();
 
   // Déconnexion, puis connexion avec l'identifiant et le mot de passe provisoire.
-  await ouvrirMenu(page);
-  await page.getByRole('button', { name: 'Se déconnecter' }).click();
+  await menuPersonne(page, 'Se déconnecter');
   await page.getByRole('button', { name: 'Se connecter avec un compte Cursus' }).click();
   await page.getByLabel('Identifiant').fill(identifiant);
   await page.getByLabel('Mot de passe').fill(provisoire);

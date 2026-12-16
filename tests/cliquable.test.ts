@@ -79,6 +79,9 @@ test('lignes cliquables : un bouton « Ouvrir » sur le nom, la ligne restant cl
     // lot 12 — C7 (organigramme) : en-tête de boîte, ligne d'une personne et « N personnes » de la vue graphique, même
     // doublon à la souris du `treeitem` focalisable qui les contient (components/organigramme/clavier.ts).
     if (/className="orgg-(tete|personne-ligne|replie-ligne)"/.test(x.attributs) && x.fichier.endsWith('ArbreGraphique.tsx')) return false;
+    // Norma 3.4 — volet de la barre latérale (layout/rail.tsx) : écoute déléguée qui le referme quand on suit un de ses liens
+    // ou choisit un de ses boutons (eux-mêmes focalisables) ; Échap et Tab le referment au clavier.
+    if (/className="coque-flyout"/.test(x.attributs) && x.fichier.endsWith('rail.tsx')) return false;
     return !/<Ouvrir\b/.test(x.corps);
   });
   assert.deepEqual(sansClavier.map(x => `${x.fichier}:${x.ligne} <${x.nom}>`), [], 'élément cliquable sans élément focalisable');

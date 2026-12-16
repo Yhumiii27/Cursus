@@ -67,6 +67,7 @@ import { InterventionsFeuille, PlanningAstreintes } from '../components/Astreint
 import { ligneAstreinte } from '../components/astreintes-etat.ts';
 // lot 12 — socle : onglets de l'écran (le contenu de chaque onglet de chantier est dans un composant à lui).
 import type { OngletTemps } from './temps-onglets.ts';
+import { OngletsMesTemps } from '../components/temps/OngletsMesTemps.tsx';
 // lot 12 — C1 (forfait annuel en heures)
 import { RecapForfaitHeures, useDroitsForfaitHeures } from '../components/temps/RecapForfaitHeures.tsx';
 import { ongletForfaitHeures } from '../components/temps/forfait-heures-vue.ts';
@@ -264,6 +265,8 @@ export function Temps() {
         <CopierLien chemin={`/temps?${collab || tsId == null ? '' : `salarie=${tsId}&`}semaine=${wk}`} />
       </>}
     >
+      {/* lot 12 — C6 (badgeage virtuel) : Norma 3.4, Pointages est un onglet de Mes temps (components/temps/OngletsMesTemps.tsx). */}
+      <OngletsMesTemps actif="temps" />
       {onglets.length > 1 && (
         <Seg name="tempsOnglet" label={t('Working time tab')} value={onglet} onChange={v => setUi({ tempsOnglet: v })} style={{ alignSelf: 'flex-start', flexWrap: 'wrap' }}
           options={onglets} />

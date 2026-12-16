@@ -140,11 +140,12 @@ test('vue commune « aide » : dans tous les espaces et sans connexion, partie d
   assert.equal(partieParDefaut('rh', 'rh_admin'), 'rh');
   assert.equal(partieParDefaut('rh', 'referent_hse'), 'rh');
   assert.equal(partieParDefaut('rh', 'paie'), 'paie');
-  // Lien sous le menu de chaque espace et sur l'écran de connexion ; page servie avant la connexion.
+  // Lien dans le menu de la personne de chaque espace (Norma 3.4 : pied de la barre = la personne seule) et sur l'écran de
+  // connexion ; page servie avant la connexion.
   const shell = readFileSync(join(ROOT, 'client/src/layout/Shell.tsx'), 'utf8');
   const login = readFileSync(join(ROOT, 'client/src/pages/Login.tsx'), 'utf8');
   const app = readFileSync(join(ROOT, 'client/src/App.tsx'), 'utf8');
-  assert.match(shell, /<Entree view="aide"/);
+  assert.match(shell, /label: t\('Help'\), icon: LifebuoyIcon, faire: \(\) => choisir\('aide'\)/);
   assert.match(login, /go\('aide'\)/);
   assert.match(app, /view === 'aide'/);
 });

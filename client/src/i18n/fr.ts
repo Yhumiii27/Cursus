@@ -39,6 +39,8 @@ export const FR: Record<string, string> = {
   'Reviews': 'Entretiens',
   'People on site': 'Personnes sur site',
   'Skills': 'Compétences',
+  'Skills & prevention': 'Compétences et prévention',
+  'Working time pages': 'Pages de Mes temps',
   'Training': 'Formations',
   'Authorisations': 'Habilitations',
   'Prevention': 'Prévention',

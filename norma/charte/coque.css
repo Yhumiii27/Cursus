@@ -148,7 +148,9 @@
       var(--color-bg);
   }
   .coque.is-rail { grid-template-columns: calc(var(--shell-rail-w) + var(--shell-float-gap)) minmax(0, 1fr); }
-  .coque.is-rail > .coque-main { grid-column: 2; }
+  /* Norma 3.4 : la barre est fixe dans les trois réglages (elle ne suit jamais le défilement de la page) ; la grille garde
+     sa colonne, le contenu est toujours dans la seconde. */
+  .coque > .coque-main { grid-column: 2; }
 
   /* Panneau flottant : marge, grand rayon, fond translucide flouté, bord clair d'un pixel, reflet en haut, ombre. */
   .coque-side {
@@ -187,7 +189,9 @@
   .coque-pin { color: var(--color-neutral-400); }
   .coque-pin[aria-expanded='true'] { color: var(--color-accent); }
 
-  /* Rail : la barre sort de la grille (sa colonne reste réservée) pour se déployer par-dessus la page. */
+  /* Barre fixe (Norma 3.4) : elle sort de la grille (sa colonne reste réservée) ; en rail, elle se déploie par-dessus la
+     page. */
+  .coque-side,
   .coque.is-rail .coque-side {
     position: fixed;
     top: var(--shell-float-gap);
@@ -211,7 +215,8 @@
   .coque-side.is-narrow .coque-sec-head .coque-entry-icon,
   .coque-side.is-narrow .coque-group,
   .coque-side.is-narrow .coque-entry-section,
-  .coque-side.is-narrow .coque-user-caret { display: none; }
+  .coque-side.is-narrow .coque-user-caret,
+  .coque-side.is-narrow .coque-rail-caret { display: none; }
   .coque-side.is-narrow .coque-entry-label,
   .coque-side.is-narrow .coque-who {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
@@ -229,6 +234,59 @@
   .coque-side.is-narrow .coque-pagesearch-icon { left: 50%; transform: translateX(-50%); }
   .coque-side.is-narrow .coque-user { justify-content: center; padding: 8px 0; }
 }
+
+/* ── 2 quater. Barre à un niveau : une icône par section, volet, accordéon, onglets d'un objet (Norma 3.4) ── */
+/* COQUE.md § 2 quater. Une section = une ligne comme une entrée (`.coque-rail-head`, icône, libellé, caret) ; barre
+   déployée, ses pages en dessous (accordéon, une section ouverte) ; rail, ses pages dans le volet `.coque-flyout` posé à
+   côté de la barre. */
+.coque-rail-secs { padding-top: 2px; }
+.coque-rail-sec { display: flex; flex-direction: column; gap: 2px; }
+.coque-rail-head { width: 100%; }
+.coque-rail-head.is-on { color: var(--color-text); }
+.coque-rail-head.is-on .coque-entry-icon { color: var(--color-accent); }
+.coque-rail-caret { flex: none; color: var(--color-neutral-500); transition: transform 0.15s ease; }
+.coque-rail-head[aria-expanded='true'] .coque-rail-caret { transform: rotate(90deg); }
+.coque-rail-items { display: flex; flex-direction: column; gap: 2px; padding: 0 0 4px 16px; }
+.coque-rail-items > .coque-entry.is-item,
+.coque-flyout .coque-entry.is-item { padding-left: 10px; }
+/* Volet : panneau de verre à côté du rail, au-dessus de la page, sous les panneaux latéraux et les menus. */
+.coque-flyout {
+  position: fixed; z-index: 44; width: 248px; max-height: calc(100vh - 2 * var(--shell-float-gap)); overflow-y: auto;
+  display: flex; flex-direction: column; gap: 4px; padding: 10px; border-radius: var(--radius-lg);
+  border: 1px solid var(--glass-edge); color: var(--color-text);
+  background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(170%);
+  box-shadow: var(--glass-shade), inset 0 1px 0 var(--glass-edge);
+}
+.coque-flyout-title {
+  padding: 4px 8px 6px; font-size: var(--text-eyebrow); letter-spacing: var(--tracking-caps); text-transform: uppercase;
+  color: var(--color-neutral-400);
+}
+.coque-flyout .coque-entry { border: 1px solid transparent; border-radius: var(--radius-lg); }
+.coque-flyout .coque-entry[aria-current='page'] {
+  background: linear-gradient(180deg, var(--glass-edge), var(--glass-pill)); border-color: var(--glass-edge); color: var(--color-text);
+}
+.coque-flyout .coque-entry[aria-current='page'] .coque-entry-icon { color: var(--color-accent); }
+@media (min-width: 1025px) {
+  /* Rail : la section de la page courante porte la pastille de verre, comme une entrée active. */
+  .coque-side.is-narrow .coque-rail-head.is-on {
+    background: linear-gradient(180deg, var(--glass-edge), var(--glass-pill)); border-color: var(--glass-edge);
+    box-shadow: var(--glass-pill-shade), inset 0 1px 0 var(--glass-edge);
+  }
+  .coque-side.is-narrow .coque-rail-head[aria-expanded='true'] { background: var(--glass-pill); }
+}
+/* Onglets d'un objet (projet, CAPEX, installation) : groupes, puis pages du groupe courant (segments). */
+.coque-objtabs { display: flex; flex-direction: column; gap: 8px; }
+.coque-objtabs-groups { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--color-divider); }
+.coque-objtabs-group {
+  display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; margin-bottom: -1px;
+  border-bottom: 2px solid transparent; color: var(--color-neutral-400); font-size: var(--text-ui); text-decoration: none;
+}
+.coque-objtabs-group:hover { color: var(--color-text); }
+.coque-objtabs-group[aria-current='true'] { color: var(--color-text); border-bottom-color: var(--color-accent); }
+.coque-objtabs-group:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+.coque-objtabs-pages { align-self: flex-start; max-width: 100%; }
 
 /* ── 3. En-tête de page ─────────────────────────────────────────────────── */
 /* Ordre fixe, de gauche à droite : [fil + titre] [recherche globale] [actions de la page] [outils] [langue / affichage].
@@ -520,12 +578,12 @@ th[aria-sort='descending'] .coque-task-sort::after { content: ' ↓'; }
   .coque-cal-day { height: 72px; padding: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .coque-side, .coque-side.is-open, .coque-side.is-narrow, .coque-backdrop { transition: none; }
+  .coque-side, .coque-side.is-open, .coque-side.is-narrow, .coque-backdrop, .coque-rail-caret { transition: none; }
 }
 /* Cibles tactiles de 40 px (les deux sélecteurs langue / affichage gardent leur taille commune : 36 × 26, au-dessus du
    minimum de 24 px de WCAG 2.5.8). */
 @media (max-width: 1024px), (pointer: coarse) {
-  .coque-entry, .coque-sec-head, .coque-group, .coque-user, .coque-chip, .coque-seg-opt { min-height: var(--touch-target); }
+  .coque-entry, .coque-sec-head, .coque-group, .coque-user, .coque-chip, .coque-seg-opt, .coque-objtabs-group { min-height: var(--touch-target); }
   .coque-pagesearch .input, .coque-header-search .input { min-height: var(--touch-target); }
   .coque-pagesearch-icon, .coque-header-search-icon { top: 13px; }
 }
@@ -533,5 +591,5 @@ th[aria-sort='descending'] .coque-task-sort::after { content: ' ↓'; }
 /* ── 9. Impression : la coque disparaît ─────────────────────────────────── */
 @media print {
   .coque { display: block; background: none; }
-  .coque-side, .coque-topbar, .coque-backdrop, .coque-header-tools, .coque-header-actions, .coque-prefs, [data-print-hide] { display: none !important; }
+  .coque-side, .coque-flyout, .coque-topbar, .coque-backdrop, .coque-header-tools, .coque-header-actions, .coque-prefs, [data-print-hide] { display: none !important; }
 }

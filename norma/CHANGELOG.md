@@ -1,5 +1,29 @@
 # Norma — journal des versions
 
+## 3.4.1 — 16 décembre 2026
+
+- **`RailSection`** (`charte/ds/RailNav.tsx`) : l'ouverture du volet au clavier est gardée dans un état React, plus dans une
+  référence lue pendant le rendu ; `eslint-config-next` refusait le fichier (`react-hooks/refs`, relevé par Vector). Un outil
+  qui avait désactivé cette règle pour ce fichier retire l'exception en reprenant la copie.
+
+## 3.4.0 — 16 décembre 2026
+
+Décision du propriétaire du même jour : « validé pour les réponses par défaut, lance l'intégration dans Norma » (proposition
+« Menus de la barre latérale », maquette « Menus de la barre » ; demande : barre fixe à gauche, toutes les icônes sur une
+hauteur d'écran).
+
+- **Barre fixe** (`coque.css` § 2 ter, > 1024 px) : `.coque-side` est en position fixe dans les trois réglages, plus
+  seulement en rail ; le contenu est toujours dans la seconde colonne de la grille.
+- **Barre à un niveau** (`charte/COQUE.md` § 2 quater, `charte/ds/RailNav.tsx`, `coque.css` § 2 quater) : `RailSections` et
+  `RailSection` — une icône par section ; rail : volet à côté de la barre (clic, ou arrêt court en « toujours réduite ») ;
+  barre déployée : accordéon, une section ouverte à la fois. `Sidebar` traite le clic sur une icône de section comme un
+  clic sur un lien (pas de déploiement).
+- **Onglets d'un objet** : `ObjectTabs` (groupes, puis pages en segments), `activeObjectTab`.
+- **Règle des 12 lignes** : `RAIL_MAX_ROWS`, `railRows`, `railProblem` (`charte/ds/coque-rules.ts`) ; pied = la personne seule.
+- Chaîne nouvelle dans `COQUE_FR` : « Menu sections » → « Sections du menu ».
+- Côté outil : la reprise de la copie suffit pour la barre fixe ; le passage à un niveau (sections, onglets, menu de la
+  personne) est l'élément `*-N10` du reste à faire de chaque outil. `NavSection` et `NavGroup` restent exportés.
+
 ## 3.3.3 — 15 décembre 2026
 
 - **Rail de la barre latérale** (`coque.css` § 2 ter) : le titre de section réduit à un filet (`.coque-side.is-narrow

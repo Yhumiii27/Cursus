@@ -19,8 +19,15 @@ ses règles pures `norma/charte/ds/nav-mode.ts` — rail d'icônes (`.coque.is-r
 par-dessus la page après un arrêt du pointeur (250 / 450 / 800 ms), repli à la sortie, clic direct sans déploiement, focus
 clavier et Échap — ; épingle `.coque-pin` et son menu (`Popover`, `MenuHeader`, `MenuItem` de la charte) ; réglage dans le
 cookie commun `atrium-nav`, lu au premier rendu (pas de saut) ; français de `COQUE_FR` repris par `i18n/fr.ts` et
-`i18n/charte.ts` (Norma l'emporte) ; contrôles `tests/client-barre.test.ts`. En rail, l'espace et les actions de la personne
-ne reviennent qu'avec la barre déployée (`app.css`).
+`i18n/charte.ts` (Norma l'emporte) ; contrôles `tests/client-barre.test.ts`. En rail, l'espace ne revient qu'avec la barre
+déployée (`app.css`).
+
+Barre à un niveau (Norma 3.4.1, 16 décembre 2026, `COQUE.md` § 2 quater) : menu de chaque espace dans `client/src/layout/menu.ts`
+(`navGroups`, `menuBarre` : tronc commun puis une icône par section, 5 au plus, une section d'une page = une entrée ; l'accueil
+de l'espace quitte sa section, Pointages devient un onglet de Mes temps `components/temps/OngletsMesTemps.tsx`), sections,
+volet et accordéon dans `client/src/layout/rail.tsx` (même HTML que `RailSection` de la charte, écrit pour Next.js), pied =
+la personne seule (son menu : mot de passe, Confidentialité, Aide, Installer, déconnexion) ; 12 lignes au plus contrôlées
+par `railProblem` dans `tests/client-menu.test.ts`.
 
 Cursus est l'outil RH du groupe (formations, habilitations, temps, absences, entretiens, déplacements, frais).
 Lire d'abord `README.md` et `docs/ARCHITECTURE.md` ; le reste à faire se tient dans Norma (`reste-a-faire/cursus.json` du dépôt `Yhumiii27/Norma`, page globale

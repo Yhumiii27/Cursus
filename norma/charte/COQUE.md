@@ -129,6 +129,50 @@ décrire est le fonctionnement normal, il doit être personnalisable par l'utili
 - **Outil en HTML simple** (Matrix, Cursus sans les composants) : sans la classe `is-rail`, la barre reste déployée, en
   verre ; le rail et le survol demandent d'écrire les classes `is-rail` / `is-narrow` et le même comportement.
 
+## 2 quater. Barre à un niveau : une icône par section (Norma 3.4)
+
+Demande du propriétaire (16 décembre 2026) : « Je veux que la barre soit fixe à gauche de l'écran donc si je scroll sur une
+page elle ne bouge pas sur son côté gauche de l'écran. Je veux que l'ensemble des icônes tiennent sur une hauteur
+d'écran. » Proposition « Menus de la barre latérale » et maquette « Menus de la barre » ; réponses par défaut Q1 à Q5
+validées le même jour (« validé pour les réponses par défaut, lance l'intégration dans Norma »).
+
+- **Barre fixe** (> 1024 px) : `.coque-side` est en position fixe dans les **trois** réglages (automatique, toujours
+  déployée, toujours réduite) ; la grille garde sa colonne et le contenu est toujours dans la seconde (`.coque > .coque-main`).
+  Le défilement de la page ne la déplace jamais. ≤ 1024 px, le tiroir du § 8 ne change pas.
+- **Un seul niveau d'icônes** : marque, recherche ⌘K, tronc commun (§ 2 bis : 3 à 5 entrées), puis **une icône par
+  section** (5 au plus), puis la personne. Le rail tient sur l'écran de référence **1366 × 768** (Q3) : **12 lignes au
+  plus** (`RAIL_MAX_ROWS`) ; `railRows({ base, sections, selectors })` les compte, `railProblem(...)` dit pourquoi une
+  barre ne suit pas la règle (à mettre dans un test de l'outil). Un sélecteur gardé dans le rail (site de Vigie) compte une
+  ligne. Une section qui n'a qu'une page devient une entrée (`NavEntry`) ; une section vide n'existe pas.
+- **Sections** (`RailSections` + `RailSection`, `ds/RailNav.tsx`, après `BaseNav` dans `PageSearch`) : une ligne comme une
+  entrée (icône 16 px obligatoire, libellé, pastille, caret), `active` quand la page courante y est.
+  - **Barre déployée** (Q4) : accordéon, **une seule section ouverte à la fois**, par défaut celle de la page courante ;
+    ses pages (`NavEntry item`) en dessous, retrait 16 px.
+  - **Rail** (Q1) : l'icône seule (libellé lu par les aides techniques, infobulle) ; la section de la page courante porte la
+    pastille de verre. Un **clic** ouvre le **volet** (`.coque-flyout`) à côté du rail ; en « toujours réduite », un arrêt
+    court de la souris sur l'icône (250 ms) l'ouvre aussi ; en « automatique », l'arrêt déploie toute la barre (§ 2 ter) et
+    un clic rapide sur l'icône ouvre le volet sans déploiement. Le volet se ferme quand la souris le quitte, par Échap
+    (focus rendu à l'icône), par un clic ailleurs, quand on suit un lien, ou quand la barre se déploie. Ouvert au clavier,
+    le focus va à sa première page ; Tab au-delà de la dernière le referme.
+  - Volet : panneau de verre de 248 px, posé dans `<body>` (le flou du panneau couperait un élément fixe), au-dessus de la
+    page (z-index 44), sous les panneaux latéraux et les menus ; titre de la section en capitales, puis ses pages.
+  - `before` : ce qui précède les pages dans l'accordéon et le volet — un sélecteur propre à la section (filiale d'Arche).
+- **Pages d'un objet en onglets** (Q2) : un projet Keystone ou Ingenium, un CAPEX d'Arche, une installation de Crucible
+  n'ont **qu'une icône** dans la barre (elle ouvre la page de synthèse de l'objet courant) ; ses pages sont les onglets
+  `ObjectTabs` en haut de la page, sous l'en-tête : une rangée de groupes (soulignée), puis les pages du groupe courant en
+  segments (`.coque-seg`, `aria-current="page"`). `activeObjectTab(groups, chemin)` choisit l'onglet (chemin le plus long
+  préfixe). Le **sélecteur de l'objet** (projet, CAPEX, installation) est dans l'en-tête de la page, à droite du titre,
+  jamais dans la barre.
+- **Pied = la personne seule** (Q5) : avatar, nom et rôle ; tout le reste (aide, notes de conception, « Installer »,
+  confidentialité, applications reliées, mention bêta, aperçu mobile, lien vers un autre outil) va dans son menu ou dans
+  le bouton d'aide de l'en-tête.
+- Ce qui quitte la barre n'est jamais perdu : une page sortie du rail reste dans la recherche ⌘K et dans les liens de
+  l'accueil de l'outil.
+- **Répartition par outil** (sections, onglets, ce qui part dans le menu de la personne) : proposition « Menus de la barre
+  latérale » (tableau et fiches par outil), reprise dans le reste à faire de chaque outil (`*-N10`).
+- `NavSection` et `NavGroup` restent exportés pendant la transition ; un outil passé à la barre à un niveau ne s'en sert
+  plus.
+
 ## 2 bis. Tronc commun des menus (Norma 2.4)
 
 Décision du propriétaire (27 novembre 2026) : « le tronc commun des menus n'est pas disponible sur tous les sites. Je veux

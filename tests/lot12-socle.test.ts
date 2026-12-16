@@ -91,7 +91,8 @@ test('blocs réservés « lot 12 — Cx » posés dans les fichiers partagés', 
     'shared/hors-ligne.ts': ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'],
     'client/src/App.tsx': ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'],
     'client/src/state/store.tsx': ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'],
-    'client/src/layout/Shell.tsx': ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'],
+    // Norma 3.4 : le menu de chaque espace (et les entrées des chantiers) a quitté Shell.tsx pour layout/menu.ts.
+    'client/src/layout/menu.ts': ['C1', 'C2', 'C3', 'C4', 'C5', 'C6'],
     'client/src/pages/Temps.tsx': ['C1', 'C5', 'C6'],
   };
   for (const [f, chantiers] of Object.entries(FICHIERS)) {

@@ -77,7 +77,8 @@ export function useBarre(): Barre {
       if (auto && !menuOuvert) setPeek(false);
     },
     onPointerDown: e => {
-      if (!auto || !(e.target as HTMLElement).closest('a')) return;
+      // Norma 3.4 : l'icône d'une section (volet) et la personne (son menu) comptent comme un lien : rien ne se déploie.
+      if (!auto || !(e.target as HTMLElement).closest('a, .coque-rail-head, .coque-user')) return;
       arreter();
       appui.current = true;
     },

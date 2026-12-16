@@ -91,7 +91,8 @@ export function Sidebar({ name, logo, icon: I, children, footer }: SidebarProps)
     if (auto && !menuOpen) setPeek(false);
   };
   const onPointerDown = (e: PointerEvent<HTMLElement>) => {
-    if (!auto || !(e.target as HTMLElement).closest('a')) return;
+    // Norma 3.4: the icon of a section (RailSection) counts as a link — a quick click opens its flyout, nothing expands.
+    if (!auto || !(e.target as HTMLElement).closest('a, .coque-rail-head')) return;
     stopTimer();
     pressed.current = true;
   };

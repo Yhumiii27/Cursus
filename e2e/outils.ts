@@ -44,6 +44,16 @@ export async function ouvrirMenu(page: Page) {
   await expect(barre).not.toHaveClass(/is-narrow/);
 }
 
+/**
+ * Menu de la personne (Norma 3.4 : pied de la barre = la personne seule) : mot de passe, Confidentialité, Aide, Installer,
+ * déconnexion ; choisit l'entrée `action`.
+ */
+export async function menuPersonne(page: Page, action: string) {
+  await ouvrirMenu(page);
+  await page.locator('aside.coque-side .coque-user').click();
+  await page.getByRole('menuitem', { name: action }).click();
+}
+
 /** Passe à l'espace `vue` puis se connecte au compte de démonstration dont le libellé contient `compte`. */
 export async function connecter(page: Page, vue: Vue, compte: string) {
   await ouvrirMenu(page);

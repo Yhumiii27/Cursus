@@ -298,6 +298,8 @@ const FICHIERS_MIGRES = [
   'client/src/App.tsx', 'client/src/layout/Shell.tsx', 'client/src/layout/Tiroir.tsx', 'client/src/layout/BarreOnglets.tsx',
   'client/src/theme/BoutonTheme.tsx', 'client/src/theme/theme.ts', 'client/src/i18n/BoutonLangue.tsx', 'client/src/components/Dialog.tsx',
   'client/src/pages/Login.tsx', 'client/src/layout/Coque.tsx',
+  // Norma 3.4 (barre à un niveau) : menu de chaque espace, sections, volet, onglets de Mes temps.
+  'client/src/layout/menu.ts', 'client/src/layout/rail.tsx', 'client/src/components/temps/OngletsMesTemps.tsx',
   // Écrans entiers (page, composants et dialogues qu'elle ouvre), 26 novembre 2026.
   ...ECRANS_MIGRES.flatMap(e => e.fichiers),
   // Toutes les confirmations (dialogs/ConfirmerDialog.tsx), 27 novembre 2026 : celles que les écrans migrés n'emportent pas.

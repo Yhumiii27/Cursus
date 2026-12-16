@@ -21,3 +21,59 @@ export function matchPages<P extends { label: string; section?: string }>(pages:
     return words.every((w) => hay.includes(w));
   });
 }
+
+// ── Barre à un niveau (Norma 3.4, COQUE.md § 2 quater) ────────────────────────────────────────────────────────────────
+
+/** Rows the rail may hold so that it fits a 1366 × 768 screen without scrolling (owner's answer Q3, 16 Dec 2026). */
+export const RAIL_MAX_ROWS = 12;
+
+export interface RailShape {
+  /** Entries of the common block (3 to 5, BaseNav). */
+  base: number;
+  /** One icon per section (5 at most). */
+  sections: number;
+  /** Selector rows kept in the rail (site of Vigie…), 0 by default. */
+  selectors?: number;
+}
+
+/** Rows of the rail: common block + one per section + selectors + the person in the footer. */
+export function railRows({ base, sections, selectors = 0 }: RailShape): number {
+  return base + sections + selectors + 1;
+}
+
+/** Why a rail does not follow § 2 quater, or null: at most 5 sections and RAIL_MAX_ROWS rows. */
+export function railProblem(shape: RailShape, max = RAIL_MAX_ROWS): string | null {
+  if (shape.sections > 5) return `${shape.sections} sections (5 at most)`;
+  const rows = railRows(shape);
+  return rows > max ? `${rows} rows (${max} at most)` : null;
+}
+
+export interface ObjectTab {
+  href: string;
+  /** Translated label. */
+  label: string;
+  badge?: string | number | null;
+}
+export interface ObjectTabGroup {
+  /** Translated label of the group (omitted when the object has a single group). */
+  label?: string;
+  pages: ObjectTab[];
+}
+
+const pathOf = (href: string) => href.split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+
+/**
+ * Group and page of the object tabs matching the current path: the page whose href is the longest prefix of the path
+ * (`/capex/X/budget/lines` → « Budget »), else the first page of the first group.
+ */
+export function activeObjectTab(groups: ObjectTabGroup[], pathname: string): { group: number; page: number } {
+  const path = pathOf(pathname);
+  let best = { group: 0, page: 0, len: -1 };
+  groups.forEach((g, gi) =>
+    g.pages.forEach((p, pi) => {
+      const h = pathOf(p.href);
+      if ((path === h || path.startsWith(h === '/' ? '/' : `${h}/`)) && h.length > best.len) best = { group: gi, page: pi, len: h.length };
+    }),
+  );
+  return { group: best.group, page: best.len < 0 ? 0 : best.page };
+}

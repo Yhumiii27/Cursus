@@ -54,6 +54,24 @@ import '@norma/charte/touch.css'; import '@norma/charte/coque.css';` dans la mis
   40 px (`--touch-target`) ≤ 1024 px ou pointeur grossier.
 - Impression : la coque disparaît (`aside`, barre supérieure, outils et actions de l'en-tête, `[data-print-hide]`).
 
+## 1 bis. Couleurs : règle 60/30/10 (Norma 3.5)
+
+Décision du propriétaire du 16 décembre 2026 (maquette « Couleurs 60/30/10 », ton « bleu nuit »). Sur un écran courant
+(1366 × 768), les couleurs se répartissent ainsi :
+
+| Part | Rôle | Jetons | Où |
+| --- | --- | --- | --- |
+| ≈ 60 % | dominant | `--color-bg`, `--color-surface` | fond de page, cartes, corps des tableaux, panneaux |
+| ≈ 30 % | secondaire | `--color-secondary`, `-secondary-2`, `-secondary-line` | barre latérale (le verre en prend la teinte), bandeau d'en-tête de page, rangée des groupes d'onglets d'un objet, en-têtes de tableau, de colonne de kanban et de calendrier, barre supérieure et tiroir ≤ 1024 px |
+| 5 à 10 % | accent | `--color-accent`, texte `--color-on-accent` | entrée de menu, section du rail, segment et puce choisis pleins ; bouton principal plein ; pastilles de compteur ; avatar ; filet de 3 px en haut des tuiles ; tuile principale (`KpiTile lead`, une par page au plus) |
+
+- Le ton secondaire est le bleu nuit de section (`#262a60` en sombre, `#e3e5fb` en clair). Sur lui, un texte prend
+  `--color-text`, `--color-neutral-300` ou `--color-neutral-400` (AA dans les deux affichages) : dans les zones
+  secondaires, `coque.css` donne à `--color-neutral-500` et `-600` la valeur de `-400`.
+- Sur l'accent plein, le texte est `--color-on-accent` (sombre : `#161826`, 5,4:1 ; clair : blanc, 6,3:1).
+- Un outil ne colore pas d'autres grandes zones en accent : au-delà de 10 %, la page devient criarde. Les graphiques
+  mettent leur série principale en accent et les autres en `--color-secondary-line` ou en gris.
+
 ## 2. Barre latérale (`Sidebar`)
 
 De haut en bas, padding 18 / 14 px, gap 14 px ; > 1024 px un panneau de verre flottant (§ 2 ter), ≤ 1024 px le tiroir

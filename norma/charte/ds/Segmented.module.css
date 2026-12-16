@@ -35,7 +35,8 @@
 
 .on,
 .on:hover {
-  color: var(--color-accent);
+  color: var(--color-on-accent); /* Norma 3.5 : option choisie pleine (règle 60/30/10) */
+  background: var(--color-accent);
   box-shadow: inset 0 0 0 1px var(--color-accent);
 }
 
@@ -43,6 +44,8 @@
 .full { flex: 1; justify-content: center; }
 
 .count { font-variant-numeric: tabular-nums; font-size: 11px; color: var(--color-neutral-400); }
+/* Norma 3.5.1 : compteur d'une option choisie, sur l'accent plein. */
+.on .count { color: inherit; }
 
 /* Touch targets of 40 px on tablets (R-146; media query = TOUCH_MEDIA in src/components/app/shell/tablet.ts). */
 @media (max-width: 1024px), (pointer: coarse) {

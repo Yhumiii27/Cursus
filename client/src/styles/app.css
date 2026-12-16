@@ -46,7 +46,7 @@ input[type='date'].input { color-scheme: dark; }
 .seg-espace .seg-opt { flex: 1; justify-content: center; }
 .coque-side:focus { outline: none; }
 /* Personne connectée (Norma 3.4) : un bouton qui ouvre son menu (mot de passe, Confidentialité, Aide, Installer, déconnexion). */
-.coque-user .avatar { width: 28px; height: 28px; font-size: 11px; flex: none; }
+.coque-user .avatar { width: 28px; height: 28px; font-size: 11px; flex: none; background: var(--color-accent); color: var(--color-on-accent); } /* Norma 3.5 : avatar en accent */
 .coque-badge { line-height: 1.45; }
 .installer-menu { width: 100%; }
 /* Rail d'icônes (Norma 3.3, COQUE.md § 2 ter ; au-delà de 1024 px) : l'espace n'a pas d'icône seule à montrer dans 72 px, il
@@ -307,7 +307,8 @@ html.tiroir-ouvert { overflow: hidden; }
   font-size: 13px; line-height: 1.2; cursor: pointer;
 }
 .jour-btn:hover { background: color-mix(in srgb, var(--color-text) 7%, transparent); }
-.jour-btn[aria-pressed='true'] { color: var(--color-accent-200); border-color: var(--color-accent); background: color-mix(in srgb, var(--color-accent) 16%, transparent); }
+/* Jour choisi : plein, en accent (Norma 3.5, comme un segment choisi). */
+.jour-btn[aria-pressed='true'] { color: var(--color-on-accent); border-color: var(--color-accent); background: var(--color-accent); }
 .jour-total { font-size: 12px; color: var(--text-70); }
 .jour-total.signale { color: var(--color-accent-300); }
 .jour-btn[aria-pressed='true'] .jour-total { color: inherit; }
@@ -323,9 +324,10 @@ html.tiroir-ouvert { overflow: hidden; }
 /* — Semaine à 7 jours (pages/Temps.tsx, pages/SaisieJour.tsx) : samedi et dimanche grisés, saisissables — */
 .jours-semaine.sept { grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .jour-btn.weekend { background: color-mix(in srgb, var(--color-neutral-800) 45%, transparent); color: var(--text-70); }
-.jour-btn.weekend[aria-pressed='true'] { color: var(--color-accent-200); background: color-mix(in srgb, var(--color-accent) 16%, transparent); }
+.jour-btn.weekend[aria-pressed='true'] { color: var(--color-on-accent); background: var(--color-accent); }
 .table .col-weekend { background: color-mix(in srgb, var(--color-neutral-800) 35%, transparent); }
-.table th.col-weekend { color: var(--text-70); }
+/* En-tête d'un week-end : il garde le ton secondaire des en-têtes de tableau (Norma 3.5), un cran plus clair. */
+.table th.col-weekend { color: var(--color-neutral-400); background: var(--color-secondary-2); }
 .weekend-bascule { min-width: 0; padding: 0 var(--space-2); font-size: 11px; white-space: nowrap; }
 
 /* — Page Confidentialité — */
@@ -344,9 +346,11 @@ html.tiroir-ouvert { overflow: hidden; }
 .planning col.planning-nom { width: 160px; }
 .planning col.planning-resume { width: 200px; }
 .planning th { font-weight: 400; text-align: left; }
+/* En-tête du calendrier sur le ton secondaire (Norma 3.5) ; le jour courant en accent plein. */
+.planning thead th { background: var(--color-secondary); border-radius: 3px; }
 .planning-jour { font-size: 11px; color: var(--color-neutral-400); text-align: center !important; }
 .planning-jour > span[aria-hidden] { display: grid; }
-.planning-jour.aujourdhui { color: var(--color-accent); }
+.planning-jour.aujourdhui { color: var(--color-on-accent); background: var(--color-accent); }
 .planning-qui { font-size: 13px; }
 .planning td { padding: 0; }
 .planning-marque { font-weight: 600; color: var(--color-bg); }
@@ -400,6 +404,7 @@ th.right .th-tri, th.center .th-tri { justify-content: inherit; }
      et accent inversées, pour que tout ce qui lit var(--color-*) reste lisible ; nocturne.css n'est pas modifié. */
   :root, :root[data-theme='light'] {
     --color-bg: #fff; --color-surface: #fff; --color-text: #1d1f2b;
+    --color-secondary: #fff; --color-secondary-2: #fff; --color-secondary-line: #cfd3e5; --color-on-accent: #fff;
     --color-accent: #5d5294; --color-accent-2: #5c5783;
     --color-divider: color-mix(in srgb, #1d1f2b 18%, transparent);
     --color-neutral-100: #292b31; --color-neutral-200: #3f424d; --color-neutral-300: #595d6c; --color-neutral-400: #75798c;

@@ -129,7 +129,7 @@ export function Dashboard() {
       {/* Norma 2.4 — tâches et approbations ouvertes de toute la suite, vers « Mes tâches ». */}
       <ATraiter />
       <Kpis>
-        <Kpi kicker={t('Compliance')} value={v.total ? `${Math.round(v.nonExp / v.total * 100)} %` : '—'} sub={`${v.nonExp}${t(' employees out of ')}${v.total}${t(' without an overdue date')}`} />
+        <Kpi lead kicker={t('Compliance')} value={v.total ? `${Math.round(v.nonExp / v.total * 100)} %` : '—'} sub={`${v.nonExp}${t(' employees out of ')}${v.total}${t(' without an overdue date')}`} />
         <Kpi kicker={t('To renew')} value={v.due} sub={`${t('within #sous')}${horizon}${t(' days · ')}${tn(v.plannedCount, 'enrolment planned', 'enrolments planned')}`} />
         <Kpi kicker={t('Expired#fem-plural')} value={v.exp} sub={v.exp ? `${tn(v.expires, 'non-compliant employee', 'non-compliant employees')}${t(' · certifications, authorisations and medical fitness')}` : t('no certification, authorisation or medical fitness expired')} />
         {/* Exigences des postes et des équipes (t055) : formations jamais suivies, habilitations jamais délivrées. */}

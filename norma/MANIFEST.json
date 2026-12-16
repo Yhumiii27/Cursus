@@ -1,13 +1,13 @@
 {
-  "version": "3.5.1",
+  "version": "3.5.2",
   "fichiers": {
-    "CHANGELOG.md": "7832db300f376df054a847fb3946f6d0c41964603750e11213e9d08a0498fc3b",
+    "CHANGELOG.md": "cdf17eb61d5c59d5d0bec7623e49c7a81446dec33ed2aab7195ae01ee5452cb3",
     "REGLES.md": "aebc6e79de6d7b4126d6666eb6582b0df210984265a9e5edb69506edb0e234de",
-    "VERSION": "eb41f86c3d67299b46490cde10158a521148fdc03641aa14a93fa2797becd78c",
+    "VERSION": "36e68867ce939b2464649670eb1b3f9759d1a99e7326dac3c79d0942e01f5d65",
     "charte/AUDIT-2026-11-24.md": "37bb577270359398fe9a15682f2cd6f0351b86c007918efc97987ef54bb0abff",
     "charte/COQUE.md": "31848b0c988c6eb39b7cae6cda54b9b20e74defaa3971ef390a6507c80fbc61b",
     "charte/README.md": "cb8b9e0c2a481ffa24c53ba29b10ff1c81002a4dc8fcb0fe64b94c49f24e77e0",
-    "charte/coque.css": "ed2c1fe8455d09cebede49fc655821f1fd3f5a44b2f6bc006ceb94736a13ac1e",
+    "charte/coque.css": "ef72d31fc47daaddda11bbaef16e1024f61a7994dcfc6bbd2d781f477fabc395",
     "charte/ds/AppShell.tsx": "83d920e18108e94d71591d41bdac521c7c633b99058814be2ec404c33569a027",
     "charte/ds/BaseNav.tsx": "d6a7a77e60f5aacc7fd904c10481f2831d357044e711d92e8c51981434353e43",
     "charte/ds/Button.module.css": "5a903f743848961076258d55951837d3c6df27d14ae8154ccfc56936740c2268",

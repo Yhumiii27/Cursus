@@ -316,6 +316,11 @@
   display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: var(--text-small); color: var(--color-neutral-400);
 }
 .coque-crumb-sep { color: var(--color-neutral-600); }
+/* Norma 3.5.2 : sur le ton secondaire, l'accent n'atteint pas 4,5:1 en sombre ; liens du fil et étiquettes à contour en
+   texte (le contour garde l'accent). */
+.coque-crumb a { color: var(--color-neutral-300); }
+.coque-crumb a:hover { color: var(--color-text); }
+.coque-header .tag-outline, .table th .tag-outline, .coque-side .tag-outline { color: var(--color-text); }
 .coque-title-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .coque-title {
   margin: 0; font-size: var(--text-title); font-weight: var(--weight-strong); line-height: 1.2; letter-spacing: -0.01em;

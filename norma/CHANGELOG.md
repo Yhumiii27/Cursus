@@ -1,5 +1,12 @@
 # Norma — journal des versions
 
+## 3.5.2 — 16 décembre 2026
+
+- **Liens sur le ton secondaire** (`coque.css`) : les liens du fil d'Ariane (`.coque-crumb a`) passent en `--color-neutral-300`
+  (`--color-text` au survol) et le texte d'une `.tag-outline` posée dans l'en-tête de page, un en-tête de tableau ou la barre
+  latérale en `--color-text` ; en accent, ils restaient sous 4,5:1 sur `--color-secondary` en affichage sombre (relevé par
+  le contrôle axe de Codex).
+
 ## 3.5.1 — 16 décembre 2026
 
 - **Compteurs sur l'accent plein** : le compteur d'un segment (`Segmented`, `.coque-seg-count`) ou d'une puce (`.coque-chip-count`)

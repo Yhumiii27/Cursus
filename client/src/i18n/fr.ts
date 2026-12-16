@@ -1,7 +1,17 @@
 // Dictionnaire français de l'interface (Norma § 2, CU-N01) : chaîne source anglaise → français. Une entrée par chaîne
 // passée à t() dans les fichiers migrés (FICHIERS_MIGRES de tests/client-i18n.test.ts, qui contrôle la complétude) ; une
 // chaîne identique dans les deux langues est listée dans MEMES_EN_FRANCAIS. Une seule traduction par chaîne.
+import { COQUE_FR } from '../../../norma/charte/ds/coque-fr.ts';
+
+/**
+ * Français de la coque commune (Norma 3.3, norma/charte/ds/coque-fr.ts : barre latérale, tiroir, réglage du comportement de
+ * la barre) : celui de Norma l'emporte, pour que la coque se lise comme dans les autres outils ; une chaîne identique dans
+ * les deux langues (« Menu », « Long ») est relue dans MEMES_EN_FRANCAIS.
+ */
+const COQUE: Record<string, string> = Object.fromEntries(Object.entries(COQUE_FR).filter(([en, fr]) => en !== fr));
+
 export const FR: Record<string, string> = {
+  ...COQUE,
   // Coque : menu (groupes et entrées), en-tête, barre latérale, notifications.
   'My space': 'Mon espace',
   // Norma 2.4 — tronc commun des menus, Mes tâches, Mes approbations (layout/tronc.ts, pages/MesTaches.tsx ; le français
@@ -63,7 +73,6 @@ export const FR: Record<string, string> = {
   'Manager space': 'Espace manager',
   'Employee space': 'Espace collaborateur',
   'HR space': 'Espace RH',
-  'Close menu': 'Fermer le menu',
   'View': 'Vue',
   'Workspace': 'Espace',
   'Main navigation': 'Navigation principale',
@@ -74,10 +83,6 @@ export const FR: Record<string, string> = {
   'Error: ': 'Erreur : ',
   'Close the notification': 'Fermer la notification',
   'Close': 'Fermer',
-  'Skip to main content': 'Aller au contenu principal',
-  'Main menu': 'Menu principal',
-  'Go to a page…': 'Aller à une page…',
-  'No page matches': 'Aucune page ne correspond',
   'Quick access': 'Accès rapide',
   'Loading…': 'Chargement…',
   'Loading data…': 'Chargement des données…',
@@ -7292,7 +7297,7 @@ export const FR_REGLES: readonly [RegExp, string][] = [
 ];
 
 /** Chaînes identiques en français et en anglais, relues (complétude : tests/client-i18n.test.ts). */
-export const MEMES_EN_FRANCAIS: readonly string[] = ['Administration', 'Organisation', 'Manager', 'Menu', 'Actions', 'Français', 'English', 'Go / No Go', 'Go', 'No Go', 'Date', 'Confirmation', 'Absent', 'questionnaire ', 'E-learning', 'Certification', 'Dates', 'Session', 'place', 'places', 'Validation', 'Session ', 'Places', ' · session ', 'Module', 'session', 'sessions', 'Participants', 'participant', 'participants', 'absence', 'absences', 'Absence', 'Nature', ' · art. L3141-18', 'Type',
+export const MEMES_EN_FRANCAIS: readonly string[] = ['Administration', 'Organisation', 'Manager', 'Menu', 'Long', 'Actions', 'Français', 'English', 'Go / No Go', 'Go', 'No Go', 'Date', 'Confirmation', 'Absent', 'questionnaire ', 'E-learning', 'Certification', 'Dates', 'Session', 'place', 'places', 'Validation', 'Session ', 'Places', ' · session ', 'Module', 'session', 'sessions', 'Participants', 'participant', 'participants', 'absence', 'absences', 'Absence', 'Nature', ' · art. L3141-18', 'Type',
   // Notes de frais.
   'Notes', 'note', 'notes', 'Notes ', 'Note', 'date', 'Distance (km)', 'Coefficient a',
   // Tableau de bord, Échéances.

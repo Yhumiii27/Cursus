@@ -1,12 +1,14 @@
 'use client';
 // Coque commune (Norma 2.0, charte/COQUE.md § 1 et § 8) : grille barre latérale | contenu, lien d'évitement, état du tiroir
 // (≤ 1024 px) et barre supérieure. Classes de charte/coque.css. Reprise de Keystone (app/(app)/layout.tsx, nav-toggle.tsx,
-// sidebar.tsx : tiroir, inertie de la page, Échap, retour du focus).
+// sidebar.tsx : tiroir, inertie de la page, Échap, retour du focus). Norma 3.3 : préférence de la barre latérale (rail,
+// survol, toujours déployée ; ./nav-mode.ts, cookie `atrium-nav`) et déploiement au survol, partagés par le contexte.
 import { List } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
-import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useI18n } from '@/i18n/client';
 import { cx } from './cx';
+import { DEFAULT_NAV_PREF, NAV_COOKIE, isRail, navPrefCookie, navPrefFromCookieHeader, navPrefOf, navPrefValue, type NavPref } from './nav-mode';
 
 /** Media query of the compact layout (sidebar as a drawer, top bar). Same value as coque.css. */
 export const COMPACT_MEDIA = '(max-width: 1024px)';
@@ -19,11 +21,34 @@ interface CoqueState {
   setNavOpen: (open: boolean) => void;
   /** Closes the drawer; `focusToggle` gives the focus back to the menu button (Escape, backdrop, close button). */
   closeNav: (focusToggle?: boolean) => void;
+  /** Sidebar behaviour chosen by the person (Norma 3.3): auto (rail, expands on hover), open, rail. */
+  navPref: NavPref;
+  /** Changes the preference and writes the suite's `atrium-nav` cookie. */
+  setNavPref: (pref: NavPref) => void;
+  /** The rail is expanded over the page (auto mode: pointer resting on it, or keyboard focus inside). */
+  peek: boolean;
+  setPeek: (peek: boolean) => void;
 }
 
-const CoqueCtx = createContext<CoqueState>({ navOpen: false, setNavOpen: () => {}, closeNav: () => {} });
+const CoqueCtx = createContext<CoqueState>({
+  navOpen: false,
+  setNavOpen: () => {},
+  closeNav: () => {},
+  navPref: DEFAULT_NAV_PREF,
+  setNavPref: () => {},
+  peek: false,
+  setPeek: () => {},
+});
 
-/** Drawer state of the shell (read by Sidebar and MobileTopBar). */
+// The preference lives in the cookie: read with useSyncExternalStore (server value first, no mismatch), and an event of
+// the same name tells every reader when it changes.
+const subscribeNav = (onChange: () => void) => {
+  document.addEventListener(NAV_COOKIE, onChange);
+  return () => document.removeEventListener(NAV_COOKIE, onChange);
+};
+const navSnapshot = () => navPrefValue(navPrefFromCookieHeader(document.cookie));
+
+/** Drawer state and sidebar behaviour of the shell (read by Sidebar, NavEntry and MobileTopBar). */
 export const useCoque = () => useContext(CoqueCtx);
 
 export interface AppShellProps {
@@ -34,12 +59,21 @@ export interface AppShellProps {
   /** Toast viewport or other live regions, rendered after the grid. */
   after?: ReactNode;
   className?: string;
+  /**
+   * Sidebar behaviour read by the tool's server from the `atrium-nav` cookie (`navPrefFromCookies` of ./nav-mode), so the
+   * first render already has the right width. Optional: without it the browser reads the cookie after the first render.
+   */
+  nav?: NavPref;
   children: ReactNode;
 }
 
-export function AppShell({ sidebar, topbar, after, className, children }: AppShellProps) {
+export function AppShell({ sidebar, topbar, after, className, nav, children }: AppShellProps) {
   const { t } = useI18n();
   const [navOpen, setNavOpen] = useState(false);
+  const serverNav = navPrefValue(nav ?? DEFAULT_NAV_PREF);
+  const navValue = useSyncExternalStore(subscribeNav, navSnapshot, () => serverNav);
+  const navPref = useMemo(() => navPrefOf(navValue), [navValue]);
+  const [peek, setPeek] = useState(false);
   const returnFocus = useRef(false);
   const state = useMemo<CoqueState>(
     () => ({
@@ -49,8 +83,16 @@ export function AppShell({ sidebar, topbar, after, className, children }: AppShe
         returnFocus.current = focusToggle;
         setNavOpen(false);
       },
+      navPref,
+      setNavPref: (pref: NavPref) => {
+        document.cookie = navPrefCookie(pref);
+        setPeek(false);
+        document.dispatchEvent(new Event(NAV_COOKIE));
+      },
+      peek,
+      setPeek,
     }),
-    [navOpen],
+    [navOpen, navPref, peek],
   );
 
   // Drawer open in the compact layout: the page behind is inert, Escape closes it, widening the window closes it.
@@ -85,7 +127,7 @@ export function AppShell({ sidebar, topbar, after, className, children }: AppShe
       <a href={`#${MAIN_ID}`} className="coque-skip">
         {t('Skip to main content')}
       </a>
-      <div className={cx('coque', className)}>
+      <div className={cx('coque', isRail(navPref) && 'is-rail', className)}>
         {sidebar}
         <main id={MAIN_ID} tabIndex={-1} className="coque-main">
           {topbar}

@@ -64,3 +64,11 @@ export type { MyApprovalsProps } from './MyApprovals';
 export { TaskSource, DueText, StateTag, OpenInTool, SourcesBanner, STATE_LABELS } from './TaskParts';
 export * from './task-rules';
 export { TACHES_FR } from './taches-fr';
+// Norma 3.3 — barre latérale en verre : rail d'icônes, déploiement au survol, réglage de la personne (COQUE.md § 2 ter).
+export { NAV_MODE_LABELS, NAV_DELAY_LABELS } from './Sidebar';
+export {
+  NAV_MODES, NAV_DELAYS, NAV_COOKIE, DEFAULT_NAV_MODE, DEFAULT_NAV_DELAY, DEFAULT_NAV_PREF, navPrefOf, navPrefValue,
+  navPrefFromCookies, navPrefFromCookieHeader, navPrefCookie, isRail, isNarrow,
+} from './nav-mode';
+export type { NavMode, NavDelay, NavDelayName, NavPref } from './nav-mode';
+export { COQUE_FR } from './coque-fr';

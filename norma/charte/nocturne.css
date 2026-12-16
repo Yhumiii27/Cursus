@@ -110,6 +110,19 @@
   --pref-gap: 4px;                     /* entre les deux sélecteurs empilés */
   --panel-w: 640px;                    /* panneau latéral (formulaires) */
   --panel-w-wide: 680px;
+
+  /* Norma 3.3 — barre latérale en verre (charte/COQUE.md § 2 ter) : panneau flottant, rail d'icônes. */
+  --radius-xl: 22px;                   /* panneau de verre de la barre latérale */
+  --shell-rail-w: 72px;                /* barre réduite en rail d'icônes */
+  --shell-float-gap: 12px;             /* marge autour du panneau flottant */
+  --glass-bg: rgba(35, 37, 50, 0.55);  /* fond translucide (surface à 55 %) */
+  --glass-edge: rgba(255, 255, 255, 0.14);  /* bord d'un pixel et reflet du haut */
+  --glass-low: rgba(255, 255, 255, 0.04);   /* bas du dégradé, champ et pied de la barre */
+  --glass-sink: rgba(0, 0, 0, 0.08);        /* filet intérieur du bas */
+  --glass-pill: rgba(145, 132, 217, 0.22);  /* pastille de l'entrée active (accent) */
+  --glass-pill-shade: 0 4px 14px rgba(0, 0, 0, 0.18);
+  --glass-shade: 0 18px 50px rgba(0, 0, 0, 0.55);
+  --glass-blur: 26px;
 }
 
 body {
@@ -381,6 +394,14 @@ textarea.input { min-height: 90px; resize: vertical; }
   --shadow-sm: 0 0 0 1px #e2e4ee;
   --shadow-md: 0 0 0 1px #c9ccdb, 0 6px 18px rgba(28, 30, 41, 0.10);
   --shadow-lg: 0 0 0 1px #a2a6b8, 0 16px 40px rgba(28, 30, 41, 0.16);
+
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-edge: rgba(255, 255, 255, 0.9);
+  --glass-low: rgba(255, 255, 255, 0.35);
+  --glass-sink: rgba(28, 30, 41, 0.06);
+  --glass-pill: rgba(95, 81, 184, 0.14);
+  --glass-pill-shade: 0 4px 14px rgba(40, 44, 80, 0.1);
+  --glass-shade: 0 18px 46px rgba(40, 44, 80, 0.16);
 }
 :root[data-theme="light"] .lighten { mix-blend-mode: normal; }
 /* Norma 1.0.2 : textes secondaires plus soutenus en clair (55 % et 50 % du texte ne donnaient que 3,7:1 sur blanc,

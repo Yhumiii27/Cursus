@@ -11,7 +11,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AirplaneIcon, BellIcon, BookOpenIcon, CaretDownIcon, CaretRightIcon, MagnifyingGlassIcon, /* lot 12 — C5 */ CalendarCheckIcon, BooksIcon, BriefcaseIcon, CalendarBlankIcon, ChartBarIcon, ChartLineIcon, ChatIcon, CheckIcon, ClockIcon, GearSixIcon, HardHatIcon,
-  HouseIcon, IdentificationCardIcon, KeyIcon, LifebuoyIcon, LockSimpleIcon, MapPinIcon, PlusIcon, ReceiptIcon, ShieldCheckIcon, SignOutIcon, TargetIcon, TreeStructureIcon, UserIcon, UsersThreeIcon, WarningIcon, XIcon, type Icon,
+  HouseIcon, IdentificationCardIcon, KeyIcon, LifebuoyIcon, LockSimpleIcon, MapPinIcon, PlusIcon, ReceiptIcon, PushPinIcon, ShieldCheckIcon, SignOutIcon, TargetIcon, TreeStructureIcon, UserIcon, UsersThreeIcon, WarningIcon, XIcon, type Icon,
 } from '@phosphor-icons/react';
 import { droitsRh, PROFILS_RH, vuesDe } from '../../../shared/constants.ts';
 import { aFaireCollaborateur } from '../../../shared/rules/a-faire.ts';
@@ -35,6 +35,12 @@ import { BarreOnglets } from './BarreOnglets.tsx';
 import { CoqueContexte, Preferences, type Coque } from './Coque.tsx';
 import { matchPages } from '../../../norma/charte/ds/coque-rules.ts';
 import { ToolLogo } from '../../../norma/charte/ds/ToolLogo.tsx';
+// Norma 3.3 (COQUE.md § 2 ter) : barre de verre, rail d'icônes déployé au survol, épingle et son menu de réglage.
+import { Popover } from '../../../norma/charte/ds/Popover.tsx';
+import { MenuHeader, MenuItem } from '../../../norma/charte/ds/Menu.tsx';
+import { NAV_DELAYS, NAV_MODES, type NavDelayName } from '../../../norma/charte/ds/nav-mode.ts';
+import { NAV_DELAY_LABELS, NAV_MODE_LABELS } from './barre-libelles.ts';
+import { useBarre, type Barre } from './barre.ts';
 // Norma § 2 et § 7 (CU-N01) : chaînes sources anglaises traduites.
 import { t, useLangue } from '../i18n/langue.ts';
 import { ongletsDe } from './onglets.ts';
@@ -215,9 +221,10 @@ function garderSections(replies: Set<string>) {
 }
 
 /** Entrée du menu (`.coque-entry`), page courante `aria-current="page"` ; le choix referme le tiroir. */
-function Entree({ view, label, icon: I, badge, actif, item, choisir }: { view: View; label: string; icon: Icon; badge?: number; actif: boolean; item?: boolean; choisir: (v: View) => void }) {
+function Entree({ view, label, icon: I, badge, actif, item, rail, choisir }: { view: View; label: string; icon: Icon; badge?: number; actif: boolean; item?: boolean; rail?: boolean; choisir: (v: View) => void }) {
   return (
-    <a href={`/${view}`} className={`coque-entry${item ? ' is-item' : ''}`} aria-current={actif ? 'page' : undefined}
+    // Rail réduit (Norma 3.3) : le libellé n'est lu que par les aides techniques, l'infobulle le montre au pointeur.
+    <a href={`/${view}`} className={`coque-entry${item ? ' is-item' : ''}`} aria-current={actif ? 'page' : undefined} title={rail ? label : undefined}
       onClick={e => { e.preventDefault(); choisir(view); }}>
       <I size={16} className="coque-entry-icon" aria-hidden="true" />
       <span className="coque-entry-label">{label}</span>
@@ -276,7 +283,7 @@ function RecherchePages({ pages, choisir, children }: { pages: { view: View; lab
   );
 }
 
-function Sidebar({ groups, tiroir }: { groups: NavGroup[]; tiroir: Tiroir }) {
+function Sidebar({ groups, tiroir, barre: verre }: { groups: NavGroup[]; tiroir: Tiroir; barre: Barre }) {
   const { session, data, view, go, switchMode, bascule, logout, openDialog, reconnexion, horsLigne } = useStore();
   // lot 11 — pwa : saisies encore gardées sur l'appareil, tous espaces confondus (la déconnexion purge toute la file) :
   // confirmation d'abord.
@@ -303,6 +310,9 @@ function Sidebar({ groups, tiroir }: { groups: NavGroup[]; tiroir: Tiroir }) {
     : [];
   const vuesAffichees = session?.demo ? vues.map(([r, l]): [Role, string] => [r, t(l)]) : vues;
   const ouvert = tiroir.ouvert;
+  // Rail réduit (au-delà de 1024 px seulement : coque.css) ; jamais dans le tiroir ouvert.
+  const rail = verre.etroite && !ouvert;
+  const { pref } = verre;
   // Pages de la recherche ⌘K : celles du menu de l'espace, puis Confidentialité et Aide.
   const pages = useMemo(() => [
     ...groups.flatMap(([g, items]) => items.map(i => ({ view: i.view, label: t(i.label), section: g ? t(g) : 'Cursus', icon: i.icon, badge: i.badge }))),
@@ -312,12 +322,34 @@ function Sidebar({ groups, tiroir }: { groups: NavGroup[]; tiroir: Tiroir }) {
     <>
       {/* Tiroir ouvert : fond qui le referme ; la page derrière devient inerte. */}
       <div className={`coque-backdrop${ouvert ? ' is-on' : ''}`} aria-hidden="true" onClick={tiroir.fermer} />
-      <aside ref={barre} id={ID_MENU} className={`coque-side${ouvert ? ' is-open' : ''}`} tabIndex={ouvert ? -1 : undefined}
-        role={ouvert ? 'dialog' : undefined} aria-modal={ouvert || undefined} aria-label={t('Main menu')}>
+      <aside ref={barre} id={ID_MENU} className={`coque-side${ouvert ? ' is-open' : ''}${rail ? ' is-narrow' : ''}`} tabIndex={ouvert ? -1 : undefined}
+        role={ouvert ? 'dialog' : undefined} aria-modal={ouvert || undefined} aria-label={t('Main menu')} {...verre.evenements}>
         {ouvert && <PiegeTiroir barre={barre} actif={!reconnexion} fermer={tiroir.fermer} />}
         <div className="coque-brand">
           <span className="coque-logo coque-logo-mark"><ToolLogo code="cursus" /></span>
           <span className="coque-wordmark">Cursus</span>
+          {/* Épingle (Norma 3.3, au-delà de 1024 px) : comportement du menu et délai avant déploiement, cookie atrium-nav. */}
+          <Popover
+            trigger={<PushPinIcon size={15} weight={pref.mode === 'open' ? 'fill' : 'regular'} aria-hidden="true" />}
+            triggerClassName="btn btn-ghost btn-icon coque-pin"
+            triggerLabel={t('Menu behaviour')}
+            anchorClassName="coque-pin-anchor"
+            open={verre.menuOuvert}
+            onOpenChange={verre.setMenuOuvert}
+            align="end"
+            zIndex={45}
+            width="min(216px, 80vw)"
+          >
+            <MenuHeader>{t('Menu behaviour')}</MenuHeader>
+            {NAV_MODES.map(m => (
+              <MenuItem key={m} selected={pref.mode === m} onClick={() => verre.choisir({ mode: m, delay: pref.delay })}>{t(NAV_MODE_LABELS[m])}</MenuItem>
+            ))}
+            <MenuHeader>{t('Delay before expanding')}</MenuHeader>
+            {(Object.keys(NAV_DELAYS) as NavDelayName[]).map(d => (
+              <MenuItem key={d} selected={pref.delay === NAV_DELAYS[d]} disabled={pref.mode !== 'auto'}
+                onClick={() => verre.choisir({ mode: pref.mode, delay: NAV_DELAYS[d] })}>{t(NAV_DELAY_LABELS[d])}</MenuItem>
+            ))}
+          </Popover>
           <button type="button" className="btn btn-ghost btn-icon coque-side-close" aria-label={t('Close menu')} title={t('Close menu')} onClick={tiroir.fermer}>
             <XIcon size={18} aria-hidden="true" />
           </button>
@@ -327,7 +359,7 @@ function Sidebar({ groups, tiroir }: { groups: NavGroup[]; tiroir: Tiroir }) {
             {/* Tronc commun des menus (Norma 2.4, COQUE.md § 2 bis), juste sous la recherche de pages. */}
             <nav className="coque-nav coque-base-nav" aria-label={t('Common menu')}>
               {groups.filter(([label]) => !label).flatMap(([, items]) => items).map(it => (
-                <Entree key={it.view} {...it} label={t(it.label)} actif={view === it.view} choisir={choisir} />
+                <Entree key={it.view} {...it} label={t(it.label)} actif={view === it.view} rail={rail} choisir={choisir} />
               ))}
             </nav>
             <nav aria-label={t('Main navigation')} className="coque-nav-sections">
@@ -343,15 +375,15 @@ function Sidebar({ groups, tiroir }: { groups: NavGroup[]; tiroir: Tiroir }) {
                       <span className="coque-entry-label">{t(label)}</span>
                       {!ouverte && aTraiter > 0 && <span className="coque-sec-badge"><span aria-hidden="true">{aTraiter}</span><span className="sr-only">, {t(`${aTraiter} to handle`)}</span></span>}
                     </button>
-                    {ouverte && items.map(it => <Entree key={it.view} {...it} label={t(it.label)} item actif={view === it.view} choisir={choisir} />)}
+                    {ouverte && items.map(it => <Entree key={it.view} {...it} label={t(it.label)} item actif={view === it.view} rail={rail} choisir={choisir} />)}
                   </div>
                 );
               })}
               {/* Information sur les données personnelles : dans tous les espaces (et depuis l'écran de connexion). Guide par
                   rôle (shared/aide.ts), ouvert aussi depuis l'écran de connexion. */}
               <div className="coque-nav">
-                <Entree view="confidentialite" label={t('Privacy')} icon={LockSimpleIcon} actif={view === 'confidentialite'} choisir={choisir} />
-                <Entree view="aide" label={t('Help')} icon={LifebuoyIcon} actif={view === 'aide'} choisir={choisir} />
+                <Entree view="confidentialite" label={t('Privacy')} icon={LockSimpleIcon} actif={view === 'confidentialite'} rail={rail} choisir={choisir} />
+                <Entree view="aide" label={t('Help')} icon={LifebuoyIcon} actif={view === 'aide'} rail={rail} choisir={choisir} />
                 {/* lot 11 — pwa : proposé par le navigateur (Android, Chrome, Edge), jamais une fois installée. */}
                 <InstallerApplication menu fermer={tiroir.fermer} />
               </div>
@@ -477,6 +509,7 @@ export function Shell({ children }: { children: ReactNode }) {
     return [['', tronc({ accueil, vues: vuesDe(role, data.user.profilRh), comptes: { ...comptes, ...comptesTaches(taches) } })], ...groupes];
   }, [data, role, taches]);
   const tiroir = useTiroir();
+  const barre = useBarre();
   const coque = useCoque(groups);
   // Page affichée (null pendant le chargement) : titre de l'onglet, focus sur son titre quand elle change.
   const connecte = !!session?.user;
@@ -487,9 +520,10 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <>
       <a className="coque-skip" href={`#${ID_CONTENU}`} onClick={allerAuContenu}>{t('Skip to main content')}</a>
-      {/* Coque commune (Norma 2.0, COQUE.md) : barre latérale de 232 px | contenu ; ≤ 1024 px, tiroir et barre supérieure. */}
-      <div className="coque app" inert={!!reconnexion}>
-        <Sidebar groups={groups} tiroir={tiroir} />
+      {/* Coque commune (Norma 2.0, COQUE.md) : barre latérale | contenu ; ≤ 1024 px, tiroir et barre supérieure. Norma 3.3 :
+          barre de verre, colonne du rail réservée (`is-rail`) sauf en mode « toujours déployé ». */}
+      <div className={`coque app${barre.rail ? ' is-rail' : ''}`} inert={!!reconnexion}>
+        <Sidebar groups={groups} tiroir={tiroir} barre={barre} />
         <main className="coque-main content" id={ID_CONTENU} tabIndex={-1} inert={tiroir.ouvert}>
           <BarreSuperieure groups={groups} tiroir={tiroir} />
           <BandeauHorsLigne />

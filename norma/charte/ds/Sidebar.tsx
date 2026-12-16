@@ -3,15 +3,29 @@
 // marque, recherche de pages ⌘K, entrées fixes, sections par thème repliables, pied (compte ou « Voir en tant que »).
 // Le modèle de navigation (quelles pages, quels droits, quels compteurs) reste propre à chaque outil : ces composants ne
 // font que le rendu. Classes de charte/coque.css.
-import { CaretDown, CaretRight, MagnifyingGlass, X } from '@phosphor-icons/react/dist/ssr';
+// Norma 3.3 (COQUE.md § 2 ter) : panneau de verre, rail d'icônes déployé au survol, bouton épingle et son menu de réglage.
+import { CaretDown, CaretRight, MagnifyingGlass, PushPin, X } from '@phosphor-icons/react/dist/ssr';
 import type { Icon } from '@phosphor-icons/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type FocusEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import { useI18n } from '@/i18n/client';
 import { SIDEBAR_ID, useCoque } from './AppShell';
 import { cx } from './cx';
 import { matchPages } from './coque-rules';
+import { MenuHeader, MenuItem } from './Menu';
+import { NAV_DELAYS, NAV_MODES, isNarrow, type NavDelayName, type NavMode } from './nav-mode';
+import { Popover } from './Popover';
 
 export { matchPages };
 
@@ -28,13 +42,97 @@ export interface SidebarProps {
   footer?: ReactNode;
 }
 
+/** Labels of the sidebar behaviours (English source strings, French in ./coque-fr.ts). */
+export const NAV_MODE_LABELS: Record<NavMode, string> = {
+  auto: 'Expand on hover',
+  open: 'Always expanded',
+  rail: 'Always collapsed',
+};
+/** Labels of the delays before expanding. */
+export const NAV_DELAY_LABELS: Record<NavDelayName, string> = {
+  short: 'Short',
+  medium: 'Medium',
+  long: 'Long',
+};
+
+const noSubscribe = () => () => {};
+
 export function Sidebar({ name, logo, icon: I, children, footer }: SidebarProps) {
   const { t } = useI18n();
-  const { navOpen, closeNav } = useCoque();
+  const { navOpen, closeNav, navPref, setNavPref, peek, setPeek } = useCoque();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // A press on a link (direct click): no expansion until the pointer leaves the bar.
+  const pressed = useRef(false);
+  const auto = navPref.mode === 'auto';
+  // The settings menu needs the full width: the bar stays expanded while it is open.
+  const narrow = !menuOpen && isNarrow(navPref, peek);
+  // Norma 3.3.2: the drawer's class follows the shell's state only once this bar is hydrated. Rendered in its own Suspense,
+  // the bar can hydrate after the shell: a « Menu » pressed in between opens the drawer in the shell's state, and React does
+  // not patch a class that differs at hydration — the drawer stayed hidden while the page behind was inert. The server
+  // snapshot (false) keeps the hydration identical, the client one (true) adds `is-open` on the next render.
+  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const open = navOpen && hydrated;
+
+  const stopTimer = () => {
+    clearTimeout(timer.current);
+    timer.current = undefined;
+  };
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const onPointerEnter = (e: PointerEvent<HTMLElement>) => {
+    if (!auto || e.pointerType === 'touch' || pressed.current) return;
+    stopTimer();
+    timer.current = setTimeout(() => setPeek(true), navPref.delay);
+  };
+  const onPointerLeave = () => {
+    stopTimer();
+    pressed.current = false;
+    if (auto && !menuOpen) setPeek(false);
+  };
+  const onPointerDown = (e: PointerEvent<HTMLElement>) => {
+    if (!auto || !(e.target as HTMLElement).closest('a')) return;
+    stopTimer();
+    pressed.current = true;
+  };
+  // Keyboard focus (and the search field) expands the bar; a focus given by a click on a link does not.
+  const onFocus = (e: FocusEvent<HTMLElement>) => {
+    if (!auto || pressed.current) return;
+    let keyboard = true;
+    try {
+      keyboard = (e.target as HTMLElement).matches(':focus-visible');
+    } catch {
+      /* older engine: treat as keyboard */
+    }
+    if (!keyboard) return;
+    stopTimer();
+    setPeek(true);
+  };
+  const onBlur = (e: FocusEvent<HTMLElement>) => {
+    if (!auto || menuOpen || e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    setPeek(false);
+  };
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key !== 'Escape' || !auto || !peek || menuOpen || e.defaultPrevented) return;
+    stopTimer();
+    setPeek(false);
+  };
+  const pick = (mode: NavMode, delay = navPref.delay) => setNavPref({ mode, delay });
+
   return (
     <>
-      <div className={cx('coque-backdrop', navOpen && 'is-on')} onClick={() => closeNav(true)} aria-hidden="true" />
-      <aside id={SIDEBAR_ID} className={cx('coque-side', navOpen && 'is-open')} aria-label={t('Main menu')}>
+      <div className={cx('coque-backdrop', open && 'is-on')} onClick={() => closeNav(true)} aria-hidden="true" />
+      <aside
+        id={SIDEBAR_ID}
+        className={cx('coque-side', open && 'is-open', narrow && 'is-narrow')}
+        aria-label={t('Main menu')}
+        onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
+        onPointerDown={onPointerDown}
+        onFocus={onFocus}
+        onBlur={onBlur}
+        onKeyDown={onKeyDown}
+      >
         <div className="coque-brand">
           {logo ? (
             <div className="coque-logo coque-logo-mark">{logo}</div>
@@ -42,6 +140,35 @@ export function Sidebar({ name, logo, icon: I, children, footer }: SidebarProps)
             <div className="coque-logo">{I && <I size={15} aria-hidden />}</div>
           )}
           <div className="coque-wordmark">{name}</div>
+          <Popover
+            trigger={<PushPin size={15} weight={navPref.mode === 'open' ? 'fill' : 'regular'} aria-hidden />}
+            triggerClassName="btn btn-ghost btn-icon coque-pin"
+            triggerLabel={t('Menu behaviour')}
+            anchorClassName="coque-pin-anchor"
+            open={menuOpen}
+            onOpenChange={setMenuOpen}
+            align="end"
+            zIndex={45}
+            width="min(216px, 80vw)"
+          >
+            <MenuHeader>{t('Menu behaviour')}</MenuHeader>
+            {NAV_MODES.map((m) => (
+              <MenuItem key={m} selected={navPref.mode === m} onClick={() => pick(m)}>
+                {t(NAV_MODE_LABELS[m])}
+              </MenuItem>
+            ))}
+            <MenuHeader>{t('Delay before expanding')}</MenuHeader>
+            {(Object.keys(NAV_DELAYS) as NavDelayName[]).map((d) => (
+              <MenuItem
+                key={d}
+                selected={navPref.delay === NAV_DELAYS[d]}
+                disabled={navPref.mode !== 'auto'}
+                onClick={() => setNavPref({ mode: navPref.mode, delay: NAV_DELAYS[d] })}
+              >
+                {t(NAV_DELAY_LABELS[d])}
+              </MenuItem>
+            ))}
+          </Popover>
           <button type="button" className="btn btn-ghost btn-icon coque-side-close" onClick={() => closeNav(true)} aria-label={t('Close menu')}>
             <X size={18} aria-hidden />
           </button>
@@ -155,9 +282,16 @@ export interface NavEntryProps {
 
 /** One page of the menu; `aria-current="page"` when active. Closes the drawer when followed. */
 export function NavEntry({ href, label, icon: I, active, badge, item }: NavEntryProps) {
-  const { closeNav } = useCoque();
+  const { closeNav, navPref, peek } = useCoque();
   return (
-    <Link href={href} className={cx('coque-entry', item && 'is-item')} aria-current={active ? 'page' : undefined} onClick={() => closeNav()}>
+    <Link
+      href={href}
+      className={cx('coque-entry', item && 'is-item')}
+      aria-current={active ? 'page' : undefined}
+      // Collapsed rail: the label is only read by assistive technologies, the tooltip shows it to the pointer.
+      title={isNarrow(navPref, peek) ? label : undefined}
+      onClick={() => closeNav()}
+    >
       {I && <I size={16} className="coque-entry-icon" aria-hidden />}
       <span className="coque-entry-label">{label}</span>
       {badge != null && badge !== '' && <span className="coque-badge">{badge}</span>}

@@ -13,6 +13,15 @@ latérale (26 px, `.coque-logo-mark`) et de la barre supérieure (20 px, `.coque
 512 masquable, iOS 180) sont ce logo rendu sans dépendance par `scripts/icones.mjs`, à relancer quand le logo change
 (`tests/pwa.test.ts` compare au contenu commité).
 
+Barre latérale en verre (Norma 3.3, 15 décembre 2026, `norma/charte/COQUE.md` § 2 ter ; au-delà de 1024 px, le tiroir ne
+change pas) : `client/src/layout/barre.ts` (`useBarre`) reprend le comportement de `Sidebar` / `AppShell` de la charte sur
+ses règles pures `norma/charte/ds/nav-mode.ts` — rail d'icônes (`.coque.is-rail`, `.coque-side.is-narrow`), déploiement
+par-dessus la page après un arrêt du pointeur (250 / 450 / 800 ms), repli à la sortie, clic direct sans déploiement, focus
+clavier et Échap — ; épingle `.coque-pin` et son menu (`Popover`, `MenuHeader`, `MenuItem` de la charte) ; réglage dans le
+cookie commun `atrium-nav`, lu au premier rendu (pas de saut) ; français de `COQUE_FR` repris par `i18n/fr.ts` et
+`i18n/charte.ts` (Norma l'emporte) ; contrôles `tests/client-barre.test.ts`. En rail, l'espace et les actions de la personne
+ne reviennent qu'avec la barre déployée (`app.css`).
+
 Cursus est l'outil RH du groupe (formations, habilitations, temps, absences, entretiens, déplacements, frais).
 Lire d'abord `README.md` et `docs/ARCHITECTURE.md` ; le reste à faire se tient dans Norma (`reste-a-faire/cursus.json` du dépôt `Yhumiii27/Norma`, page globale
 https://claude.ai/artifact/Rs7kooJdowShdYUqNS8jQf, `norma/REGLES.md` § 3) ; `docs/RESTE_A_FAIRE.md` est la liste close au

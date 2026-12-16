@@ -1,5 +1,36 @@
 # Norma — journal des versions
 
+## 3.5.2 — 16 décembre 2026
+
+- **Liens sur le ton secondaire** (`coque.css`) : les liens du fil d'Ariane (`.coque-crumb a`) passent en `--color-neutral-300`
+  (`--color-text` au survol) et le texte d'une `.tag-outline` posée dans l'en-tête de page, un en-tête de tableau ou la barre
+  latérale en `--color-text` ; en accent, ils restaient sous 4,5:1 sur `--color-secondary` en affichage sombre (relevé par
+  le contrôle axe de Codex).
+
+## 3.5.1 — 16 décembre 2026
+
+- **Compteurs sur l'accent plein** : le compteur d'un segment (`Segmented`, `.coque-seg-count`) ou d'une puce (`.coque-chip-count`)
+  choisis prend la couleur du texte de l'option (`--color-on-accent`) ; en gris, il était presque invisible en affichage
+  clair (relevé par Arche).
+
+## 3.5.0 — 16 décembre 2026
+
+Décision du propriétaire du même jour : « validé pour le bleu nuit » (vérification de la règle 60/30/10 : l'accent ne couvrait
+que 0,2 à 2,5 % de l'écran et il n'y avait aucun ton secondaire ; maquette « Couleurs 60/30/10 »).
+
+- **Jetons** (`nocturne.css`, deux affichages) : `--color-secondary`, `--color-secondary-2`, `--color-secondary-line` (bleu
+  nuit de section) et `--color-on-accent` ; `--glass-bg` prend la teinte du ton secondaire.
+- **Ton secondaire (≈ 30 %)** (`coque.css`) : barre latérale et volet, bandeau d'en-tête de page (`.coque-header` : fond,
+  bord, rayon, marges intérieures), rangée des groupes d'onglets d'un objet, en-têtes de tableau (`.table th`), des groupes
+  de « Mes tâches », des colonnes du kanban et du calendrier, barre supérieure et tiroir ≤ 1024 px. Les gris -500 et -600
+  y prennent la valeur de -400 (contraste AA).
+- **Accent (5 à 10 %)** : entrée de menu, section du rail, segment, puce et choix langue / affichage actifs pleins ;
+  `.btn-primary` plein (`Button` `primary`) ; pastilles et avatar en accent ; filet de 3 px en haut des tuiles ;
+  `KpiTile lead` (`.coque-kpi.is-lead`) pour la tuile principale.
+- `charte/COQUE.md` § 1 bis : la règle, les zones, les contrastes. Test `test/couleurs.test.mjs`.
+- Côté outil : la reprise de la copie suffit pour la coque et les composants de la charte ; un outil qui colore lui-même
+  ces zones (bouton principal, onglets, en-têtes de tableau, tuiles propres) les aligne (élément « Couleurs 60/30/10 » du reste à faire : AR-N09, CL-N12, CX-N12, CR-N10, CU-N10, IN-N02, R-N09, MX-N13, MO-N05, VE-N05, VG-N13).
+
 ## 3.4.1 — 16 décembre 2026
 
 - **`RailSection`** (`charte/ds/RailNav.tsx`) : l'ouverture du volet au clavier est gardée dans un état React, plus dans une

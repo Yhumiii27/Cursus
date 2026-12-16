@@ -54,7 +54,7 @@ export function estBouton(n: ReactNode): boolean {
   return typeof n.type === 'function' && (n.type as { bouton?: boolean }).bouton === true;
 }
 
-/** Action principale (contour d'accent) : `variant="primary"` ou la classe `btn-primary`. */
+/** Action principale (pleine, en accent ; Norma 3.5) : `variant="primary"` ou la classe `btn-primary`. */
 export const estPrincipale = (n: ReactNode) => isValidElement<Props>(n) && (n.props.variant === 'primary' || /\bbtn-primary\b/.test(n.props.className ?? ''));
 
 /**

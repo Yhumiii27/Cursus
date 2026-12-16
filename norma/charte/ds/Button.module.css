@@ -30,5 +30,5 @@
 
 /* ButtonLink: keep the variant colour on hover (the global `a:hover` would turn it accent-400). */
 .link:global(.btn-secondary):hover { color: var(--color-text); }
-.link:global(.btn-primary):hover,
+.link:global(.btn-primary):hover { color: var(--color-on-accent); } /* Norma 3.5 : bouton principal plein */
 .link:global(.btn-ghost):hover { color: var(--color-accent); }

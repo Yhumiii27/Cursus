@@ -21,7 +21,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost';
 export type ButtonSize = 'md' | 'sm' | 'xs' | 'row' | 'compact' | 'mini' | 'inline';
 
 interface ButtonLookProps {
-  /** `primary` = accent outline (never filled), `secondary` = divider outline, `ghost` = accent text. Default `secondary`. */
+  /** `primary` = filled accent (Norma 3.5, rule 60/30/10), `secondary` = divider outline, `ghost` = accent text. Default `secondary`. */
   variant?: ButtonVariant;
   size?: ButtonSize;
   /** Leading Phosphor icon (size follows the font size, as the prototype's `<i class="ph">`). */

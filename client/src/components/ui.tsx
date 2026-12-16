@@ -22,9 +22,10 @@ export function Page({ kicker, title, titleAside, actions, note, tight, children
 /** Tuiles KPI (Norma 2.0, COQUE.md § 6 : classes coque-kpis / coque-kpi, valeur 22 px). */
 export function Kpis({ children }: { children: ReactNode }) { return <div className="coque-kpis kpis">{children}</div>; }
 
-export function Kpi({ kicker, value, sub, action }: { kicker: ReactNode; value: ReactNode; sub?: ReactNode; action?: ReactNode }) {
+/** `lead` : tuile principale de la page (Norma 3.5, COQUE.md § 1 bis), en aplat d'accent, une par page au plus. */
+export function Kpi({ kicker, value, sub, action, lead }: { kicker: ReactNode; value: ReactNode; sub?: ReactNode; action?: ReactNode; lead?: boolean }) {
   return (
-    <div className="card elev-sm coque-kpi kpi">
+    <div className={`card elev-sm coque-kpi kpi${lead ? ' is-lead' : ''}`}>
       <div className="coque-kpi-label">{kicker}</div>
       <div className="coque-kpi-value">{value}</div>
       <div className="coque-kpi-sub kpi-sub"><span>{sub}</span>{action}</div>

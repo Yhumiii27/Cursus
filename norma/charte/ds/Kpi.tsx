@@ -25,11 +25,13 @@ export interface KpiTileProps {
   alertLabel?: string;
   /** `lg`: 24 px value (accueil). */
   size?: 'md' | 'lg';
+  /** Norma 3.5 : tuile principale de la page (une au plus), en aplat d'accent. */
+  lead?: boolean;
 }
 
-export function KpiTile({ label, value, sub, icon: I, alert, alertLabel, size = 'md' }: KpiTileProps) {
+export function KpiTile({ label, value, sub, icon: I, alert, alertLabel, size = 'md', lead }: KpiTileProps) {
   return (
-    <div className={cx('card', 'elev-sm', 'coque-kpi', alert && 'is-alert', size === 'lg' && 'is-lg')}>
+    <div className={cx('card', 'elev-sm', 'coque-kpi', alert && 'is-alert', size === 'lg' && 'is-lg', lead && 'is-lead')}>
       <div className="coque-kpi-label">{label}</div>
       <div className="coque-kpi-value">
         {value}

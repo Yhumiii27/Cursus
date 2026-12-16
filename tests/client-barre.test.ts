@@ -113,7 +113,8 @@ test('libellés du réglage : ceux de la charte, en français de Norma (COQUE_FR
 test('coque : `is-rail` sur .coque, `is-narrow` sur la barre hors tiroir, épingle .coque-pin et son menu, infobulle du rail', () => {
   const shell = lire('client/src/layout/Shell.tsx');
   assert.match(shell, /coque app\$\{barre\.rail \? ' is-rail' : ''\}/);
-  assert.match(shell, /const rail = verre\.etroite && !ouvert;/);
+  // Norma 3.4 : ni dans le tiroir ouvert ni sur un écran de tiroir (≤ 1024 px), où les sections sont un accordéon.
+  assert.match(shell, /const rail = verre\.etroite && !ouvert && !tiroirEcran;/);
   assert.match(shell, /\{\.\.\.verre\.evenements\}/);
   assert.match(shell, /triggerClassName="btn btn-ghost btn-icon coque-pin"/);
   assert.match(shell, /anchorClassName="coque-pin-anchor"/);
